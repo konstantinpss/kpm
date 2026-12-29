@@ -1,0 +1,124 @@
+<!doctype html><html lang="ru" data-design="mainsail" data-theme="night"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPM · Print Manager</title>
+<link rel="stylesheet" href="style.css">
+<body><main>
+<header>
+<div class="brand"><b class="logo">KPM</b><div>Print Manager<small id="net">Подключение…</small></div></div>
+<div class="looks">
+<label>Язык<select id="lang"><option value="ru">Русский</option><option value="en">English</option></select></label>
+<label>Оформление<select id="design"><option value="mainsail">Mainsail</option><option value="classic">KPM</option></select></label>
+<label>Тема<select id="theme"><option value="night">Ночная</option><option value="day">Дневная</option><option value="auto">Как в системе</option></select></label>
+</div></header>
+<p id="lookNote" class="warn" role="status" hidden>Браузер не разрешил сохранить оформление. Выбор действует до перезагрузки страницы.</p>
+<nav aria-label="Разделы KPM">
+<button type="button" data-tab="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3 21 11 M5 10V21H10V14H14V21H19V10"/></svg>Главная</button>
+<div class="groupLabel">Цикл печати</div>
+<button type="button" data-tab="prep"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5H20M4 12H20M4 19H20M9 3V7M15 10V14M7 17V21"/></svg>Подготовка</button>
+<button type="button" data-tab="printing"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h14v5H5zM4 8h16l2 2v8h-4v4H6v-4H2v-8zm4 6v6h8v-6zm9-4v2h2v-2z"/></svg>Печать</button>
+<button type="button" data-tab="ending"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h2v20H5zm3 1h7l1 2h6v10h-7l-1-2H8z"/></svg>Завершение печати</button>
+<div class="groupLabel">Профили и механика</div>
+<button type="button" data-tab="machine"><svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3zM3 9h18M9 9v4h6V9m-9 8h12"/></svg>Принтер</button>
+<button type="button" data-tab="materials"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10m0 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4"/></svg>Материалы</button>
+<button type="button" data-tab="brush"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6v8h5v5H4v-5h5zm-5 14h16v6h-4v-4h-1v4H9v-4H8v4H4z"/></svg>Очистка сопла</button>
+<button type="button" data-tab="geometry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7 12 12 3 7Z M3 7V17L12 22 21 17V7M12 12V22"/></svg>Геометрия</button>
+<div class="groupLabel">Проверки и система</div>
+<button type="button" data-tab="analysis"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H21M6 15L10 10 14 13 21 5"/></svg>Анализ G-кода</button>
+<button type="button" data-tab="logs"><svg viewBox="0 0 24 24"><path d="M2 20V4h2v14h18v2zM6 16v-6h3v6zm5 0V5h3v11zm5 0V8h3v8z"/></svg>Журнал</button>
+<button type="button" data-tab="service"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6 10 12 4 18M12 18H20"/></svg>Сервис</button>
+<button type="button" data-tab="prefs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H14L15 6 18 6 20 9 18 12 20 15 18 18 15 18 14 21 10 21 9 18 6 18 4 15 6 12 4 9 6 6 9 6Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Настройки</button><button type="button" data-tab="help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14M12 16v2"/></svg>Справка</button></nav>
+<p id="error" role="alert"></p>
+<div id="home" data-page><h1>Состояние принтера</h1>
+<aside class="metrics"><div><small>Состояние</small><strong id="stage">—</strong></div><div><small>Сопло</small><strong id="noz">—</strong></div><div><small>Стол</small><strong id="bed">—</strong></div><div><small>Втянуто</small><strong id="pending">—</strong></div><div><small>Поправка KPM</small><strong id="offset">—</strong></div></aside>
+<section class="temperatures" style="margin-bottom:16px"><h2>Температура сопла</h2><div class="row"><div><small id="sourceLabel">Пример · первый слой</small><strong id="sourceTemp" style="display:block">260 °C</strong></div><div><small>Преднагрев</small><strong id="warmView" style="display:block"></strong></div><div><small>Предочистка</small><strong id="cleanView" style="display:block;color:var(--accent)"></strong></div><div><small>Вторая</small><strong id="tapView" style="display:block"></strong></div></div><div class="hint" id="calc"></div></section>
+
+<div class="grid stages"><section><h2>Подготовка</h2><p id="summary"></p><p id="lastTap" class="hint"></p><button type="button" data-link="prep">Настроить подготовку</button></section>
+<section><h2>Печать</h2><p id="printSummary"></p><p id="lineSummary" class="hint"></p><button type="button" data-link="printing">Первый слой и продувка</button></section>
+<section><h2>Завершение печати</h2><p id="routeState"></p><p class="hint">Маршрут задаётся в геометрии.</p><button type="button" data-link="ending">Настроить завершение</button></section></div></div>
+<form id="form" novalidate><fieldset id="controls">
+<div data-page id="prep" hidden><h1>Подготовка</h1>
+<div class="stageIntro"><span>01 / 03</span>Прогрев, выравнивание портала и измерения перед первым слоем</div>
+<div class="grid" id="grid"></div>
+<div class="jump"><button type="button" data-link="brush">Общие параметры очистки</button><button type="button" data-link="printing">Печать →</button></div></div>
+<div data-page id="printing" hidden><h1>Печать</h1>
+<div class="stageIntro"><span>02 / 03</span>Параметры первого слоя применяются один раз при старте.</div>
+<section class="reviewCard"><h2>Профиль задания</h2><label for="pick">Выбор материала </label><select id="pick"></select><p class="hint" id="pickNote"></p></section><div class="grid" id="printFields"></div>
+<div class="jump"><button type="button" data-link="materials">Профили материалов</button><button type="button" data-link="ending">Завершение печати →</button></div></div>
+<div data-page id="ending" hidden><h1>Завершение печати</h1>
+<div class="stageIntro"><span>03 / 03</span>Маршрут задаётся в геометрии. Спуск выполняется над корзиной.</div>
+<div class="grid" id="endFields"></div>
+<section class="reviewCard"><h2>Перед спуском к щётке</h2><p id="endSummary"></p><p class="hint">Для спуска нужны размеры головы и проверка траектории по файлу. При печати KPM повторит расчёт.</p>
+<div class="jump"><button type="button" data-link="geometry">Размеры головы</button><button type="button" data-link="brush">Вторая температура</button><button type="button" data-link="analysis">Проверить G-код →</button></div></section></div>
+<div data-page id="machine" hidden><h1>Конфигурация принтера</h1>
+<section><h2>Пределы Klipper</h2><p id="limits"></p><p id="eddyRange" class="hint"></p><p class="hint">Пределы хода включают сервисные зоны. Проверь физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.</p>
+<button type="button" id="useLimits">Заполнить поле по ходу XY</button> <button type="button" id="useRef">Взять точку привязки из Klipper</button></section>
+<div class="grid" id="machineFields"></div>
+<section class="reviewCard"><h2>Назначение вентиляторов</h2>
+<div class="matGrid" id="fanLinks">
+<label>Nevermore<select id="fan_nevermore" disabled></select></label>
+<label>Evermore<select id="fan_evenmore" disabled></select></label>
+<label>Exhaust<select id="fan_exhaust" disabled></select></label>
+</div><p class="hint" id="fanNote"></p>
+<p class="hint">Только fan_generic. Не назначай охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».</p></section>
+<div class="jump"><button type="button" data-link="geometry">Проверить геометрию →</button></div></div>
+<div data-page id="materials" hidden><h1>Материалы и диапазоны</h1>
+<section><h2>Профили</h2><p class="hint">Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажи одинаковые границы для одной температуры.</p>
+<div class="jump"><button type="button" id="addMat">+ Материал</button><button type="button" id="addBand">+ Диапазон Z</button><button type="button" data-link="printing">Выбрать для печати →</button></div>
+<div id="catalogRows"></div></section><div hidden id="profiles"></div><div hidden id="legacy"></div></div>
+<div data-page id="brush" hidden><h1>Очистка сопла</h1>
+<p class="hint">Общие параметры для подготовки и завершения печати. Координаты щётки и корзины задаются в разделе «Геометрия».</p>
+<div class="grid" id="wipeFields"></div><div class="jump"><button type="button" data-link="geometry">Координаты щётки и корзины →</button></div></div>
+<div data-page id="geometry" hidden><h1>Геометрия</h1>
+<div class="geoSplit"><section class="draft"><h2>Рабочее поле · XY</h2>
+<p id="drawInfo" class="hint"></p><svg id="xy" role="img" aria-label="Перемещаемая модель головы"></svg>
+<div class="keys"><span>Стол</span><span>Голова + запас</span><span>Балка + запас</span><span>Щётка</span><span>Корзина</span></div>
+<p class="hint">Перетаскивай сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.</p>
+<div class="jump"><button type="button" id="center">Центр</button><button type="button" id="atBin">Корзина</button><button type="button" id="atBrush">Щётка</button></div>
+<h2 id="sliceTitle">Профиль</h2><svg id="slice" role="img" aria-label="Зазоры по высоте"></svg><p class="hint" id="geoWarning"></p></section>
+<div class="grid" id="measure"></div></div><div class="jump"><button type="button" data-link="machine">Рабочее поле</button><button type="button" data-link="analysis">Проверить файл →</button></div></div>
+<div data-page id="prefs" hidden><h1>Настройки</h1><section style="margin-bottom:16px"><h2>Профиль настроек</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="toJson" disabled>Экспорт JSON</button><button type="button" id="fromJson" disabled>Импорт JSON</button><button type="button" id="factory" disabled>Сбросить настройки</button></div>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+<p class="hint">Оформление и тема хранятся в этом браузере отдельно от профиля принтера.</p><p class="hint" id="where">Сохранение на принтере · kpm.json. Импорт и сброс сначала меняют только поля формы.</p>
+<div id="profileNote" class="hint warn" role="status"></div></section>
+
+<div class="grid" id="advanced"></div></div>
+</fieldset></form>
+<div data-page id="logs" hidden><h1>Журнал подготовки</h1>
+<section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
+<section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
+<select id="abscissa" aria-label="Ось X"><option value="seq">По запускам</option><option value="eddy">От Eddy, °C</option><option value="chamber">От камеры, °C</option><option value="hot">От сопла, °C</option></select>
+<button type="button" id="csv">Скачать CSV</button></div><div id="chart"></div>
+<div class="scroll"><table id="runs"></table></div><p class="hint">Последние 30 запусков. Выбери дату для просмотра поверхности и подробностей.</p><div id="runDetail"></div></section></div>
+<div data-page id="analysis" hidden><h1>Анализ G-кода</h1>
+<button type="button" data-link="geometry" style="margin-bottom:14px">Габариты головы</button>
+<section id="files"><h2>Проверка G-кода</h2>
+<p class="hint">Файл с компьютера обрабатывается в браузере. Проверка не запускает печать, нагрев или движение.</p>
+<div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выбери файл принтера</option></select></div>
+<div class="pick"><button id="analyze">Проверить без печати</button><button id="backLive" hidden>Сбросить результат</button></div>
+<div id="report" role="status"></div>
+<p id="nextStep" class="hint" aria-live="polite"></p></section><section id="plan" style="margin-bottom:16px"><div><h2>Зона очистки · вид сверху</h2>
+<p id="verdict" aria-live="polite"></p><p id="extent"></p><p class="hint" id="bands"></p>
+<p class="hint">Задняя стенка сверху. Штриховка показывает границы задания, зелёные линии — до 6000 участков экструзии. Дуги показаны габаритами. Плагин проверяет каждую траекторию экструзии отдельно.</p>
+<div class="legend"><span style="color:var(--good)">▨ Задание</span> <span style="color:var(--warning)">■ Голова</span></div>
+<p class="hint">Синий пунктир — карта, розовая линия — продувка. Границы карты считываются при подключении к принтеру.</p><p id="planned"></p><p id="meshPlan"></p><p class="hint" id="scanTime"></p>
+<label for="routeStep">Этап очистки</label> <input type="range" min="0" max="6" step="1" value="0" id="routeStep">
+<p id="stepName"></p><button id="nextMove" type="button">Следующий шаг</button></div>
+<svg id="analysisSvg" viewBox="-20 -65 390 445" role="img" aria-label="Границы задания и зоны спуска">
+<defs><pattern id="cells" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="var(--line)" fill="none"/></pattern>
+<pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="var(--good)" opacity=".36"/></pattern></defs>
+<g id="drawing"></g>
+</svg></section>
+</div>
+<div data-page id="service" hidden><h1>Сервис</h1>
+<section><h2>Команды для консоли Mainsail</h2>
+<p class="hint">Кнопки копируют текст. Перед движением освободи стол, выполни хоуминг и проверь зазоры.</p>
+<div id="commands"></div><p id="copied" role="status"></p></section>
+<section style="margin-top:16px"><h2>Ручная продувка</h2><p>Команда <code>CLEAN_NOZZLE PURGE=1 RETRACT=0</code> подаёт 12 мм прутка над корзиной и очищает сопло. Требуется стабильная рабочая температура.</p>
+<p class="hint">Один вызов занимает одну из семи позиций. Автоматический цикл продувку не выполняет.</p></section></div>
+<!--HELP-->
+<details id="authPanel"><summary>Подключение к Moonraker</summary><p>Панель использует адрес этого сайта. При необходимости введите API-ключ в доверенной сети через HTTPS. Ключ хранится только до перезагрузки страницы или её перезагрузки.</p><div class="auth"><input type=password id="key" placeholder="API-ключ" autocomplete="off"><button id="connect">Подключить</button></div></details>
+<footer><span id="msg" role="status">Чтение параметров…</span><div class="actions"><button id="undo" disabled>Отменить</button><button form="form" id="save" disabled>Сохранить</button></div></footer></main>
+<div id="tip" aria-hidden="true" hidden></div>
+<script src="analyzer.js"></script>
+<script src="app.js"></script>
+</body></html>

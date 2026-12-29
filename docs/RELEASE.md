@@ -1,0 +1,35 @@
+# Сборка и релизы · Builds and releases
+
+Базовые команды запускаются в корне проекта на Linux от обычного пользователя.
+
+```bash
+bash scripts/check.sh
+python3 scripts/package.py
+```
+
+Сборка проверяет Python, панель и тестовую установку. Пакет для принтера и файл SHA-256 находятся в dist/. При публикации новой версии согласуй VERSION, kpm/__init__.py, kpm/manager.py, web/app.js, web/en.json, тесты и CHANGELOG.md. Пересобери HTML и отправь изменения в main.
+
+В Actions → KPM дождись успешной проверки main. Открой артефакт KPM и проверь снимки обеих локализаций. Для создания первого предварительного релиза выполни из проверенного коммита:
+
+```bash
+git tag -a v0.11.0 -m "KPM 0.11.0 beta"
+git push origin v0.11.0
+```
+
+Тег вида v* включает публикацию GitHub prerelease после успешных тестов и сверки VERSION. Не создавай этот же релиз вручную. Для работы нужны разрешённые GitHub Actions и право contents: write для задания release. Настройки видимости репозитория не меняются. Тег не переводит закрытый репозиторий в открытый.
+
+## English
+
+CI checks Python 3.10 and 3.12 with Node 22 on pushes to main, pull requests, manual runs and version tags. It checks generated HTML, tests an isolated installation, captures the offline UI in Chromium and builds a ZIP with SHA-256. Inspect the KPM artifact before tagging. Push a matching annotated tag from the tested commit to publish a prerelease. The release job alone requests write permission. Tags do not change repository visibility.
+
+For screenshots on a development machine use a dedicated environment. These dependencies are not needed on the printer.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python scripts/screenshots.py
+```
+
+Find home, geometry and setup screenshots in dist/. Local preview uses demo data only.

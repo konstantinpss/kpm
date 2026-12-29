@@ -1,0 +1,109 @@
+const fs=require("fs"),assert=require("assert")
+let els={},status={version:'0.11.0',revision:0,stage:"Test",samples:[]},requests=[]
+const events={},btns=[];
+global.window=global;
+const scheme={matches:true,addEventListener(k,f){this.changed=f}};
+global.matchMedia=()=>scheme;global.innerWidth=375;global.innerHeight=650;global.addEventListener=(k,f)=>events[k]=f;
+const element=()=>({setAttribute(k,v){this[k]=v},style:{},offsetWidth:330,offsetHeight:120,children:[],querySelector(k){if(k==='input'||k==='select')return this.inp;if(k==='button'){let b={dataset:{},setAttribute(){},getBoundingClientRect:()=>({left:310,top:565,bottom:597,width:30})};btns.push(b);return b}return this.caption={}},append(a){this.children.push(a)},get innerHTML(){return this.markup},set innerHTML(s){this.markup=s;let m=s.replace('<select id="pattern"','<select id="pattern" type="select"').replace('type="number" id=','id=').replace(' min=',' type="number" min=').match(/id="(\w+)"[^>]*type="(\w+)"/);if(m)this.inp=els[m[1]]={setAttribute(){},type:m[2],get valueAsNumber(){return +this.value}}}})
+global.document={documentElement:{dataset:{}},addEventListener:global.addEventListener,createElement:element,getElementById:k=>els[k]??=element()}
+global.location={protocol:"http:"}
+global.confirm=()=>true;global.alert=(s)=>{throw Error(s)}
+global.fetch=async (url,opts)=>{
+ if(opts.body){requests.push(JSON.parse(opts.body).script);status={...status,revision:1,settings:{...status.settings,first:185}}}
+ return {ok:true,json:async()=>({result:{status:{print_manager:status}}})}
+}
+global.setInterval=()=>{}
+const sourceHtml=fs.readFileSync(__dirname+'/../kpm.html','utf8')
+const pages=[...sourceHtml.matchAll(/<div [^>]*data-page[^>]*>/g)].map(m=>({id:m[0].match(/id="(\w+)"/)[1]}))
+assert.deepEqual(pages.map(p=>p.id).sort(),[...sourceHtml.matchAll(/<button type="button" data-tab="(\w+)"/g)].map(m=>m[1]).sort())
+for(const dest of ['grid','printFields','endFields','wipeFields','profiles','measure','advanced','machineFields','legacy'])assert(sourceHtml.includes('id="'+dest+'"'))
+const navItems=pages.map(({id})=>({dataset:{tab:id},textContent:id,setAttribute(k,v){this[k]=v}}))
+global.document.querySelectorAll=q=>q==='[data-page]'?pages:q==='[data-tab]'?navItems:[]
+global.document.querySelector=()=>true
+global.scrollTo=()=>{}
+let js=fs.readFileSync(__dirname+'/../kpm.html','utf8').split('<script>').slice(1).map(s=>s.split('</script>')[0]).join('\n')
+eval(js.slice(0,js.lastIndexOf('sync();if(!demo)'))+`
+;(async()=>{
+for(const {id} of pages){go(id);assert.deepEqual(pages.filter(p=>!p.hidden).map(p=>p.id),[id])}
+assert.equal(layout.flatMap(a=>a[2]).length,Object.keys(defaults).length)
+assert.deepEqual(layout.flatMap(a=>a[2]).sort(),Object.keys(defaults).sort())
+for(const [dest,keys] of Object.entries({grid:['soak','adaptive','tap','guard'],printFields:['trim','z1_on','line_mode','air'],endFields:['retract','finish','first','after_min'],wipeFields:['pattern','second','alternate'],profiles:['petg_z','abs_tap','pla_own']})){
+ const group=layout.filter(a=>a[0]===dest).flatMap(a=>a[2]);for(const k of keys)assert(group.includes(k))
+}
+assert.equal(new Set(layout.flatMap(a=>a[2])).size,131)
+status.machine={region:[50,50,300,300]};status.settings=defaults;await sync();assert(online)
+$('retract').value=1.5;$('controls').oninput();go('prep')
+assert.deepEqual(navItems.filter(b=>b['data-edited']==='yes').map(b=>b.dataset.tab),['ending'])
+assert.equal($('retract').value,1.5);$('undo').onclick()
+assert(!navItems.some(b=>b['data-edited']==='yes'));assert.equal($('retract').value,2)
+$('pattern').value='2';$('clean_pct').value=72;$('bx').value=45;$('controls').oninput();assert.equal($('cleanView').textContent,'187 °C');await $('form').onsubmit({preventDefault(){}})
+assert(requests[0].includes('CLEAN_PCT=72'));assert(requests[0].includes('BX=45'));assert(requests[0].includes('PATTERN=2'));assert.equal(orig.revision,1)
+status.busy=true;await sync();assert($('bx').disabled)
+assert.equal(btns.length,131);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
+for(let b of btns){
+ b.onfocus();assert.equal(box.textContent,tips[b.dataset.key]);assert.equal(box.hidden,false);assert.equal(box.style.left,'35px');
+ b.onclick();assert(pinned);b.onclick();assert(box.hidden);
+ b.onclick();events.keydown({key:'Escape'});assert(box.hidden)
+}
+let row=$('grid').children[0].children[0];row.caption.onpointerenter({pointerType:'mouse'});assert(!box.hidden);assert.equal(box.textContent,tips.warm_pct);events.scroll();assert(box.hidden)
+assert.equal(requests.length,1);assert(!dirty)
+const config={head_l:35,head_r:35,head_f:30,gap:5,bx:50,by:355,left:80,right:118,margin:2,front:352,back:355};
+for (const [k,v] of Object.entries(config)){ $(k).value=v;$(k).validity={valid:true} }
+nextStep();assert($('nextStep').textContent.includes("Габариты заполнены"));assert($('analyze').disabled);
+const make=(x,y)=>new Blob(['; print_sequence = by layer\\nPRINT_START EXTRUDER=260 BED=105\\nG90\\nM83\\nG1 X'+x+' Y'+y+' Z0.2\\nG1 X'+(x+10)+' E1\\nPRINT_END\\n']);
+for(const [x,y,expected] of [[175,175,'прошёл'],[90,320,'голова'],[260,340,'прошёл'],[80,340,'голова']]){
+ $('localFile').files=[make(x,y)];nextStep();assert(!$('analyze').disabled);await $('analyze').onclick();
+ assert(result?.reason.includes(expected),$('report').textContent);console.log(result.reason)
+}
+$('head_l').value=45;preview();assert(!result)
+$('localFile').files=[new Blob(['; print_sequence = by object\\n'])];nextStep();assert(!$('analyze').disabled);await $('analyze').onclick();assert(!result);assert($('report').textContent.includes('послойная'))
+$('localFile').files=[];$('remoteFile').value='Папка/Model A.gcode'
+global.fetch=async (url,opts)=>{assert(url.endsWith('/Model%20A.gcode'));assert(!opts.method);return {ok:true,body:make(150,140).stream()}}
+await $('analyze').onclick();assert(result.ok);console.log('read only',result.name)
+$('adaptive').checked=true;$('line_mode').value='1';$('routeStep').value=6;preview()
+assert($('planned').textContent.includes('Линия 80 мм'))
+assert(result.segments.length===1)
+assert($('drawing').innerHTML!==null)
+Object.assign(live.machine,{lo:[0,0,-1],hi:[350,357,330],eddy_offset:[0,28.06],ref:[175,175],local_capable:true,grid:[15,15],speed:200,algorithm:'bicubic'})
+const mp={...defaults,local_tap:true,tap:true,adaptive:true,line_mode:0,rapid:false}
+const calc=(b,more={})=>estimate(b,b.slice(0,2),k=>({...mp,...more})[k])
+assert.deepEqual(eddyRegion(defaults,live.machine),[10,34,340,340])
+const corner=[60,60,90,90],plan=calc(corner)
+assert.deepEqual(plan.mesh,[50,50,100,100,5,5])
+assert.deepEqual(plan.ref,[75,75])
+assert.equal(plan.local,true)
+assert.deepEqual(calc(corner,{local_tap:false}).mesh,[50,50,185,185,9,9])
+assert.deepEqual(calc([20,60,90,90]).mesh,[50,50,300,300])
+assert.deepEqual(calc([51,165,299,185],{pitch:10,grid_min:7,grid_max:21}).mesh.slice(4),[21,7])
+assert.deepEqual(calc([210,210,240,240],{line_mode:1}).ref,[225,225])
+assert.equal(calc([210,210,240,240],{line_mode:1}).mesh[1],50)
+assert(scanEstimate(plan.mesh,live.machine,false).includes('Экономия'))
+assert(scanEstimate(plan.mesh,live.machine,true).includes('Rapid Scan'))
+live.stats={runs:[{ok:true,scan_seconds:10,scan_method:'BED_MESH_CALIBRATE METHOD=scan',area:plan.mesh,scan_full:[50,50,300,300,15,15],scan_speed:200}]}
+assert(scanEstimate(plan.mesh,live.machine,false).includes('10.0 с'))
+assert(scanEstimate(plan.mesh,live.machine,false).includes('По истории'))
+assert(!scanEstimate(plan.mesh,live.machine,true).includes('По истории'))
+delete live.stats
+const oldMesh={...defaults};for(const k of ['grid_min','grid_max','local_tap'])delete oldMesh[k]
+assert.deepEqual(unpack(JSON.stringify(oldMesh)),defaults)
+assert.throws(()=>checkProfile({...defaults,grid_min:17}))
+assert.throws(()=>checkProfile({...defaults,grid_min:6}))
+const previous={...defaults,trim:.135};for(const k of extraKeys)delete previous[k]
+assert.deepEqual(unpack(JSON.stringify(previous)),{...defaults,trim:.135})
+assert.throws(()=>checkProfile({...defaults,window_s:60,soak_min:1}))
+assert.throws(()=>checkProfile({...defaults,line_mode:5,hotwipe:false}))
+$('runs').insertRow=()=>({insertCell:()=>element()})
+live.stats={runs:[{time:1799000000,ok:true,tap:.02,surface:Array(25).fill(.1),shape:[15,15]}],brush:2}
+$('metric').value='tap';showLog()
+assert($('wear').textContent.includes('2 проходов'))
+assert($('runDetail').children.length)
+$('beam').checked=true;$('beam_lo').value=26;$('beam_hi').value=12;$('beam_z').value=40;$('head_rear').value=25;preview()
+$('atBin').onclick()
+assert($('xy').innerHTML.includes('#a58bf8'))
+assert($('slice').innerHTML.includes('40.50'))
+assert.equal(cursor[1],355)
+$('axis').value=1;preview();assert($('sliceTitle').textContent.includes('XZ'))
+$('beam').checked=false;drawMachine();assert(!$('xy').innerHTML.includes('#a58bf8'))
+assert.equal(requests.length,1)
+console.log('UI OK',requests)
+})()`)

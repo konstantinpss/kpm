@@ -1,0 +1,20 @@
+[
+ ["center", "G1 X165 Y155 Z0.2\nG1 X185 Y155 E1",true],
+ ["head", "G1 X75 Y299 Z0.2\nG1 X85 Y323 E1",false],
+ ["rear_right", "G1 X280 Y340 Z2\nG1 X300 Y340 E1",true],
+ ["beyond_bed","G1 X280 Y351 Z2\nG1 X300 Y351 E1",false],
+ ["rear_left", "G1 X75 Y340 Z2\nG1 X100 E1",false],
+ ["tall", "G1 X150 Y140 Z230\nG1 X185 E1",true],
+ ["descended", "G1 X180 Y175 Z100\nG1 X200 Y175 E1\nG1 X300 Y175\nG1 Z5",false],
+ ["earlier_tall","G1 X130 Y125 Z115\nG1 X180 E1\nG1 Z10\nG1 X175 E2",false],
+ ["unknown_z", "G1 X180 Y170\nG1 X190 E1",false],
+ ["arc", "G1 X75 Y300 Z0.2\nG2 X115 Y300 I20 J0 E1",false],
+ ["hop", "G1 X150 Y140 Z20\nG1 X185 E1\nG1 Z23",true],
+ ["missing_mode","G1 X175 Y175 Z10\nG1 X200 E1",false,""],
+ ["by_object","G1 X175 Y175 Z10\nG1 X200 E1",false,"; print_sequence = by object"],
+ ["relative","G1 X120 Y140 Z5\nG91\nG1 X10 E1",false],
+ ["unknown_command","G1 X130 Y123 Z4\nG1 X120 E1\nCHANGE_Z",false],
+ ["touch_margin","G1 X75 Y317 Z1\nG1 X95 E.4",false],
+ ["separate","G1 X50 Y90 Z1\nG1 X70 E.5\nG1 X220 Y321\nG1 X230 E.5",true],
+ ["z_ramp","G1 X175 Y100 Z10\nG1 X185 Z15 E2\nG1 Z14",false]
+]
