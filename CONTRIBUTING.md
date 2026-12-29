@@ -2,7 +2,7 @@
 
 Use a feature branch and a pull request against main. Describe your printer, Klipper version, expected behavior, test results and any hardware risks. Keep changes small. Add regression tests for geometry, probing, settings migration or installation changes.
 
-Вноси правки в web/ и kpm/. Не редактируй собранный kpm.html вручную. Обновляй обе локализации и добавляй тесты. Для изменения маршрута, нагрева или нуля Z укажи, что проверено на оборудовании, а что только программно. Не отправляй личные конфиги, ключи, сетевые адреса, дампы или чужие модели.
+Вносите правки в web/ и kpm/. Не редактируйте собранный kpm.html вручную. Обновляйте обе локализации и добавляйте тесты. Для изменения маршрута, нагрева или нуля Z укажите, что проверено на оборудовании, а что только программно. Не отправляйте личные конфиги, ключи, сетевые адреса, дампы или чужие модели.
 
 Use Python 3.10+ and Node.js 22 on Linux as a non-root user. Run from the repository root:
 

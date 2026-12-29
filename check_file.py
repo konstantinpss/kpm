@@ -15,7 +15,7 @@ def main():
             p=migrate(json.load(f)['settings'])
         validate(p)
         if not measured(p):
-            raise ValueError('Сначала сохрани размеры головы в панели KPM')
+            raise ValueError('Сначала сохраните размеры головы в панели KPM')
         head=zones(p)[0]
         print('Зона проверки X %.2f…%.2f, Y %.2f…%.2f мм' % (head[0],head[2],head[1],head[3]))
         with open(args.file,'rb') as f:

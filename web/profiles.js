@@ -17,17 +17,17 @@ function previousBook(v){
  return {mode:v.material,rows}
 }
 function verifyBook(b,v){
- if(!b||!Array.isArray(b.rows)||!Number.isInteger(b.mode)||b.mode<0||b.mode>=b.rows.length+2)throw Error('Проверь выбор профиля.');
+ if(!b||!Array.isArray(b.rows)||!Number.isInteger(b.mode)||b.mode<0||b.mode>=b.rows.length+2)throw Error('Проверьте выбор профиля.');
  const seen=new Set(),ranges=[];
  for(const r of b.rows){
   const name=r.name?.trim().toUpperCase();
-  if(!name||seen.has(name)||typeof r.match!=='string'||[r.name,r.match].some(x=>x.length>80||/[\x00-\x1f]/.test(x)))throw Error('Задай каждому профилю уникальное название до 80 символов.');
+  if(!name||seen.has(name)||typeof r.match!=='string'||[r.name,r.match].some(x=>x.length>80||/[\x00-\x1f]/.test(x)))throw Error('Задайте каждому профилю уникальное название до 80 символов.');
   seen.add(name);
   if(['use','own','simple','soak'].some(k=>typeof r[k]!=='boolean'))throw Error('Неверные флаги профиля.');
   for(const [k,min,max] of [['lo',180,500],['hi',180,500],['target',0,65],['tap',110,160],['nevermore',-1,100],['evenmore',-1,100],['exhaust',-1,100]]){
-   if(!Number.isInteger(r[k])||r[k]<min||r[k]>max)throw Error('Проверь поле '+k+' в «'+r.name+'».')
+   if(!Number.isInteger(r[k])||r[k]<min||r[k]>max)throw Error('Проверьте поле '+k+' в «'+r.name+'».')
   }
-  if(!Number.isFinite(r.z)||Math.abs(r.z)>.15||Math.abs(r.z*200-Math.round(r.z*200))>1e-6)throw Error('Проверь Z в «'+r.name+'». Шаг 0,005 мм.');
+  if(!Number.isFinite(r.z)||Math.abs(r.z)>.15||Math.abs(r.z*200-Math.round(r.z*200))>1e-6)throw Error('Проверьте Z в «'+r.name+'». Шаг 0,005 мм.');
   if(!r.simple&&v.first<r.tap+10)throw Error('Температура Tap слишком высокая в «'+r.name+'».');
   if(r.use){
    const other=ranges.find(x=>r.lo<=x.hi&&r.hi>=x.lo);

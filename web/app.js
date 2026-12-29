@@ -31,8 +31,8 @@ const tips={
  "clean_pct": "Первая очистка перед печатью. При 260 °C и 70 % сопло нагреется до 182 °C. Минимум на 10 °C выше второй очистки, максимум 210 °C или температура печати, если она ниже.",
  "double": "После выравнивания сопло дважды проходит по щётке. Сначала при температуре предочистки, затем при температуре Tap. При включённом Tap оба прохода обязательны.",
  "hotwipe": "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.",
- "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если ты уже подал пруток вручную, выполни KPM_RESET_RETRACT.",
- "tap": "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включай только после калибровки порога Eddy и проверки KPM_TAP_TEST.",
+ "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.",
+ "tap": "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включайте только после калибровки порога Eddy и проверки KPM_TAP_TEST.",
  "rapid": "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.",
  "tolerance": "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.",
  "retries": "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.",
@@ -44,24 +44,24 @@ const tips={
  "fan": "Мощность обдува детали во время охлаждения сопла. 0 % оставляет естественное охлаждение. Перед проходом по щётке обдув выключается.",
  "timeout": "Сколько секунд KPM ждёт выхода сопла на заданную температуру на каждом этапе. При превышении времени цикл прерывается и нагрев отключается.",
  "first": "Температура первой очистки при завершении печати. Процент из стартового профиля здесь не применяется. Эта уставка также используется в ручном KPM_PREPARE без EXTRUDER.",
- "retract": "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверь, не выполняет ли слайсер дополнительный ретракт.",
+ "retract": "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверьте, не выполняет ли слайсер дополнительный ретракт.",
  "finish": "Перед спуском KPM проверяет проекцию головы и, если включено, высоту балки над каждым участком. При неопределённости спуск пропускается.",
- "gap": "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывай ширину экструзии, погрешность измерений и выступающие крепления.",
- "head_l":"От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введи положительное расстояние.",
+ "gap": "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывайте ширину экструзии, погрешность измерений и выступающие крепления.",
+ "head_l":"От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введите положительное расстояние.",
  "head_r":"Расстояние от оси сопла до самой правой выступающей точки. Левая и правая стороны могут быть разными.",
- "head_f":"Вылет головы от сопла в сторону дверей, к меньшим Y. Введи положительное расстояние.",
- "bmin": "Начало зоны продувки. Для передней и задней станции укажи X, для боковой Y. Порядок координат от меньшей к большей.",
+ "head_f":"Вылет головы от сопла в сторону дверей, к меньшим Y. Введите положительное расстояние.",
+ "bmin": "Начало зоны продувки. Для передней и задней станции укажите X, для боковой Y. Порядок координат от меньшей к большей.",
  "bmax": "Конец зоны продувки по той же оси. Ручная продувка чередует семь точек между границами.",
  "bx": "Положение парковки сопла над корзиной по оси X.",
  "by": "Положение парковки сопла над корзиной по оси Y.",
  "bz": "Высота сопла над корзиной для ручной продувки или ручного ретракта. При обычном нагреве сопло остаётся на высоте перехода или выше.",
- "clearance": "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверь маршрут на пустом столе командой KPM_DRY_RUN.",
+ "clearance": "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверьте маршрут на пустом столе командой KPM_DRY_RUN.",
  "left": "Минимальная координата X щётки. При боковой станции это граница поперечного хода.",
  "right": "Максимальная координата X щётки.",
  "margin": "Отступ от обоих концов щётки по длинной оси. Например, X80…118 с отступом 2 даёт X82…116.",
  "front": "Меньшая координата Y рабочей полосы, ближе к передней стороне принтера. Обе линии должны проходить по щетине.",
  "back":"Задняя граница рабочей полосы щётки. Вместе с передней ограничивает амплитуду и диаметр кругов.",
- "wz": "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверь зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5."
+ "wz": "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверьте зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5."
 };
 let shown=null,pinned=false,hideTimer;
 const box=$('tip');
@@ -124,7 +124,7 @@ const blocks=[
 ['retract','Длина ретракта',2,0,3,.1,'мм'],
 ['finish','Очистка после печати',false],
 ['gap','Запас XY и Z балки',5,2,30,.1,'мм']],
-'После подъёма портал идёт через X0 → Y корзины → X корзины. Спуск только над корзиной. Только для послойной печати.'],
+'После подъёма голова следует к корзине по маршруту из раздела «Геометрия». Спуск только над корзиной. Только для послойной печати.'],
 ['Голова относительно сопла',[
 ['head_l','Влево · −X',0,0,500,.1,'мм'],
 ['head_r','Вправо · +X',0,0,500,.1,'мм'],
@@ -160,7 +160,7 @@ const layout=[
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist'],'Если места в пределах карты нет, линия пропускается.'],
  ['endFields','Ретракт и очистка',['retract','finish','first'],'Ретракт выполняется и при выключенной очистке. Температура второго прохода общая для всего цикла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
- ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используй KPM_DRY_RUN.'],
+ ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
  ['wipeFields','Охлаждение и второй проход',['second','fan','timeout'],'Вторая температура действует при завершении и в общем профиле перед Tap. Профиль материала меняет её только на старте.'],
  ...blocks.slice(4).map(([title,rows,note])=>['measure',title,rows.map(r=>r[0]),note]),
  ['measure','Запас при спуске',['gap'],'Запас вокруг головы. Допуск действует по XY и при проверке высоты балки.'],
@@ -171,7 +171,7 @@ for(let i=1;i<=5;i++){
  const k='z'+i+'_',t=i===1?262:180;
  bandRows.push([k+'on','№ '+i,false],[k+'lo','От',t,180,500,1,'°C'],[k+'hi','До',t,180,500,1,'°C'],[k+'mm','Z',i===1 ? .135 : 0,-.15,.15,.005,'мм']);
  tips[k+'on']='Включить строку '+i+'. Учитывается только при включённом Tap.';
- tips[k+'lo']='Минимальная температура сопла первого слоя включительно. Для одной температуры задай одинаковые границы.';
+ tips[k+'lo']='Минимальная температура сопла первого слоя включительно. Для одной температуры задайте одинаковые границы.';
  tips[k+'hi']='Максимальная температура включительно. Активные диапазоны не должны пересекаться.';
  tips[k+'mm']='Заменяет базовую поправку. Плюс поднимает сопло, минус опускает. Шаг 0,005 мм. Ноль отменяет базовую поправку в этом диапазоне.';
 }
@@ -190,23 +190,23 @@ const machineSchema=/*MACHINE*/{};
 const machineDefs={
  bed_x:['Левая граница X','Координата левого края рабочего поля. Может отличаться от минимума хода.'],
  bed_y:['Передняя граница Y','Координата переднего края рабочего поля.'],
- bed_w:['Ширина X','Ширина печатной поверхности. Не включай область парковки.'],
- bed_d:['Глубина Y','Например, при ходе Y357 и столе 350 укажи 350 мм.'],
+ bed_w:['Ширина X','Ширина печатной поверхности. Не включайте область парковки.'],
+ bed_d:['Глубина Y','Например, при ходе Y357 и столе 350 укажите 350 мм.'],
  side:['Сторона станции','Корзина и щётка должны находиться за одной стороной стола.',['Сзади +Y','Спереди −Y','Слева −X','Справа +X']],
  edge:['Отступ от стола','Минимальное расстояние от края до парковки и ближайшего края рабочей полосы щётки.'],
  approach:['Порядок движения','Промежуточная точка задаётся ниже. Переход выполняется после подъёма.',['Через X, затем Y','Через Y, затем X','Прямой','Через точку XY']],
- waypoint_x:['Промежуточный X','Для Voron оставь 0. Сначала каретка уходит к X0 без повторного хоуминга.'],
+ waypoint_x:['Промежуточный X','Укажите промежуточную координату X с учётом хода каретки и кабеля. В примере Voron используется X0 без повторного хоуминга.'],
  waypoint_y:['Промежуточный Y','Используется в режиме Y → X или при проходе через заданную точку.'],
  head_rear:['Назад · +Y','От сопла до заднего края головы. При задней станции допускается 0, если вылет ещё не измерен.'],
- beam:['Учитывать балку','Включи, если при спуске балка может находиться над деталью. Отключай только при проверенном зазоре.'],
- axis:['Ориентация','Для балки вдоль X измеряй вылеты по Y, для балки вдоль Y — по X.',['Вдоль X','Вдоль Y']],
- beam_lo:['К минусу оси','Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажи 0 для противоположной стороны.'],
+ beam:['Учитывать балку','Включите, если при спуске балка может находиться над деталью. Отключайте только при проверенном зазоре.'],
+ axis:['Ориентация','Для балки вдоль X измеряйте вылеты по Y, для балки вдоль Y — по X.',['Вдоль X','Вдоль Y']],
+ beam_lo:['К минусу оси','Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажите 0 для противоположной стороны.'],
  beam_hi:['К плюсу оси','Максимальный вылет от сопла в направлении +Y или +X.'],
  beam_z:['Низ балки над соплом','Вертикальный зазор от кончика сопла до самой нижней части балки или крепежа.'],
- sensor:['Датчик / режим','Для сторонних датчиков используй настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.',['Eddy · Tap опционально','Cartographer','Beacon','Voron TAP','BLTouch','CR Touch','Индуктивный','Свои макросы']],
+ sensor:['Датчик / режим','Для сторонних датчиков используйте настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.',['Eddy · Tap опционально','Cartographer','Beacon','Voron TAP','BLTouch','CR Touch','Индуктивный','Свои макросы']],
  level:['Выравнивание','После QGL или Z Tilt выполняется повторный G28 Z. Пользовательский макрос сам отвечает за повторный поиск Z.',['QGL','Z Tilt','Без выравнивания','Свой макрос']],
  ref_x:['Точка Tap X','Координата сопла. Должна совпадать с zero_reference_position из bed_mesh.'],
- ref_y:['Точка Tap Y','Проверь физическую доступность этой точки на столе.']
+ ref_y:['Точка Tap Y','Проверьте физическую доступность этой точки на столе.']
 };
 const deviceKeys=Object.keys(machineSchema);
 blocks.push(['Принтер',deviceKeys.map(k=>{
@@ -220,11 +220,11 @@ for(const [,rows] of blocks)for(const row of rows){
 for(const a of layout){
  if(a[2].includes('head_f'))a[2].push('head_rear');
  if(a[2].includes('material'))a[2].splice(a[2].indexOf('material'),1);
- if(a[2].includes('z1_on')){a[1]='Поправка Z по температуре';a[3]='Переименуй диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».'}
+ if(a[2].includes('z1_on')){a[1]='Поправка Z по температуре';a[3]='Переименуйте диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».'}
 }
 layout.push(['legacy','Выбор',['material'],''],
  ['machineFields','Оборудование',['sensor','level'],'Пользовательские команды задаются в [print_manager]. Датчик и концевики настраиваются в Klipper.'],
- ['machineFields','Рабочее поле',['bed_x','bed_y','bed_w','bed_d'],'Укажи реальную поверхность для печати без парковки.'],
+ ['machineFields','Рабочее поле',['bed_x','bed_y','bed_w','bed_d'],'Укажите реальную поверхность для печати без парковки.'],
  ['machineFields','Опорная точка Eddy',['ref_x','ref_y'],'Используется для Eddy Tap.'],
  ['measure','Балка портала',['beam','axis','beam_lo','beam_hi','beam_z'],'Вылеты измеряются перпендикулярно балке от оси сопла.'],
  ['measure','Расположение и маршрут',['side','edge','approach','waypoint_x','waypoint_y'],'Для боковой станции продольная ось щётки и корзины — Y.']);
@@ -265,7 +265,7 @@ function enabledBands(v){
 function bandPreview(){
  try{
   const v=values(),hot=Number(String($('ztemp').value).replace(',','.'));
-  if(!Number.isFinite(hot)||hot<180||hot>500)throw Error('Введи температуру 180–500 °C.');
+  if(!Number.isFinite(hot)||hot<180||hot>500)throw Error('Введите температуру 180–500 °C.');
   verifyBook(library,v);
   const pick=selectedProfile(v,hot,result);
   $('zResult').textContent=v.tap?pick.name+' · Z '+(pick.mm>0?'+':'')+pick.mm.toFixed(3).replace('.',',')+' мм':'Eddy Tap выключен · поправка не применяется';
@@ -286,15 +286,15 @@ function checkProfile(v){
  if(v.window_s>=60*v.soak_min)throw Error('Окно должно быть меньше времени ожидания.');
  if(v.line_mode===5&&!v.hotwipe)throw Error('Для корзины нужна горячая протирка.');
  if(v.line_width<v.line_height)throw Error('Ширина линии меньше высоты.');
- for(const m of ['pla','petg','abs'])if(v.first<v[m+'_tap']+10)throw Error('Проверь температуру Tap для '+m.toUpperCase());
+ for(const m of ['pla','petg','abs'])if(v.first<v[m+'_tap']+10)throw Error('Проверьте температуру Tap для '+m.toUpperCase());
  enabledBands(v);
  if(v.sensor===0&&v.tap&&(v.ref_x<v.bed_x||v.ref_x>v.bed_x+v.bed_w||v.ref_y<v.bed_y||v.ref_y>v.bed_y+v.bed_d))throw Error('Точка Tap вне стола.');
  if(!station(v))
-  throw Error('Проверь границы корзины, отступы щётки и высоту перехода.');
+  throw Error('Проверьте границы корзины, отступы щётки и высоту перехода.');
  if(v.warm_pct>v.clean_pct)throw Error('Преднагрев выше температуры предочистки.');
- if(v.finish&&!measured(v))throw Error('Задай габариты головы.');
+ if(v.finish&&!measured(v))throw Error('Задайте габариты головы.');
  if(v.finish&&!outside(v))throw Error('Станция должна быть за выбранным краем.');
- if(v.sensor&&v.tap)throw Error('Для этого режима отключи Eddy Tap.');
+ if(v.sensor&&v.tap)throw Error('Для этого режима отключите Eddy Tap.');
  if(v.first-v.second<10||v.tap&&!v.double)throw Error('Нужна разница температур от 10 °C и двойная очистка для Tap.');
  return Object.fromEntries(Object.keys(defaults).map(k=>[k,v[k]]))
 }
@@ -325,7 +325,7 @@ function unpack(text,onLegacy=()=>{}){
 let localMessage='',localState={revision:0,settings:defaults,stage:'Локальный профиль',samples:[]};
 if(demo){
  $('save').textContent='Сохранить локально';
- $('where').textContent='Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируй JSON.';
+ $('where').textContent='Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируйте JSON.';
  $('authPanel').hidden=true;
  try{
   const data=localStorage.getItem(storeKey);
@@ -334,16 +334,16 @@ if(demo){
  }catch(e){localMessage='Не удалось прочитать локальный профиль. Доступен импорт JSON.'}
 }
 function stageSettings(v,action,note=''){
- if(!online||busy||saving||!orig||orig.revision!==live.revision)throw Error('Обнови настройки, когда принтер будет свободен.');
+ if(!online||busy||saving||!orig||orig.revision!==live.revision)throw Error('Обновите настройки, когда принтер будет свободен.');
  const changed=Object.keys(defaults).filter(k=>orig.settings[k]!==v[k]);
  const disable=!demo&&v.finish&&geoKeys.some(k=>orig.settings[k]!==v[k]);
  const warning=note?'\n'+note:disable?'\nИзменилась геометрия. Очистка после печати будет выключена до повторной проверки.':'';
- if(!uiConfirm(action+'?\nИзменений относительно сохранённых настроек: '+changed.length+'. Текущие поля будут заменены. Для применения нажми «Сохранить».'+warning))return;
+ if(!uiConfirm(action+'?\nИзменений относительно сохранённых настроек: '+changed.length+'. Текущие поля будут заменены. Для применения нажмите «Сохранить».'+warning))return;
  const draft={...v};if(disable)draft.finish=false;
  const before=orig;
  const original=originalBook;fill({...before,settings:draft,catalog:imported.get(v)});orig=before;originalBook=original;
  dirty=JSON.stringify(library)!==originalBook||Object.keys(defaults).some(k=>draft[k]!==orig.settings[k]);
- go('prefs');$('profileNote').textContent=(dirty?'Проверь поля и сохрани изменения.':'Значения совпадают с сохранёнными.')+warning;
+ go('prefs');$('profileNote').textContent=(dirty?'Проверьте поля и сохраните изменения.':'Значения совпадают с сохранёнными.')+warning;
  $('msg').textContent=dirty?'Изменения не сохранены':'Изменений нет';lock()
 }
 $('toJson').onclick=()=>{
@@ -394,8 +394,8 @@ function readField(k){const e=$(k);return e.type==='checkbox'?e.checked:(choices
 function draftGeometry(){return Object.fromEntries(dims.map(k=>[k,readField(k)]))}
 function shape(){
  const p=draftGeometry();
- if(!dims.every(k=>typeof p[k]==='boolean'||Number.isFinite(p[k]))||!station(p))throw Error('Проверь геометрию станции.');
- if(!outside(p))throw Error('Проверь сторону и отступ от рабочего поля.');
+ if(!dims.every(k=>typeof p[k]==='boolean'||Number.isFinite(p[k]))||!station(p))throw Error('Проверьте геометрию станции.');
+ if(!outside(p))throw Error('Проверьте сторону и отступ от рабочего поля.');
  return p
 }
 function nextStep(){
@@ -405,9 +405,9 @@ function nextStep(){
  $('analyze').disabled=!task&&(!selected||!!problem);
  $('nextStep').textContent=task?'Идёт проверка файла…':problem||(
  result?'Проверка завершена. При печати KPM повторит расчёт по сохранённым настройкам.':
- !measured(draftGeometry())?'Можно проверить карту и линию. Для разрешения спуска введи габариты головы.':
- !selected?'Габариты заполнены. Выбери файл .gcode в этом блоке.':
- 'Файл выбран. Нажми «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.');
+ !measured(draftGeometry())?'Можно проверить карту и линию. Для разрешения спуска введите габариты головы.':
+ !selected?'Габариты заполнены. Выберите файл .gcode в этом блоке.':
+ 'Файл выбран. Нажмите «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.');
  $('nextStep').style.color=problem?'var(--warning)':'var(--good)';
 }
 function clearFile(){
@@ -423,7 +423,7 @@ $('listFiles').onclick=async()=>{
  clearFile();$('listFiles').disabled=true;
  try{
   const files=(await request('/server/files/list?root=gcodes')).filter(f=>/\.(gcode|gco|g)$/i.test(f.path)).sort((a,b)=>b.modified-a.modified);
-  $('remoteFile').replaceChildren(new Option(files.length?'Выбери файл Mainsail':'Нет файлов',''));
+  $('remoteFile').replaceChildren(new Option(files.length?'Выберите файл Mainsail':'Нет файлов',''));
   for(const f of files)$('remoteFile').add(new Option(f.path,f.path));
   $('report').textContent='Файлов в Mainsail · '+files.length
  }catch(e){$('report').textContent='Не удалось получить список · '+e.message}
@@ -435,7 +435,7 @@ $('analyze').onclick=async()=>{
  const file=$('localFile').files[0],remote=$('remoteFile').value;
  let current=new AbortController();task=current;
  try{
-  if(!file&&!remote)throw Error('Выбери G-код для проверки');
+  if(!file&&!remote)throw Error('Выберите G-код для проверки');
   const p=shape(),snapshot=JSON.stringify(p);
   $('analyze').textContent='Отменить проверку';nextStep();$('report').textContent='Чтение файла…';
   let stream;
@@ -449,7 +449,7 @@ $('analyze').onclick=async()=>{
   }
   const r=await inspect(stream,p,current.signal,b=>{$('report').textContent='Проверено '+(b/1048576).toFixed(1)+' МБ'});
   if(current.signal.aborted)return;
-  if(snapshot!==JSON.stringify(shape()))throw Error('Геометрия изменилась. Повтори проверку.');
+  if(snapshot!==JSON.stringify(shape()))throw Error('Геометрия изменилась. Повторите проверку.');
   result={...r,snapshot,name:file?file.name:remote};$('backLive').hidden=false;
   $('report').textContent=result.name+' · '+r.reason+' · проверено участков '+r.count;
   preview()
@@ -474,7 +474,7 @@ function brushPoints(mode,n,w,d){
 }
 function drawBrush(num){
  const view=$('brushPreview'),mode=Number($('pattern').value),n=num('cycles'),vertical=num('side')>=2,w=(vertical?num('back')-num('front'):num('right')-num('left'))-2*num('margin'),d=vertical?num('right')-num('left'):num('back')-num('front');
- if(!(w>0&&d>0&&Number.isInteger(n)&&n>=1&&n<=8&&mode>=0&&mode<=3)){view.textContent='Проверь границы щётки и число циклов.';return}
+ if(!(w>0&&d>0&&Number.isInteger(n)&&n>=1&&n<=8&&mode>=0&&mode<=3)){view.textContent='Проверьте границы щётки и число циклов.';return}
  const pts=wearPath(brushPoints(mode,n,w,d),d),scale=Math.min(300/w,68/d),ox=(320-w*scale)/2,oy=(88-d*scale)/2;
  const length=pts.slice(1).reduce((s,[x,y],i)=>s+Math.hypot(x-pts[i][0],y-pts[i][1]),0);
  view.innerHTML='<svg viewBox="0 0 320 88" aria-label="Вид сверху, начало отмечено точкой" role="img"><rect x="'+ox+'" y="'+oy+'" width="'+w*scale+'" height="'+d*scale+'" fill="#7796ad22" stroke="var(--edge)"/><polyline fill="none" stroke="var(--good)" stroke-width="2" points="'+pts.map(([x,y])=>[ox+x*scale,oy+y*scale].join(',')).join(' ')+'"/><circle cx="'+ox+'" cy="'+(oy+pts[0][1]*scale)+'" r="3.5" fill="var(--warning)"/></svg><div class="hint">Старт отмечен точкой · путь '+length.toFixed(1)+' мм'+(mode===2?' · Ø '+Math.min(d,w/n).toFixed(2)+' мм':'')+'</div>';
@@ -531,7 +531,7 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обнови Python-модуль KPM до версии 0.11.0');
+ if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.11.0');
  live=p;online=true;busy=p.busy||['printing','paused'].includes(s.print_stats?.state);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -556,11 +556,11 @@ $('form').onsubmit=async ev=>{
    localState={...localState,settings,catalog:copyBook(library),revision:localState.revision+1};
    localMessage='Сохранено в этом браузере';dirty=false;$('profileNote').textContent='';
    await sync()
-  }catch(e){uiAlert('Браузер не разрешил локальное сохранение. Используй «Экспорт JSON».')}
+  }catch(e){uiAlert('Браузер не разрешил локальное сохранение. Используйте «Экспорт JSON».')}
   return
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
- if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключи очистку после печати, сохрани координаты и проверь маршрут.');
+ if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
  if(v.line_mode&&v.line_mode!==orig.settings.line_mode&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&!orig.settings.tap&&!uiConfirm('Tap откалиброван, контакт проверен на чистой поверхности и проверена точка привязки?'))return;
@@ -568,7 +568,7 @@ $('form').onsubmit=async ev=>{
  const fans=fanFields(),fanChanged=JSON.stringify(fans)!==fanStamp;
  const used=Object.values(fans).filter(Boolean);
  if(new Set(used).size!==used.length)return uiAlert('Один вентилятор нельзя назначить дважды.');
- if(fanChanged&&used.some(n=>!live.fan_names?.includes(n)))return uiAlert('Замени недоступный вентилятор или отключи роль.');
+ if(fanChanged&&used.some(n=>!live.fan_names?.includes(n)))return uiAlert('Замените недоступный вентилятор или отключите роль.');
  if(fanChanged&&v.air&&orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  const fanArg=fanChanged?' FANS='+Array.from(new TextEncoder().encode(JSON.stringify(fans)),x=>x.toString(16).padStart(2,'0')).join(''):'';
  const bookChanged=JSON.stringify(library)!==originalBook;
@@ -603,7 +603,7 @@ for(const [cmd,label] of [
 ]){
  const row=document.createElement('div'),b=document.createElement('button'),l=document.createElement('span');
  row.className='row';b.textContent=cmd;l.textContent=label;
- b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);$('copied').textContent='Скопировано · '+cmd}catch{$('copied').textContent='Скопируй вручную — '+cmd}};
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);$('copied').textContent='Скопировано · '+cmd}catch{$('copied').textContent='Скопируйте вручную — '+cmd}};
  row.append(l,b);$('commands').append(row)
 }
 /*WIZARD*/

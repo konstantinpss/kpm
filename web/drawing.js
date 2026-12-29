@@ -56,14 +56,14 @@ function drawMachine(){
  const p=draftGeometry(),m=live?.machine;
  const range=eddyRegion(p,m);
  $('eddyRange').textContent=!p.sensor&&range&&range[0]<range[2]&&range[1]<range[3]?
- 'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверь края, зажимы и развороты. Настройки Klipper не меняются.':'';
+ 'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверьте края, зажимы и развороты. Настройки Klipper не меняются.':'';
  $('limits').textContent=m?.lo?['X','Y','Z'].map((k,i)=>k+' '+m.lo[i]+' … '+m.hi[i]).join(' · ')+' мм · Карта '+(m.region?.join(' / ')||'—')+' · Привязка '+(m.ref?.join(' / ')||'—'):'Нет данных Klipper. Используются введённые размеры.';
  for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','rapid','tolerance','retries','ref_x','ref_y','trim','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
  const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=!!p.sensor;
  if(!Object.values(p).every(v=>typeof v==='boolean'||Number.isFinite(v))||p.bed_w<=0||p.bed_d<=0){
-  $('geoWarning').textContent='Проверь размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
+  $('geoWarning').textContent='Проверьте размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
  }
  const f=frame(p),z=sweep(p);
  cursor=clampXY(cursor||[p.bed_x+p.bed_w/2,p.bed_y+p.bed_d/2],f);
@@ -83,14 +83,14 @@ function drawMachine(){
  pathXY([[q-size*.6,h+size],[q,h],[q+size*.6,h+size]],ink[1])+
  '<text x="'+origin+'" y="'+size*2+'" font-size="'+size+'" fill="var(--dim)">Z0 · переход '+p.clearance+' мм'+(p.beam?' · низ балки '+bar.toFixed(2)+' мм':'')+'</text>';
  const errors=[];
- if(!station(p)||!outside(p))errors.push('Проверь границы станции и сторону стола.');
+ if(!station(p)||!outside(p))errors.push('Проверьте границы станции и сторону стола.');
  if(!measured(p))errors.push('Не все вылеты измерены. Спуск заблокирован.');
  if(m?.lo){
   const wide=p.side>=2;
   const points=[...leg(p,cursor),[p.left,p.front],[p.right,p.back],...[p.bmin,p.bmax].map(v=>wide?[p.bx,v]:[v,p.by])];
   if(points.some(pt=>pt.some((v,i)=>v<m.lo[i]||v>m.hi[i]))||[p.clearance,p.wz,p.bz].some(v=>v<m.lo[2]||v>m.hi[2]))errors.push('Координаты вне хода принтера.')
  }
- $('geoWarning').textContent=errors.join(' ')||'Пунктирные области у станции показывают запас при спуске. Для проверки детали открой анализ G-кода.';
+ $('geoWarning').textContent=errors.join(' ')||'Пунктирные области у станции показывают запас при спуске. Для проверки детали откройте анализ G-кода.';
  $('geoWarning').style.color=errors.length?'var(--warning)':'var(--dim)'
 }
 function pointAt(e){
@@ -158,9 +158,9 @@ function scanEstimate(mesh,m,rapid){
 function drawPlan(n){
  const p=draftGeometry(),f=frame(p);
  if(result&&result.snapshot!==JSON.stringify(p)){
-  result=null;$('report').textContent='Геометрия изменилась. Повтори проверку.';$('backLive').hidden=true
+  result=null;$('report').textContent='Геометрия изменилась. Повторите проверку.';$('backLive').hidden=true
  }
- if(!Number.isFinite(f.span)){$('drawing').innerHTML='';$('verdict').textContent='Проверь координаты.';return}
+ if(!Number.isFinite(f.span)){$('drawing').innerHTML='';$('verdict').textContent='Проверьте координаты.';return}
  const r=result||live?.route||{},zone=sweep(p),step=Number($('routeStep').value)||0;
  let img=baseDrawing(p,f)+rectangle(zone.head,ink[1],.14),conflict='';
  if(p.beam)img+=rectangle(beamBox(p,f,...zone.beam),ink[2],.15);
@@ -202,6 +202,6 @@ function drawPlan(n){
  $('drawing').innerHTML=img;
  $('bands').textContent='Зона головы с запасом · '+zone.head.map(v=>v.toFixed(1)).join(' / ')+' мм'+(p.beam?' · порог балки Z '+zone.floor.toFixed(2):' · балка отключена');
  $('stepName').textContent=['Обзор','Подъём','Подход','Подход','Над корзиной','Спуск','Проход по щётке'][step]+(!r.last?' · условный старт из центра':'')+(step>=5&&!allowed?' · спуск запрещён':'');
- $('verdict').textContent=conflict?'Спуск заблокирован · линия продувки и '+conflict:!measured(p)?'Спуск заблокирован · нет размеров':dirty&&!result?'Для новых настроек повтори анализ.':r.reason||'Выбери файл для проверки';
+ $('verdict').textContent=conflict?'Спуск заблокирован · линия продувки и '+conflict:!measured(p)?'Спуск заблокирован · нет размеров':dirty&&!result?'Для новых настроек повторите анализ.':r.reason||'Выберите файл для проверки';
  $('verdict').style.color=allowed?'var(--good)':'var(--warning)'
 }

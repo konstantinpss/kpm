@@ -1,15 +1,15 @@
 // The draft is independent of Moonraker refreshes and the normal form.
 const setupSteps=[
- ['Оборудование','Сверь датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выбери тип вручную.','sensor level'],
- ['Печатная область','Укажи реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.','bed_x bed_y bed_w bed_d'],
- ['Маршрут и корзина','Для задней станции Voron выбери X, затем Y и промежуточный X0. Для боковой станции начало и конец корзины вводятся по Y. Проверь высоту над бортиком.','side approach waypoint_x waypoint_y bmin bmax bx by bz clearance edge'],
- ['Щётка','Укажи рабочие границы в машинных координатах. Измерь высоту вручную. Заводские значения относятся к примеру Voron.','left right front back margin wz pattern cycles speed'],
- ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверь отсутствие второго ретракта в слайсере.','warm_pct clean_pct first second double hotwipe retract recover',true],
- ['Касание Eddy','Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставь Tap выключенным.','tap ref_x ref_y tolerance retries trim',true],
- ['Сканирование','Для первого запуска проверь полную карту. Локальный Tap включай после проверки штатной точки.','rapid adaptive border pitch grid_min grid_max local_tap guard',true],
- ['Голова и балка','Измерь вылеты от оси сопла. Для включения очистки после печати сначала сохрани размеры, проверь маршрут и проанализируй файл.','head_l head_r head_f head_rear gap beam axis beam_lo beam_hi beam_z',true],
- ['Фильтры','Назначай только фильтры и вытяжку. Не выбирай вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.','fan_nevermore fan_evenmore fan_exhaust air base_nevermore base_evenmore base_exhaust after_min',true],
- ['Проверка изменений','Проверь список. Перенос в форму не отправляет команд принтеру. Затем нажми «Сохранить» и перейди к пошаговой проверке.','']
+ ['Оборудование','Сверьте датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выберите тип вручную.','sensor level'],
+ ['Печатная область','Укажите реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.','bed_x bed_y bed_w bed_d'],
+ ['Маршрут и корзина','Укажите безопасный порядок движения осей. Пример для задней станции Voron — сначала X0, затем Y корзины. Для боковой станции начало и конец корзины вводятся по Y. Проверьте высоту над бортиком.','side approach waypoint_x waypoint_y bmin bmax bx by bz clearance edge'],
+ ['Щётка','Укажите рабочие границы в машинных координатах. Измерьте высоту вручную. Начальные значения приведены для примера Voron.','left right front back margin wz pattern cycles speed'],
+ ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверьте отсутствие второго ретракта в слайсере.','warm_pct clean_pct first second double hotwipe retract recover',true],
+ ['Касание Eddy','Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставьте Tap выключенным.','tap ref_x ref_y tolerance retries trim',true],
+ ['Сканирование','Для первого запуска проверьте полную карту. Локальный Tap включайте после проверки штатной точки.','rapid adaptive border pitch grid_min grid_max local_tap guard',true],
+ ['Голова и балка','Измерьте вылеты от оси сопла. Для включения очистки после печати сначала сохраните размеры, проверьте маршрут и проанализируйте файл.','head_l head_r head_f head_rear gap beam axis beam_lo beam_hi beam_z',true],
+ ['Фильтры','Назначайте только фильтры и вытяжку. Не выбирайте вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.','fan_nevermore fan_evenmore fan_exhaust air base_nevermore base_evenmore base_exhaust after_min',true],
+ ['Проверка изменений','Проверьте список. Перенос в форму не отправляет команд принтеру. Затем нажмите «Сохранить» и перейдите к пошаговой проверке.','']
 ].map(([title,hint,keys,optional])=>({title,hint,keys:keys.split(' ').filter(Boolean),optional}));
 const setupFanLabels={fan_nevermore:'Nevermore',fan_evenmore:'Evermore',fan_exhaust:'Exhaust'};
 const setupChoices=k=>k==='pattern'?['Зигзаг','Линейная','Круги','Волна']:choices[k];
@@ -30,8 +30,8 @@ function wizardLock(){
  const ready=!!wizardReady();
  $('startSetup').disabled=!ready;
  $('setupNext').disabled=!ready;
- $('setupStatus').textContent=!ready?'Для настройки подключись к свободному принтеру и обнови данные.':demo?'Локальный режим · без чтения Klipper':'Данные Klipper и текущие поля KPM';
- if(setupDraft&&!ready)$('setupError').textContent='Настройка заблокирована. Проверь подключение, состояние принтера и версию настроек.'
+ $('setupStatus').textContent=!ready?'Для настройки подключитесь к свободному принтеру и обновите данные.':demo?'Локальный режим · без чтения Klipper':'Данные Klipper и текущие поля KPM';
+ if(setupDraft&&!ready)$('setupError').textContent='Настройка заблокирована. Проверьте подключение, состояние принтера и версию настроек.'
 }
 function beginSetup(){
  if(!wizardReady())return;
@@ -120,7 +120,7 @@ function showSetup(){
    'Щётка'+'  X'+p.left+'…'+p.right+' Y'+p.front+'…'+p.back+' Z'+p.wz,
    'Tap · '+setupDisplay('tap',p.tap)+'  ·  '+setupLabel('finish')+' · '+setupDisplay('finish',p.finish)
   ].join('\n');
-  if(!outside(p))box.append(node('p','Проверь сторону и отступ от рабочего поля.','warn'));
+  if(!outside(p))box.append(node('p','Проверьте сторону и отступ от рабочего поля.','warn'));
   for(const k of changes){
    const row=node('div',null,'setupDiff');
    row.append(node('span',setupLabel(k)));row.append(node('b',setupDisplay(k,setupDraft.initial[k])+' → '+setupDisplay(k,p[k])));box.append(row)
@@ -143,7 +143,7 @@ function checkSetupStep(at,p,m,fans){
  if(at===0&&s){
   if(!s.mesh||(!p.sensor&&!m.eddy_offset)||p.sensor===7&&!s.custom_hooks||
      p.level===0&&!s.qgl||p.level===1&&!s.tilt||p.level===3&&!s.level_hooks)
-   throw Error('Проверь датчик, bed_mesh и способ выравнивания в Klipper.')
+   throw Error('Проверьте датчик, bed_mesh и способ выравнивания в Klipper.')
  }
  if(at===1&&m.lo&&work(p).some((v,i)=>i<2?v<m.lo[i]:v>m.hi[i-2]))throw Error('Печатная область выходит за пределы хода XY.');
  if(at===2||at===3){
@@ -153,18 +153,18 @@ function checkSetupStep(at,p,m,fans){
    axes.forEach((list,i)=>{for(const k of list)if(keys.includes(k)&&(p[k]<m.lo[i]||p[k]>m.hi[i]))throw Error(setupLabel(k)+' · '+m.lo[i]+' … '+m.hi[i])})
   }
   const pos=p.side>=2?p.by:p.bx;
-  if(p.bmin>=p.bmax||pos<p.bmin||pos>p.bmax)throw Error('Проверь парковку и границы корзины.');
-  if(at===3&&!station(p))throw Error('Проверь геометрию станции.')
+  if(p.bmin>=p.bmax||pos<p.bmin||pos>p.bmax)throw Error('Проверьте парковку и границы корзины.');
+  if(at===3&&!station(p))throw Error('Проверьте геометрию станции.')
  }
- if(at===4&&(p.warm_pct>p.clean_pct||p.first<p.second+10))throw Error('Проверь порядок температур и разницу не менее 10 °C.');
+ if(at===4&&(p.warm_pct>p.clean_pct||p.first<p.second+10))throw Error('Проверьте порядок температур и разницу не менее 10 °C.');
  if(at===5&&p.tap&&!p.sensor&&s&&(!s.threshold||!s.force||!m.lo||m.lo[2]>=0||!m.ref||m.ref[0]!==p.ref_x||m.ref[1]!==p.ref_y))
-  throw Error('Для Tap проверь порог, force_move, нижний предел Z и точку привязки.');
+  throw Error('Для Tap проверьте порог, force_move, нижний предел Z и точку привязки.');
  if(at===6&&p.grid_min>p.grid_max)throw Error('Минимум точек больше максимума');
- if(at===7&&p.beam&&!(p.beam_lo+p.beam_hi>0))throw Error('Введи вылет балки.');
+ if(at===7&&p.beam&&!(p.beam_lo+p.beam_hi>0))throw Error('Введите вылет балки.');
  if(at===8&&!demo){
   const used=roles.map(k=>p['fan_'+k]).filter(Boolean);
   if(new Set(used).size!==used.length)throw Error('Один вентилятор нельзя назначить дважды.');
-  if(used.some(v=>!fans.includes(v)))throw Error('Замени недоступный вентилятор или отключи роль.')
+  if(used.some(v=>!fans.includes(v)))throw Error('Замените недоступный вентилятор или отключите роль.')
  }
 }
 function setupAdvance(skip=false){
@@ -179,7 +179,7 @@ function setupAdvance(skip=false){
    for(const k of roles)$('fan_'+k).value=p['fan_'+k];
    dirty=dirty||setupChanges().length>0;
    closeSetup();lock();go('help');
-   $('msg').textContent=dirty?'Проверь поля и сохрани изменения.':'Изменений нет';return
+   $('msg').textContent=dirty?'Проверьте поля и сохраните изменения.':'Изменений нет';return
   }
   if(skip){
    if(!setupSteps[at].optional)return;

@@ -49,7 +49,7 @@
 <section class="reviewCard"><h2>Перед спуском к щётке</h2><p id="endSummary"></p><p class="hint">Для спуска нужны размеры головы и проверка траектории по файлу. При печати KPM повторит расчёт.</p>
 <div class="jump"><button type="button" data-link="geometry">Размеры головы</button><button type="button" data-link="brush">Вторая температура</button><button type="button" data-link="analysis">Проверить G-код →</button></div></section></div>
 <div data-page id="machine" hidden><h1>Конфигурация принтера</h1>
-<section><h2>Пределы Klipper</h2><p id="limits"></p><p id="eddyRange" class="hint"></p><p class="hint">Пределы хода включают сервисные зоны. Проверь физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.</p>
+<section><h2>Пределы Klipper</h2><p id="limits"></p><p id="eddyRange" class="hint"></p><p class="hint">Пределы хода включают сервисные зоны. Проверьте физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.</p>
 <button type="button" id="useLimits">Заполнить поле по ходу XY</button> <button type="button" id="useRef">Взять точку привязки из Klipper</button></section>
 <div class="grid" id="machineFields"></div>
 <section class="reviewCard"><h2>Назначение вентиляторов</h2>
@@ -58,10 +58,10 @@
 <label>Evermore<select id="fan_evenmore" disabled></select></label>
 <label>Exhaust<select id="fan_exhaust" disabled></select></label>
 </div><p class="hint" id="fanNote"></p>
-<p class="hint">Только fan_generic. Не назначай охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».</p></section>
+<p class="hint">Только fan_generic. Не назначайте охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».</p></section>
 <div class="jump"><button type="button" data-link="geometry">Проверить геометрию →</button></div></div>
 <div data-page id="materials" hidden><h1>Материалы и диапазоны</h1>
-<section><h2>Профили</h2><p class="hint">Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажи одинаковые границы для одной температуры.</p>
+<section><h2>Профили</h2><p class="hint">Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажите одинаковые границы для одной температуры.</p>
 <div class="jump"><button type="button" id="addMat">+ Материал</button><button type="button" id="addBand">+ Диапазон Z</button><button type="button" data-link="printing">Выбрать для печати →</button></div>
 <div id="catalogRows"></div></section><div hidden id="profiles"></div><div hidden id="legacy"></div></div>
 <div data-page id="brush" hidden><h1>Очистка сопла</h1>
@@ -71,7 +71,7 @@
 <div class="geoSplit"><section class="draft"><h2>Рабочее поле · XY</h2>
 <p id="drawInfo" class="hint"></p><svg id="xy" role="img" aria-label="Перемещаемая модель головы"></svg>
 <div class="keys"><span>Стол</span><span>Голова + запас</span><span>Балка + запас</span><span>Щётка</span><span>Корзина</span></div>
-<p class="hint">Перетаскивай сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.</p>
+<p class="hint">Перетаскивайте сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.</p>
 <div class="jump"><button type="button" id="center">Центр</button><button type="button" id="atBin">Корзина</button><button type="button" id="atBrush">Щётка</button></div>
 <h2 id="sliceTitle">Профиль</h2><svg id="slice" role="img" aria-label="Зазоры по высоте"></svg><p class="hint" id="geoWarning"></p></section>
 <div class="grid" id="measure"></div></div><div class="jump"><button type="button" data-link="machine">Рабочее поле</button><button type="button" data-link="analysis">Проверить файл →</button></div></div>
@@ -88,12 +88,12 @@
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
 <select id="abscissa" aria-label="Ось X"><option value="seq">По запускам</option><option value="eddy">От Eddy, °C</option><option value="chamber">От камеры, °C</option><option value="hot">От сопла, °C</option></select>
 <button type="button" id="csv">Скачать CSV</button></div><div id="chart"></div>
-<div class="scroll"><table id="runs"></table></div><p class="hint">Последние 30 запусков. Выбери дату для просмотра поверхности и подробностей.</p><div id="runDetail"></div></section></div>
+<div class="scroll"><table id="runs"></table></div><p class="hint">Последние 30 запусков. Выберите дату для просмотра поверхности и подробностей.</p><div id="runDetail"></div></section></div>
 <div data-page id="analysis" hidden><h1>Анализ G-кода</h1>
 <button type="button" data-link="geometry" style="margin-bottom:14px">Габариты головы</button>
 <section id="files"><h2>Проверка G-кода</h2>
 <p class="hint">Файл с компьютера обрабатывается в браузере. Проверка не запускает печать, нагрев или движение.</p>
-<div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выбери файл принтера</option></select></div>
+<div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выберите файл принтера</option></select></div>
 <div class="pick"><button id="analyze">Проверить без печати</button><button id="backLive" hidden>Сбросить результат</button></div>
 <div id="report" role="status"></div>
 <p id="nextStep" class="hint" aria-live="polite"></p></section><section id="plan" style="margin-bottom:16px"><div><h2>Зона очистки · вид сверху</h2>
@@ -111,7 +111,7 @@
 </div>
 <div data-page id="service" hidden><h1>Сервис</h1>
 <section><h2>Команды для консоли Mainsail</h2>
-<p class="hint">Кнопки копируют текст. Перед движением освободи стол, выполни хоуминг и проверь зазоры.</p>
+<p class="hint">Кнопки копируют текст. Перед движением освободите стол, выполните хоуминг и проверьте зазоры.</p>
 <div id="commands"></div><p id="copied" role="status"></p></section>
 <section style="margin-top:16px"><h2>Ручная продувка</h2><p>Команда <code>CLEAN_NOZZLE PURGE=1 RETRACT=0</code> подаёт 12 мм прутка над корзиной и очищает сопло. Требуется стабильная рабочая температура.</p>
 <p class="hint">Один вызов занимает одну из семи позиций. Автоматический цикл продувку не выполняет.</p></section></div>

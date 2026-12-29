@@ -16,7 +16,7 @@ function showLog(){
  if(logKey===key)return;logKey=key;
  $('cycleNow').textContent=[c.material,c.hot&&c.hot+' °C',c.remaining!=null&&!c.ok?'Осталось до лимита '+c.remaining+' с':'',c.warn,c.error,live?.air_active?'Фильтрация активна':''].filter(Boolean).join(' · ')||'Нет данных с принтера';
  const h=stats.hours||0,b=stats.brush||0;
- $('wear').textContent='Щётка · '+b+' проходов, '+((stats.mm||0)/1000).toFixed(2)+' м. В корзину · '+(stats.purged||0)+' мм филамента. Фильтры · '+h.toFixed(2)+' ч.'+(h>=Number($('filter_limit').value)?' Замени уголь.':'')+(b>=Number($('brush_limit').value)?' Проверь щётку.':'');
+ $('wear').textContent='Щётка · '+b+' проходов, '+((stats.mm||0)/1000).toFixed(2)+' м. В корзину · '+(stats.purged||0)+' мм филамента. Фильтры · '+h.toFixed(2)+' ч.'+(h>=Number($('filter_limit').value)?' Замените уголь.':'')+(b>=Number($('brush_limit').value)?' Проверьте щётку.':'');
  $('csv').disabled=!runs.length;
  const metric=$('metric').value||'tap',axis=$('abscissa').value||'seq';
  const data=runs.map((r,i)=>[axis==='seq'?i+1:r[axis],r[metric]]).filter(a=>a.every(Number.isFinite));

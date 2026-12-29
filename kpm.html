@@ -328,7 +328,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <section class="reviewCard"><h2>Перед спуском к щётке</h2><p id="endSummary"></p><p class="hint">Для спуска нужны размеры головы и проверка траектории по файлу. При печати KPM повторит расчёт.</p>
 <div class="jump"><button type="button" data-link="geometry">Размеры головы</button><button type="button" data-link="brush">Вторая температура</button><button type="button" data-link="analysis">Проверить G-код →</button></div></section></div>
 <div data-page id="machine" hidden><h1>Конфигурация принтера</h1>
-<section><h2>Пределы Klipper</h2><p id="limits"></p><p id="eddyRange" class="hint"></p><p class="hint">Пределы хода включают сервисные зоны. Проверь физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.</p>
+<section><h2>Пределы Klipper</h2><p id="limits"></p><p id="eddyRange" class="hint"></p><p class="hint">Пределы хода включают сервисные зоны. Проверьте физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.</p>
 <button type="button" id="useLimits">Заполнить поле по ходу XY</button> <button type="button" id="useRef">Взять точку привязки из Klipper</button></section>
 <div class="grid" id="machineFields"></div>
 <section class="reviewCard"><h2>Назначение вентиляторов</h2>
@@ -337,10 +337,10 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <label>Evermore<select id="fan_evenmore" disabled></select></label>
 <label>Exhaust<select id="fan_exhaust" disabled></select></label>
 </div><p class="hint" id="fanNote"></p>
-<p class="hint">Только fan_generic. Не назначай охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».</p></section>
+<p class="hint">Только fan_generic. Не назначайте охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».</p></section>
 <div class="jump"><button type="button" data-link="geometry">Проверить геометрию →</button></div></div>
 <div data-page id="materials" hidden><h1>Материалы и диапазоны</h1>
-<section><h2>Профили</h2><p class="hint">Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажи одинаковые границы для одной температуры.</p>
+<section><h2>Профили</h2><p class="hint">Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажите одинаковые границы для одной температуры.</p>
 <div class="jump"><button type="button" id="addMat">+ Материал</button><button type="button" id="addBand">+ Диапазон Z</button><button type="button" data-link="printing">Выбрать для печати →</button></div>
 <div id="catalogRows"></div></section><div hidden id="profiles"></div><div hidden id="legacy"></div></div>
 <div data-page id="brush" hidden><h1>Очистка сопла</h1>
@@ -350,7 +350,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <div class="geoSplit"><section class="draft"><h2>Рабочее поле · XY</h2>
 <p id="drawInfo" class="hint"></p><svg id="xy" role="img" aria-label="Перемещаемая модель головы"></svg>
 <div class="keys"><span>Стол</span><span>Голова + запас</span><span>Балка + запас</span><span>Щётка</span><span>Корзина</span></div>
-<p class="hint">Перетаскивай сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.</p>
+<p class="hint">Перетаскивайте сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.</p>
 <div class="jump"><button type="button" id="center">Центр</button><button type="button" id="atBin">Корзина</button><button type="button" id="atBrush">Щётка</button></div>
 <h2 id="sliceTitle">Профиль</h2><svg id="slice" role="img" aria-label="Зазоры по высоте"></svg><p class="hint" id="geoWarning"></p></section>
 <div class="grid" id="measure"></div></div><div class="jump"><button type="button" data-link="machine">Рабочее поле</button><button type="button" data-link="analysis">Проверить файл →</button></div></div>
@@ -367,12 +367,12 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
 <select id="abscissa" aria-label="Ось X"><option value="seq">По запускам</option><option value="eddy">От Eddy, °C</option><option value="chamber">От камеры, °C</option><option value="hot">От сопла, °C</option></select>
 <button type="button" id="csv">Скачать CSV</button></div><div id="chart"></div>
-<div class="scroll"><table id="runs"></table></div><p class="hint">Последние 30 запусков. Выбери дату для просмотра поверхности и подробностей.</p><div id="runDetail"></div></section></div>
+<div class="scroll"><table id="runs"></table></div><p class="hint">Последние 30 запусков. Выберите дату для просмотра поверхности и подробностей.</p><div id="runDetail"></div></section></div>
 <div data-page id="analysis" hidden><h1>Анализ G-кода</h1>
 <button type="button" data-link="geometry" style="margin-bottom:14px">Габариты головы</button>
 <section id="files"><h2>Проверка G-кода</h2>
 <p class="hint">Файл с компьютера обрабатывается в браузере. Проверка не запускает печать, нагрев или движение.</p>
-<div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выбери файл принтера</option></select></div>
+<div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выберите файл принтера</option></select></div>
 <div class="pick"><button id="analyze">Проверить без печати</button><button id="backLive" hidden>Сбросить результат</button></div>
 <div id="report" role="status"></div>
 <p id="nextStep" class="hint" aria-live="polite"></p></section><section id="plan" style="margin-bottom:16px"><div><h2>Зона очистки · вид сверху</h2>
@@ -390,7 +390,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 </div>
 <div data-page id="service" hidden><h1>Сервис</h1>
 <section><h2>Команды для консоли Mainsail</h2>
-<p class="hint">Кнопки копируют текст. Перед движением освободи стол, выполни хоуминг и проверь зазоры.</p>
+<p class="hint">Кнопки копируют текст. Перед движением освободите стол, выполните хоуминг и проверьте зазоры.</p>
 <div id="commands"></div><p id="copied" role="status"></p></section>
 <section style="margin-top:16px"><h2>Ручная продувка</h2><p>Команда <code>CLEAN_NOZZLE PURGE=1 RETRACT=0</code> подаёт 12 мм прутка над корзиной и очищает сопло. Требуется стабильная рабочая температура.</p>
 <p class="hint">Один вызов занимает одну из семи позиций. Автоматический цикл продувку не выполняет.</p></section></div>
@@ -398,7 +398,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <h1>Справка</h1>
 <section class="setupIntro">
 <div><h2>Первоначальная настройка</h2>
-<p>Пройди основные шаги, пропусти ненужные и проверь изменения перед сохранением. Мастер не запускает движение или нагрев.</p>
+<p>Пройдите основные шаги, пропустите ненужные и проверьте изменения перед сохранением. Мастер не запускает движение или нагрев.</p>
 <small id="setupStatus" role="status"></small></div>
 <button type="button" id="startSetup" disabled>Открыть мастер</button>
 </section>
@@ -408,25 +408,25 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 </div>
 <section id="guide"><h2>Как работает KPM</h2><div id="guideList">
 <article><strong>Подготовка принтера</strong><p>PRINT_START получает BED и EXTRUDER из слайсера. KPM анализирует задание, прогревает стол и сопло, выполняет хоуминг и выбранное выравнивание. Окно стабильности задаёт время, в течение которого разброс показаний каждого контролируемого датчика должен укладываться в допуск.</p></article>
-<article><strong>Щётка, корзина и маршрут</strong><p>Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задай рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выбери рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.</p></article>
+<article><strong>Щётка, корзина и маршрут</strong><p>Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задайте рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выберите рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.</p></article>
 <article><strong>Ноль Z и карта</strong><p>При Eddy Tap медиана трёх касаний задаёт ноль. Scan останавливается для измерений, Rapid Scan измеряет в движении. Адаптация учитывает модель, поля и линию продувки. Без подтверждённых границ используется штатная карта. Локальный Tap экспериментальный.</p></article>
-<article><strong>Материал и поправка</strong><p>В «Материалах» создай профиль или температурный диапазон. В «Печати» выбери профиль вручную или включи автовыбор. При Tap положительная поправка поднимает сопло. Проверь итог в калькуляторе первого слоя, особенно если у материала есть своя поправка.</p></article>
-<article><strong>Фильтрация и завершение</strong><p>В разделе «Принтер» назначь устройства fan_generic. Управление и скорости настрой в разделе «Печать». Для каждого фильтра −1 сохраняет управление принтеру, 0 выключает, 1–100 задаёт процент. PRINT_END выполняет ретракт. Спуск для очистки требует включённой функции и успешной проверки файла и геометрии.</p></article>
+<article><strong>Материал и поправка</strong><p>В «Материалах» создайте профиль или температурный диапазон. В «Печати» выберите профиль вручную или включите автовыбор. При Tap положительная поправка поднимает сопло. Проверьте итог в калькуляторе первого слоя, особенно если у материала есть своя поправка.</p></article>
+<article><strong>Фильтрация и завершение</strong><p>В разделе «Принтер» назначьте устройства fan_generic. Управление и скорости настройте в разделе «Печать». Для каждого фильтра −1 сохраняет управление принтеру, 0 выключает, 1–100 задаёт процент. PRINT_END выполняет ретракт. Спуск для очистки требует включённой функции и успешной проверки файла и геометрии.</p></article>
 <article><strong>Где сохраняются данные</strong><p>На подключённом принтере кнопка «Сохранить» записывает настройки в kpm.json. Локальный HTML хранит их в браузере. В «Настройках» есть экспорт и импорт JSON. В «Журнале» доступны результаты подготовок. В «Сервисе» кнопки копируют команды для консоли.</p></article>
 </div></section>
 <section id="testGuide" hidden><h2>Проверка после настройки</h2>
-<p class="warn">Выполняй команды по одной в консоли Mainsail. Дожидайся завершения каждого шага. При ошибке, неожиданном движении или недостаточном зазоре остановись.</p>
+<p class="warn">Выполняйте команды по одной в консоли Mainsail. Дожидайтесь завершения каждого шага. При ошибке, неожиданном движении или недостаточном зазоре остановитесь.</p>
 <ol id="testList">
-<li><strong>Сохрани исходные параметры</strong><p>Экспортируй JSON и сделай копию конфигурации. Проверь крепление щётки, кабель, концевики и калибровку датчика. Убери детали и инструменты со стола. На время проверки отключи очистку после печати, локальный Tap и продувку.</p></li>
-<li><strong>Проверь конфигурацию без движения</strong><p>После сохранения проверь ответы. Ожидаются успешная базовая проверка, правильные границы и свободный принтер. При ошибке исправь настройки до движения.</p><code>KPM_CHECK</code><code>KPM_STATUS</code></li>
-<li><strong>Проверь файл без печати</strong><p>Загрузи послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверь станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включай очистку в конце при неподтверждённом маршруте.</p></li>
-<li><strong>Выполни штатный хоуминг</strong><p>Проверь свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используй проверенную последовательность своего принтера. После выравнивания проверь нулевые смещения и отсутствие активной карты.</p><code>BED_MESH_CLEAR</code><code>G28</code><code>QUAD_GANTRY_LEVEL</code><code>G28 Z</code><code>M400</code><code>GET_POSITION</code></li>
-<li><strong>Проверь маршрут на высоте перехода</strong><p>Только на пустом столе. Следи за кабелем и зазорами по всей траектории. Для задней станции Voron проверь сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.</p><code>KPM_DRY_RUN</code><code>M400</code><code>GET_POSITION</code></li>
-<li><strong>Проверь высоту щётки</strong><p>Сначала измерь высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяй с небольшим уменьшением Z под наблюдением. Остановись до упора в основание щётки.</p><code>CLEAN_NOZZLE TEST_Z=5</code></li>
-<li><strong>Проверь горячую очистку</strong><p>После проверки высот убедись, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируй температуру и отсутствие контакта с бортиком.</p><code>KPM_PREPARE</code></li>
-<li><strong>Проверь Eddy Tap при необходимости</strong><p>Только после калибровки порога. Прогрей стол, повтори штатный хоуминг и выравнивание. Проверь чистоту сопла и пластины. Ожидаются три касания в штатной точке с разбросом в пределах допуска. Тест отключает нагреватели.</p><code>KPM_TAP_TEST</code></li>
-<li><strong>Напечатай пробный первый слой</strong><p>Запусти маленькую модель по центру из файла при проверенных температурах. Следи за первым слоем. При чрезмерном прижатии останови печать. Проверь журнал, затем по одной включай адаптацию, продувку и дополнительные функции.</p></li>
-<li><strong>Проверь завершение отдельно</strong><p>После измерения головы и балки проверь в анализаторе центральную модель и модель в зоне спуска. Для пересечения ожидается блокировка. Только после этого разреши очистку на проверенной небольшой детали. Наблюдай за подъёмом, парковкой, обеими протирками и отключением нагрева.</p></li>
+<li><strong>Сохраните исходные параметры</strong><p>Экспортируйте JSON и сделайте копию конфигурации. Проверьте крепление щётки, кабель, концевики и калибровку датчика. Уберите детали и инструменты со стола. На время проверки отключите очистку после печати, локальный Tap и продувку.</p></li>
+<li><strong>Проверьте конфигурацию без движения</strong><p>После сохранения проверьте ответы. Ожидаются успешная базовая проверка, правильные границы и свободный принтер. При ошибке исправьте настройки до движения.</p><code>KPM_CHECK</code><code>KPM_STATUS</code></li>
+<li><strong>Проверьте файл без печати</strong><p>Загрузите послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверьте станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включайте очистку в конце при неподтверждённом маршруте.</p></li>
+<li><strong>Выполните штатный хоуминг</strong><p>Проверьте свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используйте проверенную последовательность своего принтера. После выравнивания проверьте нулевые смещения и отсутствие активной карты.</p><code>BED_MESH_CLEAR</code><code>G28</code><code>QUAD_GANTRY_LEVEL</code><code>G28 Z</code><code>M400</code><code>GET_POSITION</code></li>
+<li><strong>Проверьте маршрут на высоте перехода</strong><p>Только на пустом столе. Следите за кабелем и зазорами по всей траектории. Для задней станции Voron проверьте сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.</p><code>KPM_DRY_RUN</code><code>M400</code><code>GET_POSITION</code></li>
+<li><strong>Проверьте высоту щётки</strong><p>Сначала измерьте высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяйте с небольшим уменьшением Z под наблюдением. Остановитесь до упора в основание щётки.</p><code>CLEAN_NOZZLE TEST_Z=5</code></li>
+<li><strong>Проверьте горячую очистку</strong><p>После проверки высот убедитесь, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируйте температуру и отсутствие контакта с бортиком.</p><code>KPM_PREPARE</code></li>
+<li><strong>Проверьте Eddy Tap при необходимости</strong><p>Только после калибровки порога. Прогрейте стол, повторите штатный хоуминг и выравнивание. Проверьте чистоту сопла и пластины. Ожидаются три касания в штатной точке с разбросом в пределах допуска. Тест отключает нагреватели.</p><code>KPM_TAP_TEST</code></li>
+<li><strong>Напечатайте пробный первый слой</strong><p>Запустите маленькую модель по центру из файла при проверенных температурах. Следите за первым слоем. При чрезмерном прижатии остановите печать. Проверьте журнал, затем по одной включайте адаптацию, продувку и дополнительные функции.</p></li>
+<li><strong>Проверьте завершение отдельно</strong><p>После измерения головы и балки проверьте в анализаторе центральную модель и модель в зоне спуска. Для пересечения ожидается блокировка. Только после этого разрешите очистку на проверенной небольшой детали. Наблюдайте за подъёмом, парковкой, обеими протирками и отключением нагрева.</p></li>
 </ol><button type="button" data-link="service">Перейти к командам</button></section>
 </div>
 <dialog id="setupDialog" aria-labelledby="setupTitle">
@@ -605,7 +605,7 @@ const translations={
   "Профиль задания": "Job profile",
   "Выбор материала": "Select material",
   "Назначение вентиляторов": "Fan assignments",
-  "Только fan_generic. Не назначай охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».": "Only fan_generic devices. Never assign electronics or hotend cooling. Set control and speeds under Printing.",
+  "Только fan_generic. Не назначайте охлаждение электроники или хотэнда. Управление и скорости настраиваются в разделе «Печать».": "Only fan_generic devices. Never assign electronics or hotend cooling. Set control and speeds under Printing.",
   "Профили материалов": "Material profiles",
   "Завершение печати →": "End of print →",
   "Маршрут задаётся в геометрии. Спуск выполняется над корзиной.": "Set the route under Geometry. The nozzle descends over the bucket.",
@@ -616,13 +616,13 @@ const translations={
   "Проверить G-код →": "Check G-code →",
   "Конфигурация принтера": "Printer configuration",
   "Пределы Klipper": "Klipper limits",
-  "Пределы хода включают сервисные зоны. Проверь физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.": "Travel includes service areas. Check the physical bed edges separately. Only rectangular beds fixed in XY are supported.",
+  "Пределы хода включают сервисные зоны. Проверьте физические края стола отдельно. Поддерживаются прямоугольные столы, неподвижные по XY.": "Travel includes service areas. Check the physical bed edges separately. Only rectangular beds fixed in XY are supported.",
   "Заполнить поле по ходу XY": "Use XY travel as bed size",
   "Взять точку привязки из Klipper": "Use Klipper reference point",
   "Проверить геометрию →": "Check geometry →",
   "Материалы и диапазоны": "Materials and ranges",
   "Профили": "Profiles",
-  "Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажи одинаковые границы для одной температуры.": "Auto selection checks the profile name, then filament type, then temperature. Use equal limits for a single temperature.",
+  "Для автовыбора проверяются название профиля из файла, затем тип филамента, затем температура. Укажите одинаковые границы для одной температуры.": "Auto selection checks the profile name, then filament type, then temperature. Use equal limits for a single temperature.",
   "+ Материал": "+ Material",
   "+ Диапазон Z": "+ Z range",
   "Выбрать для печати →": "Select for printing →",
@@ -633,7 +633,7 @@ const translations={
   "Балка + запас": "Beam + margin",
   "Щётка": "Brush",
   "Корзина": "Bucket",
-  "Перетаскивай сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.": "Drag the nozzle on the diagram. The dashed line shows the bucket route. The printer stays still.",
+  "Перетаскивайте сопло на схеме. Пунктир показывает маршрут к корзине. Принтер не двигается.": "Drag the nozzle on the diagram. The dashed line shows the bucket route. The printer stays still.",
   "Центр": "Center",
   "Профиль": "Profile",
   "Рабочее поле": "Print area",
@@ -659,12 +659,12 @@ const translations={
   "От камеры, °C": "By chamber, °C",
   "От сопла, °C": "By nozzle, °C",
   "Скачать CSV": "Download CSV",
-  "Последние 30 запусков. Выбери дату для просмотра поверхности и подробностей.": "Last 30 runs. Select a date for the surface and details.",
+  "Последние 30 запусков. Выберите дату для просмотра поверхности и подробностей.": "Last 30 runs. Select a date for the surface and details.",
   "Габариты головы": "Toolhead dimensions",
   "Проверка G-кода": "G-code check",
   "Файл с компьютера обрабатывается в браузере. Проверка не запускает печать, нагрев или движение.": "Local files are processed in the browser. Checking does not start a print, heat or move the printer.",
   "Файлы Mainsail": "Mainsail files",
-  "Выбери файл принтера": "Select printer file",
+  "Выберите файл принтера": "Select printer file",
   "Проверить без печати": "Check without printing",
   "Сбросить результат": "Clear result",
   "Зона очистки · вид сверху": "Cleaning area · top view",
@@ -675,7 +675,7 @@ const translations={
   "Этап очистки": "Cleaning stage",
   "Следующий шаг": "Next step",
   "Команды для консоли Mainsail": "Mainsail console commands",
-  "Кнопки копируют текст. Перед движением освободи стол, выполни хоуминг и проверь зазоры.": "Buttons copy commands. Clear the bed, home and verify clearances before motion.",
+  "Кнопки копируют текст. Перед движением освободите стол, выполните хоуминг и проверьте зазоры.": "Buttons copy commands. Clear the bed, home and verify clearances before motion.",
   "Ручная продувка": "Manual purge",
   "Команда": "Command",
   "подаёт 12 мм прутка над корзиной и очищает сопло. Требуется стабильная рабочая температура.": "feeds 12 mm of filament over the bucket and wipes the nozzle. Wait for a stable printing temperature.",
@@ -729,8 +729,8 @@ const translations={
   "Первая очистка перед печатью. При 260 °C и 70 % сопло нагреется до 182 °C. Минимум на 10 °C выше второй очистки, максимум 210 °C или температура печати, если она ниже.": "First wipe before printing. 70% of 260 °C gives 182 °C. At least 10 °C above the second wipe, capped at 210 °C or print temperature if lower.",
   "После выравнивания сопло дважды проходит по щётке. Сначала при температуре предочистки, затем при температуре Tap. При включённом Tap оба прохода обязательны.": "After leveling, wipe at pre-clean temperature and again at Tap temperature. Both are required with Tap.",
   "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.": "After scanning, heat over the bucket to first-layer temperature and wipe before printing without an extra purge.",
-  "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если ты уже подал пруток вручную, выполни KPM_RESET_RETRACT.": "Restore the previous end-of-print retraction over the bucket. If you already fed filament manually, run KPM_RESET_RETRACT.",
-  "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включай только после калибровки порога Eddy и проверки KPM_TAP_TEST.": "Three nozzle contacts at the reference point set Z0 from their median before meshing. Requires SET_KINEMATIC_POSITION. Calibrate Eddy and verify KPM_TAP_TEST first.",
+  "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.": "Restore the previous end-of-print retraction over the bucket. If you already fed filament manually, run KPM_RESET_RETRACT.",
+  "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включайте только после калибровки порога Eddy и проверки KPM_TAP_TEST.": "Three nozzle contacts at the reference point set Z0 from their median before meshing. Requires SET_KINEMATIC_POSITION. Calibrate Eddy and verify KPM_TAP_TEST first.",
   "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.": "Rapid Scan samples in motion. Scan stops at each point. Both generate a mesh.",
   "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.": "Maximum spread of Tap samples. For 0.041 and 0.049 mm the spread is 0.008 mm.",
   "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.": "Additional attempts if spread exceeds tolerance. Each starts with cleaning. A contact detection failure stops the cycle immediately.",
@@ -742,24 +742,24 @@ const translations={
   "Мощность обдува детали во время охлаждения сопла. 0 % оставляет естественное охлаждение. Перед проходом по щётке обдув выключается.": "Part cooling during nozzle cooldown. Zero uses natural cooling. The fan stops before wiping.",
   "Сколько секунд KPM ждёт выхода сопла на заданную температуру на каждом этапе. При превышении времени цикл прерывается и нагрев отключается.": "Seconds allowed to reach each nozzle target. A timeout stops the cycle and turns heaters off.",
   "Температура первой очистки при завершении печати. Процент из стартового профиля здесь не применяется. Эта уставка также используется в ручном KPM_PREPARE без EXTRUDER.": "First end wipe temperature, independent of start percentages. Also used for manual KPM_PREPARE without EXTRUDER.",
-  "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверь, не выполняет ли слайсер дополнительный ретракт.": "Retract this many mm to relieve pressure after printing. Zero disables KPM retraction. Check for extra slicer retraction.",
+  "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверьте, не выполняет ли слайсер дополнительный ретракт.": "Retract this many mm to relieve pressure after printing. Zero disables KPM retraction. Check for extra slicer retraction.",
   "Перед спуском KPM проверяет проекцию головы и, если включено, высоту балки над каждым участком. При неопределённости спуск пропускается.": "Before descending, check the toolhead footprint and optionally beam clearance over each segment. Skip descent if uncertain.",
-  "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывай ширину экструзии, погрешность измерений и выступающие крепления.": "XY margin around toolhead and beam, and vertical margin under beam. Include extrusion width, measurement error and protruding hardware.",
-  "От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введи положительное расстояние.": "Positive distance from nozzle center to leftmost toolhead point, including ducts, fan and fasteners.",
+  "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывайте ширину экструзии, погрешность измерений и выступающие крепления.": "XY margin around toolhead and beam, and vertical margin under beam. Include extrusion width, measurement error and protruding hardware.",
+  "От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введите положительное расстояние.": "Positive distance from nozzle center to leftmost toolhead point, including ducts, fan and fasteners.",
   "Расстояние от оси сопла до самой правой выступающей точки. Левая и правая стороны могут быть разными.": "Distance from nozzle center to rightmost protrusion. Left and right may differ.",
-  "Вылет головы от сопла в сторону дверей, к меньшим Y. Введи положительное расстояние.": "Positive overhang towards the doors, in the negative Y direction.",
-  "Начало зоны продувки. Для передней и задней станции укажи X, для боковой Y. Порядок координат от меньшей к большей.": "Purge zone start. Use X for front/rear stations and Y for side stations. Enter limits in increasing order.",
+  "Вылет головы от сопла в сторону дверей, к меньшим Y. Введите положительное расстояние.": "Positive overhang towards the doors, in the negative Y direction.",
+  "Начало зоны продувки. Для передней и задней станции укажите X, для боковой Y. Порядок координат от меньшей к большей.": "Purge zone start. Use X for front/rear stations and Y for side stations. Enter limits in increasing order.",
   "Конец зоны продувки по той же оси. Ручная продувка чередует семь точек между границами.": "Purge zone end on the same axis. Manual purges rotate through seven positions.",
   "Положение парковки сопла над корзиной по оси X.": "Nozzle parking X over the bucket.",
   "Положение парковки сопла над корзиной по оси Y.": "Nozzle parking Y over the bucket.",
   "Высота сопла над корзиной для ручной продувки или ручного ретракта. При обычном нагреве сопло остаётся на высоте перехода или выше.": "Nozzle height over the bucket during manual purging or retraction.",
-  "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверь маршрут на пустом столе командой KPM_DRY_RUN.": "Minimum Z for travel between bucket and brush. Check all obstacles.",
+  "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверьте маршрут на пустом столе командой KPM_DRY_RUN.": "Minimum Z for travel between bucket and brush. Check all obstacles.",
   "Минимальная координата X щётки. При боковой станции это граница поперечного хода.": "Minimum brush X. For side stations this is the near edge along X.",
   "Максимальная координата X щётки.": "Maximum brush X.",
   "Отступ от обоих концов щётки по длинной оси. Например, X80…118 с отступом 2 даёт X82…116.": "Inset at both ends along the brush length. A 2 mm inset on X80–118 leaves X82–116.",
   "Меньшая координата Y рабочей полосы, ближе к передней стороне принтера. Обе линии должны проходить по щетине.": "Lower Y edge of the wipe strip, towards the front.",
   "Задняя граница рабочей полосы щётки. Вместе с передней ограничивает амплитуду и диаметр кругов.": "Rear edge of the wipe strip. Both Y edges define the usable strip.",
-  "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверь зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5.": "Nozzle tip height during wiping. Lower Z increases brush contact. Test clearance first.",
+  "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверьте зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5.": "Nozzle tip height during wiping. Lower Z increases brush contact. Test clearance first.",
   "Подсказка.": "Help.",
   "Начало печати": "Print start",
   "Преднагрев до G28": "Preheat before G28",
@@ -790,7 +790,7 @@ const translations={
   "Длина ретракта": "Retraction length",
   "Очистка после печати": "Clean after printing",
   "Запас XY и Z балки": "XY and beam Z margin",
-  "После подъёма портал идёт через X0 → Y корзины → X корзины. Спуск только над корзиной. Только для послойной печати.": "After lifting, move via X0, bucket Y and bucket X.",
+  "После подъёма голова следует к корзине по маршруту из раздела «Геометрия». Спуск только над корзиной. Только для послойной печати.": "After lifting, the toolhead follows the route set in Geometry and descends over the bucket. For layer-by-layer printing only.",
   "Голова относительно сопла": "Toolhead relative to nozzle",
   "Влево · −X": "Left · −X",
   "Вправо · +X": "Right · +X",
@@ -835,7 +835,7 @@ const translations={
   "Фильтрация после печати": "Post-print filtration",
   "Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.": "Requires fan control. KPM restores the previous speeds when the timer expires.",
   "Траектория щётки": "Brush pattern",
-  "Для проверки на пустом столе используй KPM_DRY_RUN.": "Use KPM_DRY_RUN on an empty bed.",
+  "Для проверки на пустом столе используйте KPM_DRY_RUN.": "Use KPM_DRY_RUN on an empty bed.",
   "Охлаждение и второй проход": "Cooldown and second pass",
   "Вторая температура действует при завершении и в общем профиле перед Tap. Профиль материала меняет её только на старте.": "The second temperature applies at the end and before Tap by default. Material overrides apply at startup only.",
   "Запас при спуске": "Descent margin",
@@ -846,7 +846,7 @@ const translations={
   "До": "To",
   "Включить строку": "Enable row",
   ". Учитывается только при включённом Tap.": ". Only used with Tap.",
-  "Минимальная температура сопла первого слоя включительно. Для одной температуры задай одинаковые границы.": "Inclusive first-layer nozzle temperature minimum. Use equal bounds for one temperature.",
+  "Минимальная температура сопла первого слоя включительно. Для одной температуры задайте одинаковые границы.": "Inclusive first-layer nozzle temperature minimum. Use equal bounds for one temperature.",
   "Максимальная температура включительно. Активные диапазоны не должны пересекаться.": "Inclusive maximum. Active ranges must not overlap.",
   "Заменяет базовую поправку. Плюс поднимает сопло, минус опускает. Шаг 0,005 мм. Ноль отменяет базовую поправку в этом диапазоне.": "Overrides base offset. Positive raises the nozzle and negative lowers it in 0.005 mm steps. Zero cancels the base offset.",
   "Поправка Z": "Z offset",
@@ -899,7 +899,7 @@ const translations={
   "Общий": "Default",
   "Из файла": "From file",
   "Управлять вентиляторами": "Control fans",
-  "Назначь fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.": "Assign fan_generic devices under Printer. Automatic heater_fan devices are left alone.",
+  "Назначьте fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.": "Assign fan_generic devices under Printer. Automatic heater_fan devices are left alone.",
   "Сохранить обороты фильтров и постепенно нарастить вытяжку, затем вернуть исходные скорости.": "Maintain filter speeds and ramp up exhaust, then restore the original speeds.",
   "Ресурс фильтров": "Filter lifetime",
   "ч": "h",
@@ -920,9 +920,9 @@ const translations={
   "Передняя граница Y": "Front edge Y",
   "Координата переднего края рабочего поля.": "Front edge of the print area.",
   "Ширина X": "Width X",
-  "Ширина печатной поверхности. Не включай область парковки.": "Printable width excluding the parking area.",
+  "Ширина печатной поверхности. Не включайте область парковки.": "Printable width excluding the parking area.",
   "Глубина Y": "Depth Y",
-  "Например, при ходе Y357 и столе 350 укажи 350 мм.": "For Y357 travel and a 350 mm bed enter 350 mm.",
+  "Например, при ходе Y357 и столе 350 укажите 350 мм.": "For Y357 travel and a 350 mm bed enter 350 mm.",
   "Сторона станции": "Station side",
   "Корзина и щётка должны находиться за одной стороной стола.": "Bucket and brush must be beyond the same bed edge.",
   "Сзади +Y": "Rear +Y",
@@ -938,25 +938,25 @@ const translations={
   "Прямой": "Direct",
   "Через точку XY": "Via XY waypoint",
   "Промежуточный X": "Waypoint X",
-  "Для Voron оставь 0. Сначала каретка уходит к X0 без повторного хоуминга.": "For this Voron use 0. Move to X0 first without rehoming.",
+  "Укажите промежуточную координату X с учётом хода каретки и кабеля. В примере Voron используется X0 без повторного хоуминга.": "Choose an intermediate X position within travel and check cable clearance. The Voron example uses X0 without rehoming.",
   "Промежуточный Y": "Waypoint Y",
   "Используется в режиме Y → X или при проходе через заданную точку.": "Used for Y then X or via an XY waypoint.",
   "Назад · +Y": "Rear · +Y",
   "От сопла до заднего края головы. При задней станции допускается 0, если вылет ещё не измерен.": "Nozzle to rear edge of the head. For a rear station, zero is allowed if not yet measured.",
   "Учитывать балку": "Check beam",
-  "Включи, если при спуске балка может находиться над деталью. Отключай только при проверенном зазоре.": "Enable if the beam could pass over the print during descent. Disable only after verifying clearance.",
+  "Включите, если при спуске балка может находиться над деталью. Отключайте только при проверенном зазоре.": "Enable if the beam could pass over the print during descent. Disable only after verifying clearance.",
   "Ориентация": "Orientation",
-  "Для балки вдоль X измеряй вылеты по Y, для балки вдоль Y — по X.": "Measure Y offsets for an X beam or X offsets for a Y beam.",
+  "Для балки вдоль X измеряйте вылеты по Y, для балки вдоль Y — по X.": "Measure Y offsets for an X beam or X offsets for a Y beam.",
   "Вдоль X": "Along X",
   "Вдоль Y": "Along Y",
   "К минусу оси": "Negative side",
-  "Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажи 0 для противоположной стороны.": "Nozzle to negative Y or X edge including fasteners. If both edges are on one side, enter zero on the opposite side.",
+  "Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажите 0 для противоположной стороны.": "Nozzle to negative Y or X edge including fasteners. If both edges are on one side, enter zero on the opposite side.",
   "К плюсу оси": "Positive side",
   "Максимальный вылет от сопла в направлении +Y или +X.": "Maximum projection from the nozzle towards +Y or +X.",
   "Низ балки над соплом": "Beam above nozzle",
   "Вертикальный зазор от кончика сопла до самой нижней части балки или крепежа.": "Vertical gap from nozzle tip to the lowest part of the beam or fasteners.",
   "Датчик / режим": "Probe / mode",
-  "Для сторонних датчиков используй настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.": "For other probes use Klipper homing and BED_MESH_CALIBRATE. Use macros for special commands.",
+  "Для сторонних датчиков используйте настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.": "For other probes use Klipper homing and BED_MESH_CALIBRATE. Use macros for special commands.",
   "Eddy · Tap опционально": "Eddy · optional Tap",
   "Индуктивный": "Inductive",
   "Свои макросы": "Custom macros",
@@ -967,12 +967,12 @@ const translations={
   "Точка Tap X": "Tap X",
   "Координата сопла. Должна совпадать с zero_reference_position из bed_mesh.": "Nozzle coordinate. Must match bed_mesh zero_reference_position.",
   "Точка Tap Y": "Tap Y",
-  "Проверь физическую доступность этой точки на столе.": "Verify that this point is reachable on the bed.",
-  "Переименуй диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».": "Rename ranges here. Edit bounds, offset and rules under Materials.",
+  "Проверьте физическую доступность этой точки на столе.": "Verify that this point is reachable on the bed.",
+  "Переименуйте диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».": "Rename ranges here. Edit bounds, offset and rules under Materials.",
   "Выбор": "Selection",
   "Оборудование": "Hardware",
   "Пользовательские команды задаются в [print_manager]. Датчик и концевики настраиваются в Klipper.": "Set custom commands in [print_manager]. Configure the probe and endstops in Klipper.",
-  "Укажи реальную поверхность для печати без парковки.": "Enter the printable surface excluding parking.",
+  "Укажите реальную поверхность для печати без парковки.": "Enter the printable surface excluding parking.",
   "Опорная точка Eddy": "Eddy reference point",
   "Используется для Eddy Tap.": "Used for Eddy Tap.",
   "Балка портала": "Gantry beam",
@@ -986,12 +986,12 @@ const translations={
   "Проверить без нагрева": "Test without heating",
   "Заверш": "End",
   "Диапазон": "Range",
-  "Проверь выбор профиля.": "Check profile selection.",
-  "Задай каждому профилю уникальное название до 80 символов.": "Give each profile a unique name up to 80 characters.",
+  "Проверьте выбор профиля.": "Check profile selection.",
+  "Задайте каждому профилю уникальное название до 80 символов.": "Give each profile a unique name up to 80 characters.",
   "Неверные флаги профиля.": "Invalid profile flags.",
-  "Проверь поле": "Check field",
+  "Проверьте поле": "Check field",
   "в «": "in “",
-  "Проверь Z в «": "Check Z in “",
+  "Проверьте Z в «": "Check Z in “",
   "». Шаг 0,005 мм.": "”. Step 0.005 mm.",
   "Температура Tap слишком высокая в «": "Tap temperature too high in “",
   "Перепутаны границы «": "Reversed limits in “",
@@ -1023,18 +1023,18 @@ const translations={
   "мм · Карта": "mm · Mesh",
   "· Привязка": "· Reference",
   "Нет данных Klipper. Используются введённые размеры.": "No Klipper data. Using entered dimensions.",
-  "Проверь размеры и координаты.": "Check dimensions and coordinates.",
+  "Проверьте размеры и координаты.": "Check dimensions and coordinates.",
   "Сопло X": "Nozzle X",
   "мм   /   Поле": "mm   /   Area",
   "Разрез": "Section",
   "· при Z": "· at Z",
   "· низ балки": "· beam bottom",
-  "Проверь границы станции и сторону стола.": "Check station bounds and bed side.",
+  "Проверьте границы станции и сторону стола.": "Check station bounds and bed side.",
   "Не все вылеты измерены. Спуск заблокирован.": "Missing overhangs. Descent blocked.",
   "Координаты вне хода принтера.": "Coordinates outside printer travel.",
-  "Пунктирные области у станции показывают запас при спуске. Для проверки детали открой анализ G-кода.": "Dashed areas at the station show clearance during descent.",
-  "Геометрия изменилась. Повтори проверку.": "Geometry changed. Check again.",
-  "Проверь координаты.": "Check coordinates.",
+  "Пунктирные области у станции показывают запас при спуске. Для проверки детали откройте анализ G-кода.": "Dashed areas at the station show clearance during descent.",
+  "Геометрия изменилась. Повторите проверку.": "Geometry changed. Check again.",
+  "Проверьте координаты.": "Check coordinates.",
   "Материал не определён": "Material unknown",
   "Нет границ карты для предпросмотра": "No mesh bounds for preview",
   "Карта": "Mesh",
@@ -1057,12 +1057,12 @@ const translations={
   "· спуск запрещён": "· descent blocked",
   "Спуск заблокирован · линия продувки и": "Descent blocked · purge line and",
   "Спуск заблокирован · нет размеров": "Descent blocked · missing dimensions",
-  "Для новых настроек повтори анализ.": "Analyze again with the new settings.",
-  "Выбери файл для проверки": "Select a file to check",
+  "Для новых настроек повторите анализ.": "Analyze again with the new settings.",
+  "Выберите файл для проверки": "Select a file to check",
   ". Нижняя граница выше верхней.": ". Lower limit exceeds upper limit.",
   "Пересекаются диапазоны": "Overlapping ranges",
   "и": "and",
-  "Введи температуру 180–500 °C.": "Enter 180–500 °C.",
+  "Введите температуру 180–500 °C.": "Enter 180–500 °C.",
   "Eddy Tap выключен · поправка не применяется": "Eddy Tap off · offset not applied",
   "· без файла": "· no file",
   "Нужен полный профиль KPM со всеми параметрами.": "A complete KPM profile is required.",
@@ -1070,25 +1070,25 @@ const translations={
   "Окно должно быть меньше времени ожидания.": "Window must be shorter than the wait limit.",
   "Для корзины нужна горячая протирка.": "Bucket mode requires a hot wipe.",
   "Ширина линии меньше высоты.": "Line width is less than height.",
-  "Проверь температуру Tap для": "Check Tap temperature for",
+  "Проверьте температуру Tap для": "Check Tap temperature for",
   "Точка Tap вне стола.": "Tap point outside the bed.",
-  "Проверь границы корзины, отступы щётки и высоту перехода.": "Check bucket bounds, brush insets and travel height.",
+  "Проверьте границы корзины, отступы щётки и высоту перехода.": "Check bucket bounds, brush insets and travel height.",
   "Преднагрев выше температуры предочистки.": "Preheat exceeds pre-clean temperature.",
-  "Задай габариты головы.": "Enter toolhead dimensions.",
+  "Задайте габариты головы.": "Enter toolhead dimensions.",
   "Станция должна быть за выбранным краем.": "Station must be beyond the selected edge.",
-  "Для этого режима отключи Eddy Tap.": "Disable Eddy Tap for this mode.",
+  "Для этого режима отключите Eddy Tap.": "Disable Eddy Tap for this mode.",
   "Нужна разница температур от 10 °C и двойная очистка для Tap.": "Allow at least 10 °C difference and enable double wiping for Tap.",
   "Неизвестный формат или версия профиля.": "Unknown profile format or version.",
   "Параметры балки удалены. Очистка после печати выключена.": "Old beam settings removed. End cleaning disabled.",
   "Локальный профиль": "Local profile",
   "Сохранить локально": "Save locally",
-  "Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируй JSON.": "Settings are stored in this browser for this file. Export JSON to transfer to the printer.",
+  "Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируйте JSON.": "Settings are stored in this browser for this file. Export JSON to transfer to the printer.",
   "Загружены локальные настройки": "Local settings loaded",
   "Заводские значения · локальный режим": "Factory defaults · local mode",
   "Не удалось прочитать локальный профиль. Доступен импорт JSON.": "Local profile unavailable. Import JSON to restore.",
-  "Обнови настройки, когда принтер будет свободен.": "Refresh settings when the printer is idle.",
-  ". Текущие поля будут заменены. Для применения нажми «Сохранить».": ". Current fields will be replaced. Click Save to apply.",
-  "Проверь поля и сохрани изменения.": "Review fields and save changes.",
+  "Обновите настройки, когда принтер будет свободен.": "Refresh settings when the printer is idle.",
+  ". Текущие поля будут заменены. Для применения нажмите «Сохранить».": ". Current fields will be replaced. Click Save to apply.",
+  "Проверьте поля и сохраните изменения.": "Review fields and save changes.",
   "Значения совпадают с сохранёнными.": "Values match saved settings.",
   "Изменения не сохранены": "Changes not saved",
   "Изменений нет": "No changes",
@@ -1102,18 +1102,18 @@ const translations={
   "Каждую роль можно отключить. Один вентилятор на одну роль.": "Each role is optional. Assign each fan only once.",
   "· недоступен": "· unavailable",
   "Не назначен": "Unassigned",
-  "Проверь геометрию станции.": "Check station geometry.",
-  "Проверь сторону и отступ от рабочего поля.": "Check side and clearance from the print area.",
+  "Проверьте геометрию станции.": "Check station geometry.",
+  "Проверьте сторону и отступ от рабочего поля.": "Check side and clearance from the print area.",
   "Идёт проверка файла…": "Checking file…",
   "Проверка завершена. При печати KPM повторит расчёт по сохранённым настройкам.": "Check complete. KPM will repeat the calculation with saved settings when printing.",
-  "Можно проверить карту и линию. Для разрешения спуска введи габариты головы.": "Mesh and line checks are available. Enter toolhead dimensions to allow descent.",
-  "Габариты заполнены. Выбери файл .gcode в этом блоке.": "Dimensions entered. Select a .gcode file here.",
-  "Файл выбран. Нажми «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.": "File selected. Click Check without printing. Uses current fields without saving.",
-  "Выбери файл Mainsail": "Select a Mainsail file",
+  "Можно проверить карту и линию. Для разрешения спуска введите габариты головы.": "Mesh and line checks are available. Enter toolhead dimensions to allow descent.",
+  "Габариты заполнены. Выберите файл .gcode в этом блоке.": "Dimensions entered. Select a .gcode file here.",
+  "Файл выбран. Нажмите «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.": "File selected. Click Check without printing. Uses current fields without saving.",
+  "Выберите файл Mainsail": "Select a Mainsail file",
   "Нет файлов": "No files",
   "Файлов в Mainsail ·": "Mainsail files ·",
   "Не удалось получить список ·": "Could not list files ·",
-  "Выбери G-код для проверки": "Select G-code to check",
+  "Выберите G-код для проверки": "Select G-code to check",
   "Отменить проверку": "Cancel check",
   "Чтение файла…": "Reading file…",
   "Недопустимый путь": "Invalid path",
@@ -1139,8 +1139,8 @@ const translations={
   "м. В корзину ·": "m. Bucket ·",
   "мм филамента. Фильтры ·": "mm of filament. Filters ·",
   "ч.": "h.",
-  "Замени уголь.": "Replace carbon.",
-  "Проверь щётку.": "Check brush.",
+  "Замените уголь.": "Replace carbon.",
+  "Проверьте щётку.": "Check brush.",
   "Нет измерений для выбранных осей.": "No measurements for selected axes.",
   "После запуска с включённым журналом здесь появится история.": "Run with history enabled to see results here.",
   "Подготовка завершена": "Preparation complete",
@@ -1148,7 +1148,7 @@ const translations={
   "Сетка": "Grid",
   "· выборка 5 × 5 в мм, Y растёт сверху вниз": "· 5 × 5 sample in mm, Y increases downwards",
   "Область": "Area",
-  "Проверь границы щётки и число циклов.": "Check brush bounds and cycles.",
+  "Проверьте границы щётки и число циклов.": "Check brush bounds and cycles.",
   "Вид сверху, начало отмечено точкой": "Top view, dot marks the start",
   "Старт отмечен точкой · путь": "Dot marks start · distance",
   "Пример для": "Example for",
@@ -1170,7 +1170,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обнови Python-модуль KPM до версии 0.11.0": "Update the KPM Python module to 0.11.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.11.0": "Update the KPM Python module to 0.11.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1180,14 +1180,14 @@ const translations={
   "Нет связи": "Disconnected",
   "Проверьте Moonraker и доступ": "Check Moonraker and access",
   "Сохранено в этом браузере": "Saved in this browser",
-  "Браузер не разрешил локальное сохранение. Используй «Экспорт JSON».": "Local saving blocked. Use Export JSON.",
-  "Отключи очистку после печати, сохрани координаты и проверь маршрут.": "Disable end cleaning, save coordinates and check the route.",
+  "Браузер не разрешил локальное сохранение. Используйте «Экспорт JSON».": "Local saving blocked. Use Export JSON.",
+  "Отключите очистку после печати, сохраните координаты и проверьте маршрут.": "Disable end cleaning, save coordinates and check the route.",
   "Проверены высота первого слоя, свободная трасса и координаты продувки?": "Have you checked first-layer height, clear path and purge coordinates?",
   "Проверены имена fan_generic и скорости фильтров?": "Have you checked fan_generic names and filter speeds?",
   "Tap откалиброван, контакт проверен на чистой поверхности и проверена точка привязки?": "Is Tap calibrated, contact tested on a clean surface and the reference point verified?",
   "Габариты проверены, печать идёт по слоям, по пути к корзине нет других препятствий?": "Dimensions verified, printing by layer and route to the bucket clear?",
   "Один вентилятор нельзя назначить дважды.": "A fan cannot be assigned twice.",
-  "Замени недоступный вентилятор или отключи роль.": "Replace the missing fan or unassign the role.",
+  "Замените недоступный вентилятор или отключите роль.": "Replace the missing fan or unassign the role.",
   "Не удалось подтвердить сохранение.": "Could not confirm save.",
   "Проверить PETG для автоматического профиля": "Check PETG for auto profile",
   "Проверить поправку Z без нагрева и движения": "Check Z offset without heating or movement",
@@ -1203,7 +1203,7 @@ const translations={
   "После QGL и калибровки Tap проверить три касания с нагревом": "Test three heated contacts after QGL and Tap calibration",
   "Забыть записанный ретракт после ручной подачи": "Clear pending retraction after manual feeding",
   "Скопировано ·": "Copied ·",
-  "Скопируй вручную —": "Copy manually —",
+  "Скопируйте вручную —": "Copy manually —",
   "Z0 · переход": "Z0 · travel",
   "Изменилась геометрия. Очистка после печати будет выключена до повторной проверки.": "Geometry changed. End cleaning will stay off until rechecked.",
   "Изменений относительно сохранённых настроек:": "Changes from saved settings:",
@@ -1237,11 +1237,11 @@ const translations={
   "Целевое расстояние между соседними точками. Ограничения ниже действуют по каждой оси.": "Target spacing between adjacent points. The limits below apply to each axis.",
   "Нечётное число по каждой оси. Если точки окажутся ближе 1 мм, используется штатная карта.": "Odd count per axis. Spacing below 1 mm falls back to the configured mesh.",
   "Нечётное число по каждой оси. Для алгоритма Lagrange доступно только 5.": "Odd count per axis. Lagrange supports only 5 here.",
-  "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверь чистоту всей пластины. При несовместимости до замера используется штатная точка.": "For Eddy Tap and adaptive meshing. Center of all layer bounds excluding the KPM purge line. Clean the entire plate. Incompatible setups use the fixed reference before probing.",
+  "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверьте чистоту всей пластины. При несовместимости до замера используется штатная точка.": "For Eddy Tap and adaptive meshing. Center of all layer bounds excluding the KPM purge line. Clean the entire plate. Incompatible setups use the fixed reference before probing.",
   "Расчётная область Eddy": "Estimated Eddy limits",
   "Локальный Tap доступен": "Local Tap available",
   "Только штатная точка": "Fixed reference only",
-  "Проверь края, зажимы и развороты. Настройки Klipper не меняются.": "Check edges, clips and turns. Klipper settings are unchanged.",
+  "Проверьте края, зажимы и развороты. Настройки Klipper не меняются.": "Check edges, clips and turns. Klipper settings are unchanged.",
   "Локальный Tap": "Local Tap",
   "Tap · возврат к штатной точке": "Tap · falling back to fixed reference",
   "Экономия": "Saved",
@@ -1251,13 +1251,13 @@ const translations={
   "Один проход без прогрева и Tap.": "One pass excluding heating and Tap.",
   "Справка": "Help",
   "Первоначальная настройка": "Initial setup",
-  "Пройди основные шаги, пропусти ненужные и проверь изменения перед сохранением. Мастер не запускает движение или нагрев.": "Complete the required steps, skip the rest as needed and review changes before saving. The wizard never moves or heats the printer.",
+  "Пройдите основные шаги, пропустите ненужные и проверьте изменения перед сохранением. Мастер не запускает движение или нагрев.": "Complete the required steps, skip the rest as needed and review changes before saving. The wizard never moves or heats the printer.",
   "Открыть мастер": "Start setup",
   "О плагине": "About KPM",
   "Пошаговая проверка": "Step-by-step tests",
   "Как работает KPM": "How KPM works",
   "Проверка после настройки": "Post-setup tests",
-  "Выполняй команды по одной в консоли Mainsail. Дожидайся завершения каждого шага. При ошибке, неожиданном движении или недостаточном зазоре остановись.": "Run one command at a time in Mainsail. Wait for each to finish. Stop on errors, unexpected motion or insufficient clearance.",
+  "Выполняйте команды по одной в консоли Mainsail. Дожидайтесь завершения каждого шага. При ошибке, неожиданном движении или недостаточном зазоре остановитесь.": "Run one command at a time in Mainsail. Wait for each to finish. Stop on errors, unexpected motion or insufficient clearance.",
   "Перейти к командам": "Go to commands",
   "Выйти": "Exit",
   "Ход настройки": "Setup progress",
@@ -1265,30 +1265,30 @@ const translations={
   "Назад": "Back",
   "Пропустить": "Skip",
   "Далее": "Next",
-  "Сверь датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выбери тип вручную.": "Verify the probe and leveling method. CR Touch may appear as BLTouch. Select the probe type manually for a generic [probe].",
+  "Сверьте датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выберите тип вручную.": "Verify the probe and leveling method. CR Touch may appear as BLTouch. Select the probe type manually for a generic [probe].",
   "Печатная область": "Print area",
-  "Укажи реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.": "Enter the actual printable surface excluding parking. You can copy travel and reduce it. Example Voron with Y357 travel has a 350 mm bed.",
+  "Укажите реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.": "Enter the actual printable surface excluding parking. You can copy travel and reduce it. Example Voron with Y357 travel has a 350 mm bed.",
   "Маршрут и корзина": "Route and bucket",
-  "Для задней станции Voron выбери X, затем Y и промежуточный X0. Для боковой станции начало и конец корзины вводятся по Y. Проверь высоту над бортиком.": "For the rear Voron station choose X then Y via X0. Enter bucket limits along Y for a side station. Check rim clearance.",
-  "Укажи рабочие границы в машинных координатах. Измерь высоту вручную. Заводские значения относятся к примеру Voron.": "Enter working limits in machine coordinates. Measure height manually. Defaults are examples for a Voron.",
+  "Укажите безопасный порядок движения осей. Пример для задней станции Voron — сначала X0, затем Y корзины. Для боковой станции начало и конец корзины вводятся по Y. Проверьте высоту над бортиком.": "Choose a safe axis order. The rear Voron example moves to X0, then to the bucket Y position. Enter bucket limits along Y for a side station. Check rim clearance.",
+  "Укажите рабочие границы в машинных координатах. Измерьте высоту вручную. Начальные значения приведены для примера Voron.": "Enter working limits in machine coordinates. Measure height manually. Defaults are examples for a Voron.",
   "Температуры и ретракт": "Temperatures and retraction",
-  "Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверь отсутствие второго ретракта в слайсере.": "Percentages use first-layer temperature. Material profiles can override the second temperature. Check the slicer for duplicate retraction.",
+  "Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверьте отсутствие второго ретракта в слайсере.": "Percentages use first-layer temperature. Material profiles can override the second temperature. Check the slicer for duplicate retraction.",
   "Касание Eddy": "Eddy Tap",
-  "Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставь Tap выключенным.": "Requires calibrated Eddy Tap and a clean nozzle. Reference must match Klipper. Keep Tap off for initial testing.",
+  "Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставьте Tap выключенным.": "Requires calibrated Eddy Tap and a clean nozzle. Reference must match Klipper. Keep Tap off for initial testing.",
   "Сканирование": "Scanning",
-  "Для первого запуска проверь полную карту. Локальный Tap включай после проверки штатной точки.": "Test the full mesh first. Enable local Tap only after verifying the fixed reference.",
+  "Для первого запуска проверьте полную карту. Локальный Tap включайте после проверки штатной точки.": "Test the full mesh first. Enable local Tap only after verifying the fixed reference.",
   "Голова и балка": "Toolhead and beam",
-  "Измерь вылеты от оси сопла. Для включения очистки после печати сначала сохрани размеры, проверь маршрут и проанализируй файл.": "Measure from nozzle center. Before enabling end cleaning, save dimensions, check the route and analyze the file.",
+  "Измерьте вылеты от оси сопла. Для включения очистки после печати сначала сохраните размеры, проверьте маршрут и проанализируйте файл.": "Measure from nozzle center. Before enabling end cleaning, save dimensions, check the route and analyze the file.",
   "Фильтры": "Filters",
-  "Назначай только фильтры и вытяжку. Не выбирай вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.": "Assign filters and exhaust only. Never assign hotend or electronics cooling. Use −1 to leave speed under printer control.",
+  "Назначайте только фильтры и вытяжку. Не выбирайте вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.": "Assign filters and exhaust only. Never assign hotend or electronics cooling. Use −1 to leave speed under printer control.",
   "Проверка изменений": "Review changes",
-  "Проверь список. Перенос в форму не отправляет команд принтеру. Затем нажми «Сохранить» и перейди к пошаговой проверке.": "Review the list. Applying to the form sends no printer commands. Click Save afterwards and follow the step-by-step tests.",
+  "Проверьте список. Перенос в форму не отправляет команд принтеру. Затем нажмите «Сохранить» и перейдите к пошаговой проверке.": "Review the list. Applying to the form sends no printer commands. Click Save afterwards and follow the step-by-step tests.",
   "Включено": "On",
   "Выключено": "Off",
-  "Для настройки подключись к свободному принтеру и обнови данные.": "Connect to an idle printer and refresh the settings.",
+  "Для настройки подключитесь к свободному принтеру и обновите данные.": "Connect to an idle printer and refresh the settings.",
   "Локальный режим · без чтения Klipper": "Local mode · no Klipper connection",
   "Данные Klipper и текущие поля KPM": "Klipper data and current KPM fields",
-  "Настройка заблокирована. Проверь подключение, состояние принтера и версию настроек.": "Setup locked. Check connection, printer state and settings revision.",
+  "Настройка заблокирована. Проверьте подключение, состояние принтера и версию настроек.": "Setup locked. Check connection, printer state and settings revision.",
   "Только прямоугольный стол, неподвижный по XY.": "Rectangular beds fixed in XY only.",
   "Можно пропустить": "Optional",
   "Итог": "Summary",
@@ -1296,45 +1296,45 @@ const translations={
   "Перенести в форму": "Apply to form",
   "После изменения геометрии очистка в конце отключена.": "End cleaning disabled after geometry changes.",
   "Этот шаг недоступен для текущего оборудования или режима.": "Unavailable with the current hardware or mode.",
-  "Проверь датчик, bed_mesh и способ выравнивания в Klipper.": "Check the probe, bed_mesh and leveling method in Klipper.",
+  "Проверьте датчик, bed_mesh и способ выравнивания в Klipper.": "Check the probe, bed_mesh and leveling method in Klipper.",
   "Печатная область выходит за пределы хода XY.": "Print area exceeds XY travel.",
-  "Проверь парковку и границы корзины.": "Check parking position and bucket limits.",
-  "Проверь порядок температур и разницу не менее 10 °C.": "Check the temperature order and a difference of at least 10 °C.",
-  "Для Tap проверь порог, force_move, нижний предел Z и точку привязки.": "For Tap, verify threshold, force_move, Z minimum and reference point.",
-  "Введи вылет балки.": "Enter beam overhang.",
-  "Проверь значения перед тестированием.": "Verify these values before testing.",
+  "Проверьте парковку и границы корзины.": "Check parking position and bucket limits.",
+  "Проверьте порядок температур и разницу не менее 10 °C.": "Check the temperature order and a difference of at least 10 °C.",
+  "Для Tap проверьте порог, force_move, нижний предел Z и точку привязки.": "For Tap, verify threshold, force_move, Z minimum and reference point.",
+  "Введите вылет балки.": "Enter beam overhang.",
+  "Проверьте значения перед тестированием.": "Verify these values before testing.",
   "Подготовка принтера": "Printer preparation",
   "PRINT_START получает BED и EXTRUDER из слайсера. KPM анализирует задание, прогревает стол и сопло, выполняет хоуминг и выбранное выравнивание. Окно стабильности задаёт время, в течение которого разброс показаний каждого контролируемого датчика должен укладываться в допуск.": "PRINT_START receives BED and EXTRUDER from the slicer. KPM analyzes the job, heats the bed and nozzle, homes and levels. The stability window is the period over which each monitored sensor must stay within its allowed spread.",
   "Щётка, корзина и маршрут": "Brush, bucket and route",
-  "Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задай рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выбери рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.": "Choose the station side and route in Geometry. Measure from the nozzle. Set the brush strip and obstacle clearance. Choose pattern, speed and cycles under Nozzle cleaning. Preview cannot detect physical obstacles.",
+  "Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задайте рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выберите рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.": "Choose the station side and route in Geometry. Measure from the nozzle. Set the brush strip and obstacle clearance. Choose pattern, speed and cycles under Nozzle cleaning. Preview cannot detect physical obstacles.",
   "Ноль Z и карта": "Z zero and mesh",
   "При Eddy Tap медиана трёх касаний задаёт ноль. Scan останавливается для измерений, Rapid Scan измеряет в движении. Адаптация учитывает модель, поля и линию продувки. Без подтверждённых границ используется штатная карта. Локальный Tap экспериментальный.": "With Eddy Tap the median of three contacts defines zero. Scan stops for measurements. Rapid Scan samples in motion. Adaptive meshing includes the model, margins and purge line. Missing verified bounds trigger the configured mesh. Local Tap is experimental.",
   "Материал и поправка": "Material and offset",
-  "В «Материалах» создай профиль или температурный диапазон. В «Печати» выбери профиль вручную или включи автовыбор. При Tap положительная поправка поднимает сопло. Проверь итог в калькуляторе первого слоя, особенно если у материала есть своя поправка.": "Create profiles and ranges in Materials. Select one manually or enable auto selection in Printing. With Tap, a positive offset raises the nozzle. Check the first-layer calculator, especially for per-material overrides.",
+  "В «Материалах» создайте профиль или температурный диапазон. В «Печати» выберите профиль вручную или включите автовыбор. При Tap положительная поправка поднимает сопло. Проверьте итог в калькуляторе первого слоя, особенно если у материала есть своя поправка.": "Create profiles and ranges in Materials. Select one manually or enable auto selection in Printing. With Tap, a positive offset raises the nozzle. Check the first-layer calculator, especially for per-material overrides.",
   "Фильтрация и завершение": "Filters and shutdown",
-  "В разделе «Принтер» назначь устройства fan_generic. Управление и скорости настрой в разделе «Печать». Для каждого фильтра −1 сохраняет управление принтеру, 0 выключает, 1–100 задаёт процент. PRINT_END выполняет ретракт. Спуск для очистки требует включённой функции и успешной проверки файла и геометрии.": "Assign fan_generic devices under Printer. Set control and speeds under Printing. Use −1 for printer control, 0 for off and 1–100 for a percentage. PRINT_END retracts filament. Descent for cleaning requires the option to be enabled and file and geometry checks to pass.",
+  "В разделе «Принтер» назначьте устройства fan_generic. Управление и скорости настройте в разделе «Печать». Для каждого фильтра −1 сохраняет управление принтеру, 0 выключает, 1–100 задаёт процент. PRINT_END выполняет ретракт. Спуск для очистки требует включённой функции и успешной проверки файла и геометрии.": "Assign fan_generic devices under Printer. Set control and speeds under Printing. Use −1 for printer control, 0 for off and 1–100 for a percentage. PRINT_END retracts filament. Descent for cleaning requires the option to be enabled and file and geometry checks to pass.",
   "Где сохраняются данные": "Where settings are stored",
   "На подключённом принтере кнопка «Сохранить» записывает настройки в kpm.json. Локальный HTML хранит их в браузере. В «Настройках» есть экспорт и импорт JSON. В «Журнале» доступны результаты подготовок. В «Сервисе» кнопки копируют команды для консоли.": "Save writes kpm.json on a connected printer. The local HTML file stores data in the browser. Settings provides JSON export and import. History shows preparation results. Service buttons copy console commands.",
-  "Сохрани исходные параметры": "Back up existing settings",
-  "Экспортируй JSON и сделай копию конфигурации. Проверь крепление щётки, кабель, концевики и калибровку датчика. Убери детали и инструменты со стола. На время проверки отключи очистку после печати, локальный Tap и продувку.": "Export JSON and back up the configuration. Check the brush mount, cable, endstops and probe calibration. Clear the bed. Disable end cleaning, local Tap and purging for testing.",
-  "Проверь конфигурацию без движения": "Check configuration without motion",
-  "После сохранения проверь ответы. Ожидаются успешная базовая проверка, правильные границы и свободный принтер. При ошибке исправь настройки до движения.": "After saving, verify a successful basic check, correct limits and an idle printer. Resolve errors before any motion.",
-  "Проверь файл без печати": "Check the file without printing",
-  "Загрузи послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверь станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включай очистку в конце при неподтверждённом маршруте.": "Load a layer-by-layer file with PRINT_START and PRINT_END in G-code analysis. Check station, job bounds and mesh. Missing toolhead dimensions should block descent. Keep end cleaning off for unverified routes.",
-  "Выполни штатный хоуминг": "Run normal homing",
-  "Проверь свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используй проверенную последовательность своего принтера. После выравнивания проверь нулевые смещения и отсутствие активной карты.": "Verify free travel and your normal procedure. Commands below are only for a configured Voron with QGL. Use your known sequence on other hardware. Verify zero offsets and no active mesh after leveling.",
-  "Проверь маршрут на высоте перехода": "Check the route at travel height",
-  "Только на пустом столе. Следи за кабелем и зазорами по всей траектории. Для задней станции Voron проверь сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.": "Use an empty bed. Watch the cable and clearance throughout travel. For the rear Voron station verify X before Y. A dry run does not verify clearance at wipe height.",
-  "Проверь высоту щётки": "Check brush height",
-  "Сначала измерь высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяй с небольшим уменьшением Z под наблюдением. Остановись до упора в основание щётки.": "Measure obstacles first. Use Z5 only if clear, at or above both working heights and at least 2 mm below travel height. Reduce Z in small supervised steps. Stop before contact with the brush base.",
-  "Проверь горячую очистку": "Check heated cleaning",
-  "После проверки высот убедись, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируй температуру и отсутствие контакта с бортиком.": "After clearance checks, verify temperatures suit the material and brush. This command heats and wipes twice. Heaters turn off afterwards. Monitor temperatures and rim clearance.",
-  "Проверь Eddy Tap при необходимости": "Test Eddy Tap if used",
-  "Только после калибровки порога. Прогрей стол, повтори штатный хоуминг и выравнивание. Проверь чистоту сопла и пластины. Ожидаются три касания в штатной точке с разбросом в пределах допуска. Тест отключает нагреватели.": "Only after threshold calibration. Heat the bed, home and level again. Clean the plate and nozzle. Expect three contacts at the fixed point within tolerance. The test switches heaters off.",
-  "Напечатай пробный первый слой": "Print a first-layer sample",
-  "Запусти маленькую модель по центру из файла при проверенных температурах. Следи за первым слоем. При чрезмерном прижатии останови печать. Проверь журнал, затем по одной включай адаптацию, продувку и дополнительные функции.": "Print a small centered model from a file at verified temperatures. Watch the first layer. Stop if the nozzle presses too hard. Review History and enable adaptive meshing, purge and other options one at a time.",
-  "Проверь завершение отдельно": "Test end cleaning separately",
-  "После измерения головы и балки проверь в анализаторе центральную модель и модель в зоне спуска. Для пересечения ожидается блокировка. Только после этого разреши очистку на проверенной небольшой детали. Наблюдай за подъёмом, парковкой, обеими протирками и отключением нагрева.": "Measure the head and beam. Analyze a centered model and one intersecting the descent area. The latter must block cleaning. Only then enable cleaning on a verified small print. Watch lift, parking, both wipes and heater shutdown."
+  "Сохраните исходные параметры": "Back up existing settings",
+  "Экспортируйте JSON и сделайте копию конфигурации. Проверьте крепление щётки, кабель, концевики и калибровку датчика. Уберите детали и инструменты со стола. На время проверки отключите очистку после печати, локальный Tap и продувку.": "Export JSON and back up the configuration. Check the brush mount, cable, endstops and probe calibration. Clear the bed. Disable end cleaning, local Tap and purging for testing.",
+  "Проверьте конфигурацию без движения": "Check configuration without motion",
+  "После сохранения проверьте ответы. Ожидаются успешная базовая проверка, правильные границы и свободный принтер. При ошибке исправьте настройки до движения.": "After saving, verify a successful basic check, correct limits and an idle printer. Resolve errors before any motion.",
+  "Проверьте файл без печати": "Check the file without printing",
+  "Загрузите послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверьте станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включайте очистку в конце при неподтверждённом маршруте.": "Load a layer-by-layer file with PRINT_START and PRINT_END in G-code analysis. Check station, job bounds and mesh. Missing toolhead dimensions should block descent. Keep end cleaning off for unverified routes.",
+  "Выполните штатный хоуминг": "Run normal homing",
+  "Проверьте свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используйте проверенную последовательность своего принтера. После выравнивания проверьте нулевые смещения и отсутствие активной карты.": "Verify free travel and your normal procedure. Commands below are only for a configured Voron with QGL. Use your known sequence on other hardware. Verify zero offsets and no active mesh after leveling.",
+  "Проверьте маршрут на высоте перехода": "Check the route at travel height",
+  "Только на пустом столе. Следите за кабелем и зазорами по всей траектории. Для задней станции Voron проверьте сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.": "Use an empty bed. Watch the cable and clearance throughout travel. For the rear Voron station verify X before Y. A dry run does not verify clearance at wipe height.",
+  "Проверьте высоту щётки": "Check brush height",
+  "Сначала измерьте высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяйте с небольшим уменьшением Z под наблюдением. Остановитесь до упора в основание щётки.": "Measure obstacles first. Use Z5 only if clear, at or above both working heights and at least 2 mm below travel height. Reduce Z in small supervised steps. Stop before contact with the brush base.",
+  "Проверьте горячую очистку": "Check heated cleaning",
+  "После проверки высот убедитесь, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируйте температуру и отсутствие контакта с бортиком.": "After clearance checks, verify temperatures suit the material and brush. This command heats and wipes twice. Heaters turn off afterwards. Monitor temperatures and rim clearance.",
+  "Проверьте Eddy Tap при необходимости": "Test Eddy Tap if used",
+  "Только после калибровки порога. Прогрейте стол, повторите штатный хоуминг и выравнивание. Проверьте чистоту сопла и пластины. Ожидаются три касания в штатной точке с разбросом в пределах допуска. Тест отключает нагреватели.": "Only after threshold calibration. Heat the bed, home and level again. Clean the plate and nozzle. Expect three contacts at the fixed point within tolerance. The test switches heaters off.",
+  "Напечатайте пробный первый слой": "Print a first-layer sample",
+  "Запустите маленькую модель по центру из файла при проверенных температурах. Следите за первым слоем. При чрезмерном прижатии остановите печать. Проверьте журнал, затем по одной включайте адаптацию, продувку и дополнительные функции.": "Print a small centered model from a file at verified temperatures. Watch the first layer. Stop if the nozzle presses too hard. Review History and enable adaptive meshing, purge and other options one at a time.",
+  "Проверьте завершение отдельно": "Test end cleaning separately",
+  "После измерения головы и балки проверьте в анализаторе центральную модель и модель в зоне спуска. Для пересечения ожидается блокировка. Только после этого разрешите очистку на проверенной небольшой детали. Наблюдайте за подъёмом, парковкой, обеими протирками и отключением нагрева.": "Measure the head and beam. Analyze a centered model and one intersecting the descent area. The latter must block cleaning. Only then enable cleaning on a verified small print. Watch lift, parking, both wipes and heater shutdown."
 };
 const rxKeys=Object.keys(translations).sort((a,b)=>b.length-a.length)
  .map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -1428,8 +1428,8 @@ const tips={
  "clean_pct": "Первая очистка перед печатью. При 260 °C и 70 % сопло нагреется до 182 °C. Минимум на 10 °C выше второй очистки, максимум 210 °C или температура печати, если она ниже.",
  "double": "После выравнивания сопло дважды проходит по щётке. Сначала при температуре предочистки, затем при температуре Tap. При включённом Tap оба прохода обязательны.",
  "hotwipe": "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.",
- "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если ты уже подал пруток вручную, выполни KPM_RESET_RETRACT.",
- "tap": "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включай только после калибровки порога Eddy и проверки KPM_TAP_TEST.",
+ "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.",
+ "tap": "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включайте только после калибровки порога Eddy и проверки KPM_TAP_TEST.",
  "rapid": "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.",
  "tolerance": "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.",
  "retries": "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.",
@@ -1441,24 +1441,24 @@ const tips={
  "fan": "Мощность обдува детали во время охлаждения сопла. 0 % оставляет естественное охлаждение. Перед проходом по щётке обдув выключается.",
  "timeout": "Сколько секунд KPM ждёт выхода сопла на заданную температуру на каждом этапе. При превышении времени цикл прерывается и нагрев отключается.",
  "first": "Температура первой очистки при завершении печати. Процент из стартового профиля здесь не применяется. Эта уставка также используется в ручном KPM_PREPARE без EXTRUDER.",
- "retract": "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверь, не выполняет ли слайсер дополнительный ретракт.",
+ "retract": "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверьте, не выполняет ли слайсер дополнительный ретракт.",
  "finish": "Перед спуском KPM проверяет проекцию головы и, если включено, высоту балки над каждым участком. При неопределённости спуск пропускается.",
- "gap": "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывай ширину экструзии, погрешность измерений и выступающие крепления.",
- "head_l":"От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введи положительное расстояние.",
+ "gap": "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывайте ширину экструзии, погрешность измерений и выступающие крепления.",
+ "head_l":"От оси сопла до крайней левой точки головы, включая воздуховод, вентилятор и крепёж. Введите положительное расстояние.",
  "head_r":"Расстояние от оси сопла до самой правой выступающей точки. Левая и правая стороны могут быть разными.",
- "head_f":"Вылет головы от сопла в сторону дверей, к меньшим Y. Введи положительное расстояние.",
- "bmin": "Начало зоны продувки. Для передней и задней станции укажи X, для боковой Y. Порядок координат от меньшей к большей.",
+ "head_f":"Вылет головы от сопла в сторону дверей, к меньшим Y. Введите положительное расстояние.",
+ "bmin": "Начало зоны продувки. Для передней и задней станции укажите X, для боковой Y. Порядок координат от меньшей к большей.",
  "bmax": "Конец зоны продувки по той же оси. Ручная продувка чередует семь точек между границами.",
  "bx": "Положение парковки сопла над корзиной по оси X.",
  "by": "Положение парковки сопла над корзиной по оси Y.",
  "bz": "Высота сопла над корзиной для ручной продувки или ручного ретракта. При обычном нагреве сопло остаётся на высоте перехода или выше.",
- "clearance": "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверь маршрут на пустом столе командой KPM_DRY_RUN.",
+ "clearance": "Минимальная высота Z для перехода между корзиной и щёткой. Она должна быть выше бортиков и крепежа. Проверьте маршрут на пустом столе командой KPM_DRY_RUN.",
  "left": "Минимальная координата X щётки. При боковой станции это граница поперечного хода.",
  "right": "Максимальная координата X щётки.",
  "margin": "Отступ от обоих концов щётки по длинной оси. Например, X80…118 с отступом 2 даёт X82…116.",
  "front": "Меньшая координата Y рабочей полосы, ближе к передней стороне принтера. Обе линии должны проходить по щетине.",
  "back":"Задняя граница рабочей полосы щётки. Вместе с передней ограничивает амплитуду и диаметр кругов.",
- "wz": "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверь зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5."
+ "wz": "Высота кончика сопла при рабочем проходе. Чем меньше Z, тем глубже сопло входит в щетину. Сначала проверьте зазор на пустом столе командой CLEAN_NOZZLE TEST_Z=5."
 };
 let shown=null,pinned=false,hideTimer;
 const box=$('tip');
@@ -1521,7 +1521,7 @@ const blocks=[
 ['retract','Длина ретракта',2,0,3,.1,'мм'],
 ['finish','Очистка после печати',false],
 ['gap','Запас XY и Z балки',5,2,30,.1,'мм']],
-'После подъёма портал идёт через X0 → Y корзины → X корзины. Спуск только над корзиной. Только для послойной печати.'],
+'После подъёма голова следует к корзине по маршруту из раздела «Геометрия». Спуск только над корзиной. Только для послойной печати.'],
 ['Голова относительно сопла',[
 ['head_l','Влево · −X',0,0,500,.1,'мм'],
 ['head_r','Вправо · +X',0,0,500,.1,'мм'],
@@ -1557,7 +1557,7 @@ const layout=[
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist'],'Если места в пределах карты нет, линия пропускается.'],
  ['endFields','Ретракт и очистка',['retract','finish','first'],'Ретракт выполняется и при выключенной очистке. Температура второго прохода общая для всего цикла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
- ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используй KPM_DRY_RUN.'],
+ ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
  ['wipeFields','Охлаждение и второй проход',['second','fan','timeout'],'Вторая температура действует при завершении и в общем профиле перед Tap. Профиль материала меняет её только на старте.'],
  ...blocks.slice(4).map(([title,rows,note])=>['measure',title,rows.map(r=>r[0]),note]),
  ['measure','Запас при спуске',['gap'],'Запас вокруг головы. Допуск действует по XY и при проверке высоты балки.'],
@@ -1568,13 +1568,13 @@ for(let i=1;i<=5;i++){
  const k='z'+i+'_',t=i===1?262:180;
  bandRows.push([k+'on','№ '+i,false],[k+'lo','От',t,180,500,1,'°C'],[k+'hi','До',t,180,500,1,'°C'],[k+'mm','Z',i===1 ? .135 : 0,-.15,.15,.005,'мм']);
  tips[k+'on']='Включить строку '+i+'. Учитывается только при включённом Tap.';
- tips[k+'lo']='Минимальная температура сопла первого слоя включительно. Для одной температуры задай одинаковые границы.';
+ tips[k+'lo']='Минимальная температура сопла первого слоя включительно. Для одной температуры задайте одинаковые границы.';
  tips[k+'hi']='Максимальная температура включительно. Активные диапазоны не должны пересекаться.';
  tips[k+'mm']='Заменяет базовую поправку. Плюс поднимает сопло, минус опускает. Шаг 0,005 мм. Ноль отменяет базовую поправку в этом диапазоне.';
 }
 blocks.push(['Поправка Z',bandRows,'']);
 layout.push(['printFields','Поправка Z по температуре',bandRows.map(r=>r[0]),'Используется EXTRUDER из PRINT_START один раз после Tap. Обе границы входят в диапазон. Вне диапазонов действует базовая поправка. Положительное Z поднимает сопло.']);
-const extraGroups={"Прогрев": [["soak", "Ждать стабилизации", false, null, null, 1, "", "После нагрева стола проверять разброс температуры стола, камеры и Eddy за всё окно.", null], ["chamber", "Цель камеры", 0, 0, 65, 1, "°C", "Ноль отключает порог. Нагрев камеры пассивный.", null], ["window_s", "Окно стабильности", 90, 20, 600, 5, "с", "Период наблюдения за температурой. Например, при окне 90 с и допуске 1 °C разница между максимумом и минимумом каждого датчика за последние 90 с должна быть не больше 1 °C. Проверка повторяется каждые 5 с. До заполнения окна печать не начнётся.", null], ["swing", "Допуск за окно", 1.0, 0.1, 5, 0.1, "°C", "Максимальный размах каждого из трёх датчиков.", null], ["soak_min", "Лимит ожидания", 30, 1, 90, 1, "мин", "При превышении подготовка останавливается, нагрев отключается.", null]], "Карта и контроль": [["adaptive", "Адаптивная карта", false, null, null, 1, "", "Учитывает границы карты и точку привязки из Klipper. При нехватке данных используется полная карта.", null], ["border", "Поля карты", 10, 2, 40, 1, "мм", "Поля карты", null], ["pitch", "Шаг сетки", 18, 10, 40, 1, "мм", "Целевое расстояние между соседними точками. Ограничения ниже действуют по каждой оси.", null], ["grid_min", "Минимум точек", 5, 5, 31, 2, "", "Нечётное число по каждой оси. Если точки окажутся ближе 1 мм, используется штатная карта.", null], ["grid_max", "Максимум точек", 15, 5, 31, 2, "", "Нечётное число по каждой оси. Для алгоритма Lagrange доступно только 5.", null], ["local_tap", "Tap в центре задания", false, null, null, 1, "", "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверь чистоту всей пластины. При несовместимости до замера используется штатная точка.", null], ["guard", "Проверять карту и Tap", false, null, null, 1, "", "При выбросе или большом перепаде повторить сканирование один раз. Повторная ошибка останавливает старт.", null], ["span_max", "Перепад карты", 0.35, 0.05, 1.0, 0.005, "мм", "Перепад карты", null], ["spike_max", "Локальный выброс", 0.1, 0.02, 0.5, 0.005, "мм", "Максимальное отклонение точки от медианы соседей.", null], ["drift_max", "Предупреждение по Tap", 0.1, 0.01, 0.5, 0.005, "мм", "Сравнение с медианой последних успешных подготовок при тех же температурах.", null], ["history", "Журнал подготовки", true, null, null, 1, "", "Локально хранить последние 30 запусков, включая ошибки.", null]], "Продувка": [["line_mode", "Режим", 0, 0, 5, 1, "", "Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.", ["Выключена", "Спереди", "Слева", "Справа", "Ближе к старту", "В корзину"]], ["line_length", "Длина", 80, 25, 180, 1, "мм", "Длина", null], ["line_width", "Ширина", 0.55, 0.35, 0.8, 0.01, "мм", "Ширина", null], ["line_height", "Высота", 0.25, 0.18, 0.32, 0.01, "мм", "Высота", null], ["line_flow", "Объём", 100, 70, 120, 1, "%", "Объём", null], ["line_feed", "Скорость", 20, 5, 40, 1, "мм/с", "Скорость", null], ["line_dist", "Зазор до модели", 10, 4, 40, 1, "мм", "Зазор до модели", null], ["line_bucket_e", "Подача в корзину", 8, 1, 20, 1, "мм", "Подача в корзину", null]], "Профили": [["material", "Материал", 0, 0, 4, 1, "", "Приоритет ручного выбора. Для «Из файла» нужен однозначный filament_type в комментарии OrcaSlicer.", ["Общий", "Из файла", "PLA", "PETG", "ABS"]], ["air", "Управлять вентиляторами", false, null, null, 1, "", "Назначь fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.", null], ["after_min", "Фильтрация после печати", 0, 0, 60, 1, "мин", "Сохранить обороты фильтров и постепенно нарастить вытяжку, затем вернуть исходные скорости.", null], ["filter_limit", "Ресурс фильтров", 100, 1, 2000, 1, "ч", "Ресурс фильтров", null]], "PLA": [["pla_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["pla_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["pla_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["pla_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["pla_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["pla_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "PETG": [["petg_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["petg_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["petg_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["petg_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["petg_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["petg_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "ABS": [["abs_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["abs_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["abs_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["abs_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["abs_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["abs_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Общий": [["base_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Ресурс щётки": [["alternate", "Чередовать проходы", false, null, null, 1, "", "Поочерёдно менять полосу по Y и направление каждого рабочего прохода.", null], ["brush_limit", "Напомнить через", 1000, 10, 50000, 1, "проходов", "Напомнить через", null]]}, choices={},extraKeys=[];
+const extraGroups={"Прогрев": [["soak", "Ждать стабилизации", false, null, null, 1, "", "После нагрева стола проверять разброс температуры стола, камеры и Eddy за всё окно.", null], ["chamber", "Цель камеры", 0, 0, 65, 1, "°C", "Ноль отключает порог. Нагрев камеры пассивный.", null], ["window_s", "Окно стабильности", 90, 20, 600, 5, "с", "Период наблюдения за температурой. Например, при окне 90 с и допуске 1 °C разница между максимумом и минимумом каждого датчика за последние 90 с должна быть не больше 1 °C. Проверка повторяется каждые 5 с. До заполнения окна печать не начнётся.", null], ["swing", "Допуск за окно", 1.0, 0.1, 5, 0.1, "°C", "Максимальный размах каждого из трёх датчиков.", null], ["soak_min", "Лимит ожидания", 30, 1, 90, 1, "мин", "При превышении подготовка останавливается, нагрев отключается.", null]], "Карта и контроль": [["adaptive", "Адаптивная карта", false, null, null, 1, "", "Учитывает границы карты и точку привязки из Klipper. При нехватке данных используется полная карта.", null], ["border", "Поля карты", 10, 2, 40, 1, "мм", "Поля карты", null], ["pitch", "Шаг сетки", 18, 10, 40, 1, "мм", "Целевое расстояние между соседними точками. Ограничения ниже действуют по каждой оси.", null], ["grid_min", "Минимум точек", 5, 5, 31, 2, "", "Нечётное число по каждой оси. Если точки окажутся ближе 1 мм, используется штатная карта.", null], ["grid_max", "Максимум точек", 15, 5, 31, 2, "", "Нечётное число по каждой оси. Для алгоритма Lagrange доступно только 5.", null], ["local_tap", "Tap в центре задания", false, null, null, 1, "", "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверьте чистоту всей пластины. При несовместимости до замера используется штатная точка.", null], ["guard", "Проверять карту и Tap", false, null, null, 1, "", "При выбросе или большом перепаде повторить сканирование один раз. Повторная ошибка останавливает старт.", null], ["span_max", "Перепад карты", 0.35, 0.05, 1.0, 0.005, "мм", "Перепад карты", null], ["spike_max", "Локальный выброс", 0.1, 0.02, 0.5, 0.005, "мм", "Максимальное отклонение точки от медианы соседей.", null], ["drift_max", "Предупреждение по Tap", 0.1, 0.01, 0.5, 0.005, "мм", "Сравнение с медианой последних успешных подготовок при тех же температурах.", null], ["history", "Журнал подготовки", true, null, null, 1, "", "Локально хранить последние 30 запусков, включая ошибки.", null]], "Продувка": [["line_mode", "Режим", 0, 0, 5, 1, "", "Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.", ["Выключена", "Спереди", "Слева", "Справа", "Ближе к старту", "В корзину"]], ["line_length", "Длина", 80, 25, 180, 1, "мм", "Длина", null], ["line_width", "Ширина", 0.55, 0.35, 0.8, 0.01, "мм", "Ширина", null], ["line_height", "Высота", 0.25, 0.18, 0.32, 0.01, "мм", "Высота", null], ["line_flow", "Объём", 100, 70, 120, 1, "%", "Объём", null], ["line_feed", "Скорость", 20, 5, 40, 1, "мм/с", "Скорость", null], ["line_dist", "Зазор до модели", 10, 4, 40, 1, "мм", "Зазор до модели", null], ["line_bucket_e", "Подача в корзину", 8, 1, 20, 1, "мм", "Подача в корзину", null]], "Профили": [["material", "Материал", 0, 0, 4, 1, "", "Приоритет ручного выбора. Для «Из файла» нужен однозначный filament_type в комментарии OrcaSlicer.", ["Общий", "Из файла", "PLA", "PETG", "ABS"]], ["air", "Управлять вентиляторами", false, null, null, 1, "", "Назначьте fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.", null], ["after_min", "Фильтрация после печати", 0, 0, 60, 1, "мин", "Сохранить обороты фильтров и постепенно нарастить вытяжку, затем вернуть исходные скорости.", null], ["filter_limit", "Ресурс фильтров", 100, 1, 2000, 1, "ч", "Ресурс фильтров", null]], "PLA": [["pla_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["pla_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["pla_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["pla_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["pla_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["pla_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "PETG": [["petg_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["petg_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["petg_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["petg_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["petg_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["petg_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "ABS": [["abs_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["abs_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["abs_tap", "Температура Tap", 150, 110, 160, 1, "°C", "Вторая очистка и Tap. Настройки порога касания остаются прежними.", null], ["abs_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["abs_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["abs_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Общий": [["base_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Ресурс щётки": [["alternate", "Чередовать проходы", false, null, null, 1, "", "Поочерёдно менять полосу по Y и направление каждого рабочего прохода.", null], ["brush_limit", "Напомнить через", 1000, 10, 50000, 1, "проходов", "Напомнить через", null]]}, choices={},extraKeys=[];
 for(const [title,items] of Object.entries(extraGroups)){
  const rows=items.map(([id,label,init,min,max,step,u,tip,options])=>{
   tips[id]=tip;extraKeys.push(id);if(options)choices[id]=options;
@@ -1587,23 +1587,23 @@ const machineSchema={"bed_x": [0.0, -1000, 2000], "bed_y": [0.0, -1000, 2000], "
 const machineDefs={
  bed_x:['Левая граница X','Координата левого края рабочего поля. Может отличаться от минимума хода.'],
  bed_y:['Передняя граница Y','Координата переднего края рабочего поля.'],
- bed_w:['Ширина X','Ширина печатной поверхности. Не включай область парковки.'],
- bed_d:['Глубина Y','Например, при ходе Y357 и столе 350 укажи 350 мм.'],
+ bed_w:['Ширина X','Ширина печатной поверхности. Не включайте область парковки.'],
+ bed_d:['Глубина Y','Например, при ходе Y357 и столе 350 укажите 350 мм.'],
  side:['Сторона станции','Корзина и щётка должны находиться за одной стороной стола.',['Сзади +Y','Спереди −Y','Слева −X','Справа +X']],
  edge:['Отступ от стола','Минимальное расстояние от края до парковки и ближайшего края рабочей полосы щётки.'],
  approach:['Порядок движения','Промежуточная точка задаётся ниже. Переход выполняется после подъёма.',['Через X, затем Y','Через Y, затем X','Прямой','Через точку XY']],
- waypoint_x:['Промежуточный X','Для Voron оставь 0. Сначала каретка уходит к X0 без повторного хоуминга.'],
+ waypoint_x:['Промежуточный X','Укажите промежуточную координату X с учётом хода каретки и кабеля. В примере Voron используется X0 без повторного хоуминга.'],
  waypoint_y:['Промежуточный Y','Используется в режиме Y → X или при проходе через заданную точку.'],
  head_rear:['Назад · +Y','От сопла до заднего края головы. При задней станции допускается 0, если вылет ещё не измерен.'],
- beam:['Учитывать балку','Включи, если при спуске балка может находиться над деталью. Отключай только при проверенном зазоре.'],
- axis:['Ориентация','Для балки вдоль X измеряй вылеты по Y, для балки вдоль Y — по X.',['Вдоль X','Вдоль Y']],
- beam_lo:['К минусу оси','Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажи 0 для противоположной стороны.'],
+ beam:['Учитывать балку','Включите, если при спуске балка может находиться над деталью. Отключайте только при проверенном зазоре.'],
+ axis:['Ориентация','Для балки вдоль X измеряйте вылеты по Y, для балки вдоль Y — по X.',['Вдоль X','Вдоль Y']],
+ beam_lo:['К минусу оси','Расстояние от сопла до ближней к −Y или −X кромки, включая крепления. Если обе кромки с одной стороны, укажите 0 для противоположной стороны.'],
  beam_hi:['К плюсу оси','Максимальный вылет от сопла в направлении +Y или +X.'],
  beam_z:['Низ балки над соплом','Вертикальный зазор от кончика сопла до самой нижней части балки или крепежа.'],
- sensor:['Датчик / режим','Для сторонних датчиков используй настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.',['Eddy · Tap опционально','Cartographer','Beacon','Voron TAP','BLTouch','CR Touch','Индуктивный','Свои макросы']],
+ sensor:['Датчик / режим','Для сторонних датчиков используйте настроенный в Klipper хоуминг и BED_MESH_CALIBRATE. Специальные команды можно задать макросами.',['Eddy · Tap опционально','Cartographer','Beacon','Voron TAP','BLTouch','CR Touch','Индуктивный','Свои макросы']],
  level:['Выравнивание','После QGL или Z Tilt выполняется повторный G28 Z. Пользовательский макрос сам отвечает за повторный поиск Z.',['QGL','Z Tilt','Без выравнивания','Свой макрос']],
  ref_x:['Точка Tap X','Координата сопла. Должна совпадать с zero_reference_position из bed_mesh.'],
- ref_y:['Точка Tap Y','Проверь физическую доступность этой точки на столе.']
+ ref_y:['Точка Tap Y','Проверьте физическую доступность этой точки на столе.']
 };
 const deviceKeys=Object.keys(machineSchema);
 blocks.push(['Принтер',deviceKeys.map(k=>{
@@ -1617,11 +1617,11 @@ for(const [,rows] of blocks)for(const row of rows){
 for(const a of layout){
  if(a[2].includes('head_f'))a[2].push('head_rear');
  if(a[2].includes('material'))a[2].splice(a[2].indexOf('material'),1);
- if(a[2].includes('z1_on')){a[1]='Поправка Z по температуре';a[3]='Переименуй диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».'}
+ if(a[2].includes('z1_on')){a[1]='Поправка Z по температуре';a[3]='Переименуйте диапазон здесь. Границы, поправку и условия применения можно изменить в разделе «Материалы».'}
 }
 layout.push(['legacy','Выбор',['material'],''],
  ['machineFields','Оборудование',['sensor','level'],'Пользовательские команды задаются в [print_manager]. Датчик и концевики настраиваются в Klipper.'],
- ['machineFields','Рабочее поле',['bed_x','bed_y','bed_w','bed_d'],'Укажи реальную поверхность для печати без парковки.'],
+ ['machineFields','Рабочее поле',['bed_x','bed_y','bed_w','bed_d'],'Укажите реальную поверхность для печати без парковки.'],
  ['machineFields','Опорная точка Eddy',['ref_x','ref_y'],'Используется для Eddy Tap.'],
  ['measure','Балка портала',['beam','axis','beam_lo','beam_hi','beam_z'],'Вылеты измеряются перпендикулярно балке от оси сопла.'],
  ['measure','Расположение и маршрут',['side','edge','approach','waypoint_x','waypoint_y'],'Для боковой станции продольная ось щётки и корзины — Y.']);
@@ -1665,17 +1665,17 @@ function previousBook(v){
  return {mode:v.material,rows}
 }
 function verifyBook(b,v){
- if(!b||!Array.isArray(b.rows)||!Number.isInteger(b.mode)||b.mode<0||b.mode>=b.rows.length+2)throw Error('Проверь выбор профиля.');
+ if(!b||!Array.isArray(b.rows)||!Number.isInteger(b.mode)||b.mode<0||b.mode>=b.rows.length+2)throw Error('Проверьте выбор профиля.');
  const seen=new Set(),ranges=[];
  for(const r of b.rows){
   const name=r.name?.trim().toUpperCase();
-  if(!name||seen.has(name)||typeof r.match!=='string'||[r.name,r.match].some(x=>x.length>80||/[\x00-\x1f]/.test(x)))throw Error('Задай каждому профилю уникальное название до 80 символов.');
+  if(!name||seen.has(name)||typeof r.match!=='string'||[r.name,r.match].some(x=>x.length>80||/[\x00-\x1f]/.test(x)))throw Error('Задайте каждому профилю уникальное название до 80 символов.');
   seen.add(name);
   if(['use','own','simple','soak'].some(k=>typeof r[k]!=='boolean'))throw Error('Неверные флаги профиля.');
   for(const [k,min,max] of [['lo',180,500],['hi',180,500],['target',0,65],['tap',110,160],['nevermore',-1,100],['evenmore',-1,100],['exhaust',-1,100]]){
-   if(!Number.isInteger(r[k])||r[k]<min||r[k]>max)throw Error('Проверь поле '+k+' в «'+r.name+'».')
+   if(!Number.isInteger(r[k])||r[k]<min||r[k]>max)throw Error('Проверьте поле '+k+' в «'+r.name+'».')
   }
-  if(!Number.isFinite(r.z)||Math.abs(r.z)>.15||Math.abs(r.z*200-Math.round(r.z*200))>1e-6)throw Error('Проверь Z в «'+r.name+'». Шаг 0,005 мм.');
+  if(!Number.isFinite(r.z)||Math.abs(r.z)>.15||Math.abs(r.z*200-Math.round(r.z*200))>1e-6)throw Error('Проверьте Z в «'+r.name+'». Шаг 0,005 мм.');
   if(!r.simple&&v.first<r.tap+10)throw Error('Температура Tap слишком высокая в «'+r.name+'».');
   if(r.use){
    const other=ranges.find(x=>r.lo<=x.hi&&r.hi>=x.lo);
@@ -1837,14 +1837,14 @@ function drawMachine(){
  const p=draftGeometry(),m=live?.machine;
  const range=eddyRegion(p,m);
  $('eddyRange').textContent=!p.sensor&&range&&range[0]<range[2]&&range[1]<range[3]?
- 'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверь края, зажимы и развороты. Настройки Klipper не меняются.':'';
+ 'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверьте края, зажимы и развороты. Настройки Klipper не меняются.':'';
  $('limits').textContent=m?.lo?['X','Y','Z'].map((k,i)=>k+' '+m.lo[i]+' … '+m.hi[i]).join(' · ')+' мм · Карта '+(m.region?.join(' / ')||'—')+' · Привязка '+(m.ref?.join(' / ')||'—'):'Нет данных Klipper. Используются введённые размеры.';
  for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','rapid','tolerance','retries','ref_x','ref_y','trim','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
  const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=!!p.sensor;
  if(!Object.values(p).every(v=>typeof v==='boolean'||Number.isFinite(v))||p.bed_w<=0||p.bed_d<=0){
-  $('geoWarning').textContent='Проверь размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
+  $('geoWarning').textContent='Проверьте размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
  }
  const f=frame(p),z=sweep(p);
  cursor=clampXY(cursor||[p.bed_x+p.bed_w/2,p.bed_y+p.bed_d/2],f);
@@ -1864,14 +1864,14 @@ function drawMachine(){
  pathXY([[q-size*.6,h+size],[q,h],[q+size*.6,h+size]],ink[1])+
  '<text x="'+origin+'" y="'+size*2+'" font-size="'+size+'" fill="var(--dim)">Z0 · переход '+p.clearance+' мм'+(p.beam?' · низ балки '+bar.toFixed(2)+' мм':'')+'</text>';
  const errors=[];
- if(!station(p)||!outside(p))errors.push('Проверь границы станции и сторону стола.');
+ if(!station(p)||!outside(p))errors.push('Проверьте границы станции и сторону стола.');
  if(!measured(p))errors.push('Не все вылеты измерены. Спуск заблокирован.');
  if(m?.lo){
   const wide=p.side>=2;
   const points=[...leg(p,cursor),[p.left,p.front],[p.right,p.back],...[p.bmin,p.bmax].map(v=>wide?[p.bx,v]:[v,p.by])];
   if(points.some(pt=>pt.some((v,i)=>v<m.lo[i]||v>m.hi[i]))||[p.clearance,p.wz,p.bz].some(v=>v<m.lo[2]||v>m.hi[2]))errors.push('Координаты вне хода принтера.')
  }
- $('geoWarning').textContent=errors.join(' ')||'Пунктирные области у станции показывают запас при спуске. Для проверки детали открой анализ G-кода.';
+ $('geoWarning').textContent=errors.join(' ')||'Пунктирные области у станции показывают запас при спуске. Для проверки детали откройте анализ G-кода.';
  $('geoWarning').style.color=errors.length?'var(--warning)':'var(--dim)'
 }
 function pointAt(e){
@@ -1939,9 +1939,9 @@ function scanEstimate(mesh,m,rapid){
 function drawPlan(n){
  const p=draftGeometry(),f=frame(p);
  if(result&&result.snapshot!==JSON.stringify(p)){
-  result=null;$('report').textContent='Геометрия изменилась. Повтори проверку.';$('backLive').hidden=true
+  result=null;$('report').textContent='Геометрия изменилась. Повторите проверку.';$('backLive').hidden=true
  }
- if(!Number.isFinite(f.span)){$('drawing').innerHTML='';$('verdict').textContent='Проверь координаты.';return}
+ if(!Number.isFinite(f.span)){$('drawing').innerHTML='';$('verdict').textContent='Проверьте координаты.';return}
  const r=result||live?.route||{},zone=sweep(p),step=Number($('routeStep').value)||0;
  let img=baseDrawing(p,f)+rectangle(zone.head,ink[1],.14),conflict='';
  if(p.beam)img+=rectangle(beamBox(p,f,...zone.beam),ink[2],.15);
@@ -1983,7 +1983,7 @@ function drawPlan(n){
  $('drawing').innerHTML=img;
  $('bands').textContent='Зона головы с запасом · '+zone.head.map(v=>v.toFixed(1)).join(' / ')+' мм'+(p.beam?' · порог балки Z '+zone.floor.toFixed(2):' · балка отключена');
  $('stepName').textContent=['Обзор','Подъём','Подход','Подход','Над корзиной','Спуск','Проход по щётке'][step]+(!r.last?' · условный старт из центра':'')+(step>=5&&!allowed?' · спуск запрещён':'');
- $('verdict').textContent=conflict?'Спуск заблокирован · линия продувки и '+conflict:!measured(p)?'Спуск заблокирован · нет размеров':dirty&&!result?'Для новых настроек повтори анализ.':r.reason||'Выбери файл для проверки';
+ $('verdict').textContent=conflict?'Спуск заблокирован · линия продувки и '+conflict:!measured(p)?'Спуск заблокирован · нет размеров':dirty&&!result?'Для новых настроек повторите анализ.':r.reason||'Выберите файл для проверки';
  $('verdict').style.color=allowed?'var(--good)':'var(--warning)'
 }
 
@@ -2002,7 +2002,7 @@ function enabledBands(v){
 function bandPreview(){
  try{
   const v=values(),hot=Number(String($('ztemp').value).replace(',','.'));
-  if(!Number.isFinite(hot)||hot<180||hot>500)throw Error('Введи температуру 180–500 °C.');
+  if(!Number.isFinite(hot)||hot<180||hot>500)throw Error('Введите температуру 180–500 °C.');
   verifyBook(library,v);
   const pick=selectedProfile(v,hot,result);
   $('zResult').textContent=v.tap?pick.name+' · Z '+(pick.mm>0?'+':'')+pick.mm.toFixed(3).replace('.',',')+' мм':'Eddy Tap выключен · поправка не применяется';
@@ -2023,15 +2023,15 @@ function checkProfile(v){
  if(v.window_s>=60*v.soak_min)throw Error('Окно должно быть меньше времени ожидания.');
  if(v.line_mode===5&&!v.hotwipe)throw Error('Для корзины нужна горячая протирка.');
  if(v.line_width<v.line_height)throw Error('Ширина линии меньше высоты.');
- for(const m of ['pla','petg','abs'])if(v.first<v[m+'_tap']+10)throw Error('Проверь температуру Tap для '+m.toUpperCase());
+ for(const m of ['pla','petg','abs'])if(v.first<v[m+'_tap']+10)throw Error('Проверьте температуру Tap для '+m.toUpperCase());
  enabledBands(v);
  if(v.sensor===0&&v.tap&&(v.ref_x<v.bed_x||v.ref_x>v.bed_x+v.bed_w||v.ref_y<v.bed_y||v.ref_y>v.bed_y+v.bed_d))throw Error('Точка Tap вне стола.');
  if(!station(v))
-  throw Error('Проверь границы корзины, отступы щётки и высоту перехода.');
+  throw Error('Проверьте границы корзины, отступы щётки и высоту перехода.');
  if(v.warm_pct>v.clean_pct)throw Error('Преднагрев выше температуры предочистки.');
- if(v.finish&&!measured(v))throw Error('Задай габариты головы.');
+ if(v.finish&&!measured(v))throw Error('Задайте габариты головы.');
  if(v.finish&&!outside(v))throw Error('Станция должна быть за выбранным краем.');
- if(v.sensor&&v.tap)throw Error('Для этого режима отключи Eddy Tap.');
+ if(v.sensor&&v.tap)throw Error('Для этого режима отключите Eddy Tap.');
  if(v.first-v.second<10||v.tap&&!v.double)throw Error('Нужна разница температур от 10 °C и двойная очистка для Tap.');
  return Object.fromEntries(Object.keys(defaults).map(k=>[k,v[k]]))
 }
@@ -2062,7 +2062,7 @@ function unpack(text,onLegacy=()=>{}){
 let localMessage='',localState={revision:0,settings:defaults,stage:'Локальный профиль',samples:[]};
 if(demo){
  $('save').textContent='Сохранить локально';
- $('where').textContent='Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируй JSON.';
+ $('where').textContent='Настройки сохраняются в этом браузере для текущего файла. Для переноса на принтер экспортируйте JSON.';
  $('authPanel').hidden=true;
  try{
   const data=localStorage.getItem(storeKey);
@@ -2071,16 +2071,16 @@ if(demo){
  }catch(e){localMessage='Не удалось прочитать локальный профиль. Доступен импорт JSON.'}
 }
 function stageSettings(v,action,note=''){
- if(!online||busy||saving||!orig||orig.revision!==live.revision)throw Error('Обнови настройки, когда принтер будет свободен.');
+ if(!online||busy||saving||!orig||orig.revision!==live.revision)throw Error('Обновите настройки, когда принтер будет свободен.');
  const changed=Object.keys(defaults).filter(k=>orig.settings[k]!==v[k]);
  const disable=!demo&&v.finish&&geoKeys.some(k=>orig.settings[k]!==v[k]);
  const warning=note?'\n'+note:disable?'\nИзменилась геометрия. Очистка после печати будет выключена до повторной проверки.':'';
- if(!uiConfirm(action+'?\nИзменений относительно сохранённых настроек: '+changed.length+'. Текущие поля будут заменены. Для применения нажми «Сохранить».'+warning))return;
+ if(!uiConfirm(action+'?\nИзменений относительно сохранённых настроек: '+changed.length+'. Текущие поля будут заменены. Для применения нажмите «Сохранить».'+warning))return;
  const draft={...v};if(disable)draft.finish=false;
  const before=orig;
  const original=originalBook;fill({...before,settings:draft,catalog:imported.get(v)});orig=before;originalBook=original;
  dirty=JSON.stringify(library)!==originalBook||Object.keys(defaults).some(k=>draft[k]!==orig.settings[k]);
- go('prefs');$('profileNote').textContent=(dirty?'Проверь поля и сохрани изменения.':'Значения совпадают с сохранёнными.')+warning;
+ go('prefs');$('profileNote').textContent=(dirty?'Проверьте поля и сохраните изменения.':'Значения совпадают с сохранёнными.')+warning;
  $('msg').textContent=dirty?'Изменения не сохранены':'Изменений нет';lock()
 }
 $('toJson').onclick=()=>{
@@ -2131,8 +2131,8 @@ function readField(k){const e=$(k);return e.type==='checkbox'?e.checked:(choices
 function draftGeometry(){return Object.fromEntries(dims.map(k=>[k,readField(k)]))}
 function shape(){
  const p=draftGeometry();
- if(!dims.every(k=>typeof p[k]==='boolean'||Number.isFinite(p[k]))||!station(p))throw Error('Проверь геометрию станции.');
- if(!outside(p))throw Error('Проверь сторону и отступ от рабочего поля.');
+ if(!dims.every(k=>typeof p[k]==='boolean'||Number.isFinite(p[k]))||!station(p))throw Error('Проверьте геометрию станции.');
+ if(!outside(p))throw Error('Проверьте сторону и отступ от рабочего поля.');
  return p
 }
 function nextStep(){
@@ -2142,9 +2142,9 @@ function nextStep(){
  $('analyze').disabled=!task&&(!selected||!!problem);
  $('nextStep').textContent=task?'Идёт проверка файла…':problem||(
  result?'Проверка завершена. При печати KPM повторит расчёт по сохранённым настройкам.':
- !measured(draftGeometry())?'Можно проверить карту и линию. Для разрешения спуска введи габариты головы.':
- !selected?'Габариты заполнены. Выбери файл .gcode в этом блоке.':
- 'Файл выбран. Нажми «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.');
+ !measured(draftGeometry())?'Можно проверить карту и линию. Для разрешения спуска введите габариты головы.':
+ !selected?'Габариты заполнены. Выберите файл .gcode в этом блоке.':
+ 'Файл выбран. Нажмите «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.');
  $('nextStep').style.color=problem?'var(--warning)':'var(--good)';
 }
 function clearFile(){
@@ -2160,7 +2160,7 @@ $('listFiles').onclick=async()=>{
  clearFile();$('listFiles').disabled=true;
  try{
   const files=(await request('/server/files/list?root=gcodes')).filter(f=>/\.(gcode|gco|g)$/i.test(f.path)).sort((a,b)=>b.modified-a.modified);
-  $('remoteFile').replaceChildren(new Option(files.length?'Выбери файл Mainsail':'Нет файлов',''));
+  $('remoteFile').replaceChildren(new Option(files.length?'Выберите файл Mainsail':'Нет файлов',''));
   for(const f of files)$('remoteFile').add(new Option(f.path,f.path));
   $('report').textContent='Файлов в Mainsail · '+files.length
  }catch(e){$('report').textContent='Не удалось получить список · '+e.message}
@@ -2172,7 +2172,7 @@ $('analyze').onclick=async()=>{
  const file=$('localFile').files[0],remote=$('remoteFile').value;
  let current=new AbortController();task=current;
  try{
-  if(!file&&!remote)throw Error('Выбери G-код для проверки');
+  if(!file&&!remote)throw Error('Выберите G-код для проверки');
   const p=shape(),snapshot=JSON.stringify(p);
   $('analyze').textContent='Отменить проверку';nextStep();$('report').textContent='Чтение файла…';
   let stream;
@@ -2186,7 +2186,7 @@ $('analyze').onclick=async()=>{
   }
   const r=await inspect(stream,p,current.signal,b=>{$('report').textContent='Проверено '+(b/1048576).toFixed(1)+' МБ'});
   if(current.signal.aborted)return;
-  if(snapshot!==JSON.stringify(shape()))throw Error('Геометрия изменилась. Повтори проверку.');
+  if(snapshot!==JSON.stringify(shape()))throw Error('Геометрия изменилась. Повторите проверку.');
   result={...r,snapshot,name:file?file.name:remote};$('backLive').hidden=false;
   $('report').textContent=result.name+' · '+r.reason+' · проверено участков '+r.count;
   preview()
@@ -2212,7 +2212,7 @@ function showLog(){
  if(logKey===key)return;logKey=key;
  $('cycleNow').textContent=[c.material,c.hot&&c.hot+' °C',c.remaining!=null&&!c.ok?'Осталось до лимита '+c.remaining+' с':'',c.warn,c.error,live?.air_active?'Фильтрация активна':''].filter(Boolean).join(' · ')||'Нет данных с принтера';
  const h=stats.hours||0,b=stats.brush||0;
- $('wear').textContent='Щётка · '+b+' проходов, '+((stats.mm||0)/1000).toFixed(2)+' м. В корзину · '+(stats.purged||0)+' мм филамента. Фильтры · '+h.toFixed(2)+' ч.'+(h>=Number($('filter_limit').value)?' Замени уголь.':'')+(b>=Number($('brush_limit').value)?' Проверь щётку.':'');
+ $('wear').textContent='Щётка · '+b+' проходов, '+((stats.mm||0)/1000).toFixed(2)+' м. В корзину · '+(stats.purged||0)+' мм филамента. Фильтры · '+h.toFixed(2)+' ч.'+(h>=Number($('filter_limit').value)?' Замените уголь.':'')+(b>=Number($('brush_limit').value)?' Проверьте щётку.':'');
  $('csv').disabled=!runs.length;
  const metric=$('metric').value||'tap',axis=$('abscissa').value||'seq';
  const data=runs.map((r,i)=>[axis==='seq'?i+1:r[axis],r[metric]]).filter(a=>a.every(Number.isFinite));
@@ -2262,7 +2262,7 @@ function brushPoints(mode,n,w,d){
 }
 function drawBrush(num){
  const view=$('brushPreview'),mode=Number($('pattern').value),n=num('cycles'),vertical=num('side')>=2,w=(vertical?num('back')-num('front'):num('right')-num('left'))-2*num('margin'),d=vertical?num('right')-num('left'):num('back')-num('front');
- if(!(w>0&&d>0&&Number.isInteger(n)&&n>=1&&n<=8&&mode>=0&&mode<=3)){view.textContent='Проверь границы щётки и число циклов.';return}
+ if(!(w>0&&d>0&&Number.isInteger(n)&&n>=1&&n<=8&&mode>=0&&mode<=3)){view.textContent='Проверьте границы щётки и число циклов.';return}
  const pts=wearPath(brushPoints(mode,n,w,d),d),scale=Math.min(300/w,68/d),ox=(320-w*scale)/2,oy=(88-d*scale)/2;
  const length=pts.slice(1).reduce((s,[x,y],i)=>s+Math.hypot(x-pts[i][0],y-pts[i][1]),0);
  view.innerHTML='<svg viewBox="0 0 320 88" aria-label="Вид сверху, начало отмечено точкой" role="img"><rect x="'+ox+'" y="'+oy+'" width="'+w*scale+'" height="'+d*scale+'" fill="#7796ad22" stroke="var(--edge)"/><polyline fill="none" stroke="var(--good)" stroke-width="2" points="'+pts.map(([x,y])=>[ox+x*scale,oy+y*scale].join(',')).join(' ')+'"/><circle cx="'+ox+'" cy="'+(oy+pts[0][1]*scale)+'" r="3.5" fill="var(--warning)"/></svg><div class="hint">Старт отмечен точкой · путь '+length.toFixed(1)+' мм'+(mode===2?' · Ø '+Math.min(d,w/n).toFixed(2)+' мм':'')+'</div>';
@@ -2319,7 +2319,7 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обнови Python-модуль KPM до версии 0.11.0');
+ if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.11.0');
  live=p;online=true;busy=p.busy||['printing','paused'].includes(s.print_stats?.state);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -2344,11 +2344,11 @@ $('form').onsubmit=async ev=>{
    localState={...localState,settings,catalog:copyBook(library),revision:localState.revision+1};
    localMessage='Сохранено в этом браузере';dirty=false;$('profileNote').textContent='';
    await sync()
-  }catch(e){uiAlert('Браузер не разрешил локальное сохранение. Используй «Экспорт JSON».')}
+  }catch(e){uiAlert('Браузер не разрешил локальное сохранение. Используйте «Экспорт JSON».')}
   return
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
- if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключи очистку после печати, сохрани координаты и проверь маршрут.');
+ if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
  if(v.line_mode&&v.line_mode!==orig.settings.line_mode&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&!orig.settings.tap&&!uiConfirm('Tap откалиброван, контакт проверен на чистой поверхности и проверена точка привязки?'))return;
@@ -2356,7 +2356,7 @@ $('form').onsubmit=async ev=>{
  const fans=fanFields(),fanChanged=JSON.stringify(fans)!==fanStamp;
  const used=Object.values(fans).filter(Boolean);
  if(new Set(used).size!==used.length)return uiAlert('Один вентилятор нельзя назначить дважды.');
- if(fanChanged&&used.some(n=>!live.fan_names?.includes(n)))return uiAlert('Замени недоступный вентилятор или отключи роль.');
+ if(fanChanged&&used.some(n=>!live.fan_names?.includes(n)))return uiAlert('Замените недоступный вентилятор или отключите роль.');
  if(fanChanged&&v.air&&orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  const fanArg=fanChanged?' FANS='+Array.from(new TextEncoder().encode(JSON.stringify(fans)),x=>x.toString(16).padStart(2,'0')).join(''):'';
  const bookChanged=JSON.stringify(library)!==originalBook;
@@ -2391,21 +2391,21 @@ for(const [cmd,label] of [
 ]){
  const row=document.createElement('div'),b=document.createElement('button'),l=document.createElement('span');
  row.className='row';b.textContent=cmd;l.textContent=label;
- b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);$('copied').textContent='Скопировано · '+cmd}catch{$('copied').textContent='Скопируй вручную — '+cmd}};
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);$('copied').textContent='Скопировано · '+cmd}catch{$('copied').textContent='Скопируйте вручную — '+cmd}};
  row.append(l,b);$('commands').append(row)
 }
 // The draft is independent of Moonraker refreshes and the normal form.
 const setupSteps=[
- ['Оборудование','Сверь датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выбери тип вручную.','sensor level'],
- ['Печатная область','Укажи реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.','bed_x bed_y bed_w bed_d'],
- ['Маршрут и корзина','Для задней станции Voron выбери X, затем Y и промежуточный X0. Для боковой станции начало и конец корзины вводятся по Y. Проверь высоту над бортиком.','side approach waypoint_x waypoint_y bmin bmax bx by bz clearance edge'],
- ['Щётка','Укажи рабочие границы в машинных координатах. Измерь высоту вручную. Заводские значения относятся к примеру Voron.','left right front back margin wz pattern cycles speed'],
- ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверь отсутствие второго ретракта в слайсере.','warm_pct clean_pct first second double hotwipe retract recover',true],
- ['Касание Eddy','Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставь Tap выключенным.','tap ref_x ref_y tolerance retries trim',true],
- ['Сканирование','Для первого запуска проверь полную карту. Локальный Tap включай после проверки штатной точки.','rapid adaptive border pitch grid_min grid_max local_tap guard',true],
- ['Голова и балка','Измерь вылеты от оси сопла. Для включения очистки после печати сначала сохрани размеры, проверь маршрут и проанализируй файл.','head_l head_r head_f head_rear gap beam axis beam_lo beam_hi beam_z',true],
- ['Фильтры','Назначай только фильтры и вытяжку. Не выбирай вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.','fan_nevermore fan_evenmore fan_exhaust air base_nevermore base_evenmore base_exhaust after_min',true],
- ['Проверка изменений','Проверь список. Перенос в форму не отправляет команд принтеру. Затем нажми «Сохранить» и перейди к пошаговой проверке.','']
+ ['Оборудование','Сверьте датчик и способ выравнивания. CR Touch может определяться как BLTouch. Для обычного [probe] выберите тип вручную.','sensor level'],
+ ['Печатная область','Укажите реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.','bed_x bed_y bed_w bed_d'],
+ ['Маршрут и корзина','Укажите безопасный порядок движения осей. Пример для задней станции Voron — сначала X0, затем Y корзины. Для боковой станции начало и конец корзины вводятся по Y. Проверьте высоту над бортиком.','side approach waypoint_x waypoint_y bmin bmax bx by bz clearance edge'],
+ ['Щётка','Укажите рабочие границы в машинных координатах. Измерьте высоту вручную. Начальные значения приведены для примера Voron.','left right front back margin wz pattern cycles speed'],
+ ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверьте отсутствие второго ретракта в слайсере.','warm_pct clean_pct first second double hotwipe retract recover',true],
+ ['Касание Eddy','Нужны откалиброванный Eddy Tap и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставьте Tap выключенным.','tap ref_x ref_y tolerance retries trim',true],
+ ['Сканирование','Для первого запуска проверьте полную карту. Локальный Tap включайте после проверки штатной точки.','rapid adaptive border pitch grid_min grid_max local_tap guard',true],
+ ['Голова и балка','Измерьте вылеты от оси сопла. Для включения очистки после печати сначала сохраните размеры, проверьте маршрут и проанализируйте файл.','head_l head_r head_f head_rear gap beam axis beam_lo beam_hi beam_z',true],
+ ['Фильтры','Назначайте только фильтры и вытяжку. Не выбирайте вентиляторы хотэнда и электроники. Скорость −1 оставляет управление принтеру.','fan_nevermore fan_evenmore fan_exhaust air base_nevermore base_evenmore base_exhaust after_min',true],
+ ['Проверка изменений','Проверьте список. Перенос в форму не отправляет команд принтеру. Затем нажмите «Сохранить» и перейдите к пошаговой проверке.','']
 ].map(([title,hint,keys,optional])=>({title,hint,keys:keys.split(' ').filter(Boolean),optional}));
 const setupFanLabels={fan_nevermore:'Nevermore',fan_evenmore:'Evermore',fan_exhaust:'Exhaust'};
 const setupChoices=k=>k==='pattern'?['Зигзаг','Линейная','Круги','Волна']:choices[k];
@@ -2426,8 +2426,8 @@ function wizardLock(){
  const ready=!!wizardReady();
  $('startSetup').disabled=!ready;
  $('setupNext').disabled=!ready;
- $('setupStatus').textContent=!ready?'Для настройки подключись к свободному принтеру и обнови данные.':demo?'Локальный режим · без чтения Klipper':'Данные Klipper и текущие поля KPM';
- if(setupDraft&&!ready)$('setupError').textContent='Настройка заблокирована. Проверь подключение, состояние принтера и версию настроек.'
+ $('setupStatus').textContent=!ready?'Для настройки подключитесь к свободному принтеру и обновите данные.':demo?'Локальный режим · без чтения Klipper':'Данные Klipper и текущие поля KPM';
+ if(setupDraft&&!ready)$('setupError').textContent='Настройка заблокирована. Проверьте подключение, состояние принтера и версию настроек.'
 }
 function beginSetup(){
  if(!wizardReady())return;
@@ -2516,7 +2516,7 @@ function showSetup(){
    'Щётка'+'  X'+p.left+'…'+p.right+' Y'+p.front+'…'+p.back+' Z'+p.wz,
    'Tap · '+setupDisplay('tap',p.tap)+'  ·  '+setupLabel('finish')+' · '+setupDisplay('finish',p.finish)
   ].join('\n');
-  if(!outside(p))box.append(node('p','Проверь сторону и отступ от рабочего поля.','warn'));
+  if(!outside(p))box.append(node('p','Проверьте сторону и отступ от рабочего поля.','warn'));
   for(const k of changes){
    const row=node('div',null,'setupDiff');
    row.append(node('span',setupLabel(k)));row.append(node('b',setupDisplay(k,setupDraft.initial[k])+' → '+setupDisplay(k,p[k])));box.append(row)
@@ -2539,7 +2539,7 @@ function checkSetupStep(at,p,m,fans){
  if(at===0&&s){
   if(!s.mesh||(!p.sensor&&!m.eddy_offset)||p.sensor===7&&!s.custom_hooks||
      p.level===0&&!s.qgl||p.level===1&&!s.tilt||p.level===3&&!s.level_hooks)
-   throw Error('Проверь датчик, bed_mesh и способ выравнивания в Klipper.')
+   throw Error('Проверьте датчик, bed_mesh и способ выравнивания в Klipper.')
  }
  if(at===1&&m.lo&&work(p).some((v,i)=>i<2?v<m.lo[i]:v>m.hi[i-2]))throw Error('Печатная область выходит за пределы хода XY.');
  if(at===2||at===3){
@@ -2549,18 +2549,18 @@ function checkSetupStep(at,p,m,fans){
    axes.forEach((list,i)=>{for(const k of list)if(keys.includes(k)&&(p[k]<m.lo[i]||p[k]>m.hi[i]))throw Error(setupLabel(k)+' · '+m.lo[i]+' … '+m.hi[i])})
   }
   const pos=p.side>=2?p.by:p.bx;
-  if(p.bmin>=p.bmax||pos<p.bmin||pos>p.bmax)throw Error('Проверь парковку и границы корзины.');
-  if(at===3&&!station(p))throw Error('Проверь геометрию станции.')
+  if(p.bmin>=p.bmax||pos<p.bmin||pos>p.bmax)throw Error('Проверьте парковку и границы корзины.');
+  if(at===3&&!station(p))throw Error('Проверьте геометрию станции.')
  }
- if(at===4&&(p.warm_pct>p.clean_pct||p.first<p.second+10))throw Error('Проверь порядок температур и разницу не менее 10 °C.');
+ if(at===4&&(p.warm_pct>p.clean_pct||p.first<p.second+10))throw Error('Проверьте порядок температур и разницу не менее 10 °C.');
  if(at===5&&p.tap&&!p.sensor&&s&&(!s.threshold||!s.force||!m.lo||m.lo[2]>=0||!m.ref||m.ref[0]!==p.ref_x||m.ref[1]!==p.ref_y))
-  throw Error('Для Tap проверь порог, force_move, нижний предел Z и точку привязки.');
+  throw Error('Для Tap проверьте порог, force_move, нижний предел Z и точку привязки.');
  if(at===6&&p.grid_min>p.grid_max)throw Error('Минимум точек больше максимума');
- if(at===7&&p.beam&&!(p.beam_lo+p.beam_hi>0))throw Error('Введи вылет балки.');
+ if(at===7&&p.beam&&!(p.beam_lo+p.beam_hi>0))throw Error('Введите вылет балки.');
  if(at===8&&!demo){
   const used=roles.map(k=>p['fan_'+k]).filter(Boolean);
   if(new Set(used).size!==used.length)throw Error('Один вентилятор нельзя назначить дважды.');
-  if(used.some(v=>!fans.includes(v)))throw Error('Замени недоступный вентилятор или отключи роль.')
+  if(used.some(v=>!fans.includes(v)))throw Error('Замените недоступный вентилятор или отключите роль.')
  }
 }
 function setupAdvance(skip=false){
@@ -2575,7 +2575,7 @@ function setupAdvance(skip=false){
    for(const k of roles)$('fan_'+k).value=p['fan_'+k];
    dirty=dirty||setupChanges().length>0;
    closeSetup();lock();go('help');
-   $('msg').textContent=dirty?'Проверь поля и сохрани изменения.':'Изменений нет';return
+   $('msg').textContent=dirty?'Проверьте поля и сохраните изменения.':'Изменений нет';return
   }
   if(skip){
    if(!setupSteps[at].optional)return;
