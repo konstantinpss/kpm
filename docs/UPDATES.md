@@ -4,7 +4,11 @@
 
 ## Русский
 
-Сначала отправь исходники на GitHub. Для закрытого репозитория процесс Moonraker должен уметь читать Git без интерактивного входа. Не вставляй токены в URL или moonraker.conf. Если доступа нет, используй установку из ZIP. Команды рассчитаны на обычного пользователя Klipper, Python 3.10+, Bash, папки ~/klipper, ~/printer_data и ~/mainsail.
+[KPM на GitHub](https://github.com/konstantinpss/kpm) доступен всем. Для клонирования по HTTPS и получения обновлений через Moonraker не нужны аккаунт GitHub, токен или SSH-ключ. Хосту принтера нужен доступ к GitHub по HTTPS. Если хост работает без интернета, скачай [архив релиза](https://github.com/konstantinpss/kpm/releases) на компьютере и перенеси его на принтер.
+
+Команды выполняй на хосте принтера от пользователя Klipper. Для обновлений через Mainsail нужны Git, Bash и Python 3.10 или новее. В примерах используются каталоги `~/klipper`, `~/printer_data` и `~/mainsail`.
+
+### Переход на обновления через Mainsail
 
 1. Заверши печать и фильтрацию, выключи нагрев и дождись остывания. Сохрани профиль и всю конфигурацию. Оставь старый каталог ~/KPM на месте. Если ~/KPM-git уже существует, проверь его origin и состояние вместо повторного клонирования.
 
@@ -36,9 +40,15 @@ sudo systemctl restart moonraker
 
 Проверь Ready и KPM_CHECK. Открой раздел обновлений Mainsail и обнови список. Кнопка KPM обновляет клон и перезапускает Klipper. Сам установщик при этом не вызывается. Прочитай CHANGELOG перед обновлением. При изменении состава ссылок или потере страницы после обновления Mainsail повтори установку с --link и обнови страницу через Ctrl+F5. Если прежний клон повреждён, сначала восстанови его в том же каталоге. При ручном обновлении чистого клона используй `git pull --ff-only`, затем проверку и перезапуск Klipper.
 
+### Обновление из ZIP
+
+На остывшем принтере после резервного копирования распакуй новый архив в отдельный каталог. В этом каталоге выполни `UPDATE_KPM=1 bash install.sh --dry-run`. Проверь план и выполни `UPDATE_KPM=1 bash install.sh`. При переходе с символьных ссылок на копии убери секцию `[update_manager kpm]` из `moonraker.conf` и перезапусти Moonraker. Перезапусти Klipper и обнови страницу панели.
+
 ## English
 
-Use a clean main branch clone in ~/KPM-git. A private remote requires noninteractive read access for the Moonraker user. Never put tokens in configuration or remote URLs. Use the ZIP mode if remote access is unavailable.
+[KPM is public on GitHub](https://github.com/konstantinpss/kpm). Cloning over HTTPS and fetching updates through Moonraker require no GitHub account, token or SSH key. The printer host needs HTTPS access to GitHub. For an offline host, download a [release ZIP](https://github.com/konstantinpss/kpm/releases) on another computer and transfer it to the printer.
+
+Run the commands above on the printer host as the Klipper user. Mainsail updates require Git, Bash and Python 3.10 or later. Use a clean clone of the `main` branch in `~/KPM-git`.
 
 Follow the commands above while idle and cool. Use UPDATE_KPM=1 for migration from a previous installation. The dry run only prints changes. Unknown or modified files stop deployment. Set MAINSAIL_ROOT for a nonstandard Mainsail path and KPM_NAV=0 to skip menu registration. The installer backs up changes, creates links and never edits active CFG files.
 
