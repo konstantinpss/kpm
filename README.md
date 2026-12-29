@@ -1,43 +1,53 @@
 # KPM · Klipper Print Manager
 
-Управление подготовкой к печати, измерениями, продувкой и очисткой для принтеров с неподвижным по XY столом.
+[Русский](README_RU.md) · [Installation](#install) · [Updates](docs/UPDATES.md) · [Uninstall](UNINSTALL.md) · [Beta builds](https://github.com/konstantinpss/kpm/releases)
 
-1. [Установка и обновление, пределы хода, датчики, чертёж и материалы](SETUP.md)
-2. [Пример для Voron 2.4 R2 350 с BTT Eddy, настройка и проверка](VORON.md)
-3. [Прогрев, адаптивная карта, история, фильтры и обслуживание](AUTOMATION.md)
+KPM coordinates nozzle cleaning, probing, first-layer setup and end-of-print parking. Configure it in a bilingual Mainsail companion page. Open `kpm.html` locally to explore the settings without a printer.
 
-Для ознакомления открой kpm.html на компьютере. Подключение к контроллеру для этого не требуется. Макросы и настройки из примера Voron нужно сверить со своей машиной до запуска.
+**Beta software for rectangular printers with a bed fixed in XY.** The reference machine is a Voron 2.4 R2 350 with BTT Eddy. A reachable brush and purge bucket are required. The supplied coordinates are examples. Moving beds, deltas and rotary machines are outside the supported geometry.
 
-## Проверки и сборка
+| Stage | What KPM does |
+|---|---|
+| Preparation | Warm-up, optional thermal stability check, homing and QGL or Z Tilt, double wipe, optional Eddy Tap, full or adaptive mesh |
+| Printing | Material profiles, temperature-based Z trim for Tap, optional purge line and assignable filters |
+| End | Retract, lift, check the cleaning path against G-code, optionally wipe at two temperatures and restore fan speeds |
+| Inspection | Local G-code analysis, toolhead and beam diagram, setup wizard, measurement history and CSV export |
+
+## Install
+
+1. Confirm standard homing, heaters, probe and leveling already work. Back up the entire printer configuration and slicer profile. Wait for the printer to be idle and cool. Use the normal Klipper account, without sudo.
+2. Use a clean Git clone for Mainsail updates. A private repository requires Git read access on the printer host.
 
 ```bash
-python3 -B build_web.py
-KPM_WEB_TEST=1 python3 -B test_kpm.py
-node tests/ui.cjs
-node tests/profile.cjs
-node tests/appearance.cjs
-node tests/fans.cjs
-node tests/setup.cjs
+git clone https://github.com/konstantinpss/kpm.git ~/KPM-git
+cd ~/KPM-git
+bash install.sh --link --dry-run
+bash install.sh --link
 ```
 
-На принтере установщик запускает автономные тесты Python. Для сборки HTML и дополнительных тестов панели предназначены исходники web и тесты Node.js. Файлы tests/ANALYSIS_ONLY* использовать только в анализаторе, не печатать.
+For an existing copy installation, use [migration instructions](docs/UPDATES.md). For a standalone ZIP, extract it and run `bash install.sh` inside the extracted folder. Python 3.10+ and Bash are sufficient on the host. See [custom paths and backups](docs/UPDATES.md).
 
-## Язык и вентиляторы
+3. Before restarting, add `[print_manager]` above the generated SAVE_CONFIG block in printer.cfg. Replace the old PRINT_START and PRINT_END sections with [kpm_print.cfg](kpm_print.cfg). Keep G32 if needed. Disable competing CLEAN_NOZZLE macros. Do not duplicate sections or keep a second Z correction. Configure the slicer to pass first-layer temperatures. Example for OrcaSlicer:
 
-Выбери Русский или English в шапке. Выбор запоминается в этом браузере. Названия пользовательских профилей и сообщения прошивки могут оставаться на исходном языке.
+```gcode
+M140 S0
+M104 S0
+PRINT_START BED={bed_temperature_initial_layer_single} EXTRUDER={first_layer_temperature[initial_extruder]}
+```
 
-На странице принтера открой «Принтер» → «Назначение вентиляторов». Выбери для каждой роли отдельный fan_generic или «Не назначен». Проверь скорости в разделе «Печать» → «Фильтры и вытяжка» и в профилях материалов. Для запуска управления включи «Управлять вентиляторами» и сохрани. Выбор устройства сам по себе не запускает вентилятор. Команда KPM_CHECK выводит текущие назначения и список устройств.
+Use `PRINT_END` in the end script. The installer does not edit your printer or Moonraker configuration. KPM requires bed_mesh and uses virtual_sdcard for file-based planning. Keep a working native probe configuration. For non-Eddy probes use existing Klipper drivers and leveling commands. Only Eddy has integrated contact probing. Custom hooks belong in [print_manager] as home_macro, level_macro and mesh_macro.
 
-Назначения привязаны к принтеру и хранятся в kpm.json. Экспортируемый профиль не переносит их на другой принтер. До первого изменения назначений сохраняется прежний поиск по именам Nevermore, Evenmore и Exhaust без учёта регистра. Для совместимости ключ роли Evermore в JSON остался evenmore. Если явно назначенное устройство исчезнет, KPM пропустит его без подмены. После переименования проверь выбор заново.
+4. Restart Klipper when idle. Open **KPM → Help → Start setup**, review the actual travel, printable area and station, then save. Follow **Help → Step-by-step tests**. Start with `KPM_CHECK` and `KPM_STATUS`. Use a clear bed and verified homing before any motion. Verify travel height before testing brush contact. Leave end cleaning off until the complete route is verified.
 
-## Language and fans
+## Limits and safety
 
-Select English in the header. The browser remembers the choice. Open Printer → Fan assignments on the connected printer. Assign a different fan_generic device to each role or choose Unassigned. Check default speeds under Printing and overrides under Materials, enable Control fans and save. Use −1 to leave speed unchanged, 0 to stop or 1–100 for a percentage. Exhaust uses the chamber target when configured. Never assign hotend or electronics cooling. Hardware assignments stay on the printer, separate from exported profiles. Firmware messages and custom names may remain in their original language.
+- An empty or unrecognized file cannot authorize end cleaning. The analyzer is conservative and cannot see loose parts, bed clips, wiring, warped prints or missed steps. Never print the ANALYSIS_ONLY fixtures.
+- Calibrate Eddy before enabling Tap. Use a clean nozzle and an explicit bed_mesh zero_reference_position matching KPM. Local Tap is experimental and depends on internal Klipper interfaces. Test the fixed reference first.
+- Only assign fan_generic devices for filtration or exhaust. Never assign hotend or electronics cooling.
+- Main menu, light and dark themes, English and Russian are included. Some firmware messages remain in their original language.
 
-## Справка
+## Development
 
-В меню «Справка» доступны мастер первоначальной настройки, описание функций и десять проверок. Мастер запускается вручную. Четыре первых шага обязательны. Пять следующих можно пропустить. На последнем шаге проверь сводку и перенеси параметры в форму. Для записи на принтер нажми «Сохранить». Закрытие мастера до переноса отменяет его изменения. Нажатие «Пропустить» восстанавливает исходные значения этого шага с учётом зависимостей включённых функций.
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Testing and screenshots](docs/RELEASE.md) · [GPL-3.0-only](LICENSE)
 
-В новой установке KPM предлагает распознанный датчик, метод выравнивания и опорную точку. При повторном запуске используются текущие поля. Кнопка подстановки копирует доступные значения Klipper в черновик шага. Ход XY можно скопировать вручную. Проверь физическое поле, положение станции и зазоры самостоятельно. Пределы движения и температуры самого Klipper остаются только для чтения. При изменении геометрии включай очистку в конце отдельно после проверки.
-
-Help contains a bilingual setup wizard, feature guide and ten manual tests. Review the draft, apply to the form and save separately. The wizard never runs printer commands.
+[GitHub Actions](https://github.com/konstantinpss/kpm/actions) builds both languages from the same UI and captures Home, Geometry and the setup wizard as PNG files. Download them from a successful KPM workflow artifact or a tagged prerelease.

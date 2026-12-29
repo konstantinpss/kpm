@@ -1170,7 +1170,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обнови Python-модуль KPM до версии 0.10.1": "Update the KPM Python module to 0.10.1 for this panel",
+  "Для этой панели обнови Python-модуль KPM до версии 0.11.0": "Update the KPM Python module to 0.11.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -2319,7 +2319,7 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1'].includes(p.version)&&!demo)throw Error('Для этой панели обнови Python-модуль KPM до версии 0.10.1');
+ if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обнови Python-модуль KPM до версии 0.11.0');
  live=p;online=true;busy=p.busy||['printing','paused'].includes(s.print_stats?.state);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';

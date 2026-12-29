@@ -1,0 +1,7 @@
+[update_manager kpm]
+type: git_repo
+path: ~/KPM-git
+origin: https://github.com/konstantinpss/kpm.git
+primary_branch: main
+channel: dev
+managed_services: klipper
