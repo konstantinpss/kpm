@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 · Beta
+
+- Added optional state lighting with a clickable Mini12864 preview, per-zone caps and an idle-only ten-second test.
+- Added manual overrides, quiet shutdown priority and separate lighting settings. Existing installations retain control of the lights until explicitly enabled.
+
 ## 0.11.0 · Beta
 
 - Added Git-linked deployment and a Moonraker update manager example.

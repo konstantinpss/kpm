@@ -13,6 +13,7 @@ from .probing import Probing
 from .cycle import Cycle
 from . import features, catalog
 from .hardware import Hardware
+from .lighting import Lighting
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
     def __init__(self, config):
@@ -52,6 +53,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.active = False
         self.offset = 0.
         self.last = ''
+        self.lighting = Lighting(self)
         self.review = pathcheck.Review()
         self.printer.register_event_handler('klippy:disconnect', self.review.stop)
         self.g.register_command('CLEAN_NOZZLE', self.cmd_CLEAN_NOZZLE,
@@ -62,7 +64,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.11.0',machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.12.0',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -387,6 +389,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if self.busy:
             raise self.g.error('KPM занят')
         self.busy = True
+        self.ending = final
         self.last = ''
         try:
             fn()
@@ -399,6 +402,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             raise
         finally:
             self.busy = False
+            self.ending = False
             if final:
                 try:
                     self.printer.lookup_object('heaters').turn_off_all_heaters()
@@ -446,11 +450,13 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
     def cmd_DRY_RUN(self,cmd):
         self.idle()
         self.busy = True
+        self.ending = False
         try:
             self.wipe(contact=False,speed=20)
             self.note('Сухой проход завершён')
         finally:
             self.busy = False
+            self.ending = False
 
     def cmd_TAP_TEST(self,cmd):
         self.manual('tap',cmd)

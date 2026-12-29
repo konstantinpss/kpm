@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.11.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.12.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -53,6 +53,16 @@ PRINT_START BED={bed_temperature_initial_layer_single} EXTRUDER={first_layer_tem
 Use `PRINT_END` in the end script. The installer does not edit your printer or Moonraker configuration. KPM requires bed_mesh and uses virtual_sdcard for file-based planning. Keep a working native probe configuration. For non-Eddy probes use existing Klipper drivers and leveling commands. Only Eddy has integrated contact probing. Custom hooks belong in [print_manager] as home_macro, level_macro and mesh_macro.
 
 4. Restart Klipper when idle. Open **KPM → Help → Start setup**, review the actual travel, printable area and station, then save. Follow **Help → Step-by-step tests**. Start with `KPM_CHECK` and `KPM_STATUS`. Use a clear bed and verified homing before any motion. Verify travel height before testing brush contact. Leave end cleaning off until the complete route is verified.
+
+## Lighting
+
+Lighting is disabled by default. Open **Lighting → Devices**. For a three-pixel `btt_mini12864`, the suggested screen, upper-left and lower-right encoder indices are 3, 1 and 2. Verify the order on your hardware and set brightness caps. The nozzle and chamber are initially unassigned. Only assign PWM `lights` if it is wired to chamber lighting.
+
+In **Scenes**, select a state and click the screen or either encoder segment to edit that zone. The temperature slider only changes the preview. Individual steps inherit Heating or Preparation unless you uncheck Inherit. Enable lighting, save and run the ten-second test on an idle printer. Klipper readings show reported colors. The LCD text is illustrative. Opening the HTML file locally saves only to browser storage.
+
+Manual colors last until the next major state. Use `KPM_LIGHTING_SUSPEND` to pause control, `KPM_LIGHTING_OFF` to darken assigned zones and `KPM_LIGHTING_RESUME` to resume automation. A nonzero `QUIET_SHUTDOWN.mode` takes priority. After cancellation the lights remain under manual control until the next major state or explicit lighting resume. An emergency shutdown may prevent error indication.
+
+Lighting settings are stored alongside the main settings file as `kpm.json.lighting` by default. No print macro changes are required.
 
 ## Limits and safety
 

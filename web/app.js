@@ -531,7 +531,7 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.11.0');
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.12.0');
  live=p;online=true;busy=p.busy||['printing','paused'].includes(s.print_stats?.state);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -542,7 +542,7 @@ async function sync(){
  if(p.samples.length)$('stage').title=p.samples.join(' / ');
  $('msg').textContent=demo?(dirty?'Есть несохранённые изменения':localMessage):busy?'Печать или цикл KPM · настройки заблокированы':dirty?(orig.revision!==live.revision?'Настройки изменились. Нажмите «Отменить» для обновления.':'Есть изменения'):'Параметры принтера · версия '+p.revision;
  }catch(e){online=false;$('net').className='disconnected';$('net').textContent='Нет связи';$('msg').textContent='Проверьте Moonraker и доступ';$('error').textContent=e.message}
- finally{loading=false;lock()}}
+ finally{loading=false;lock();lights?.sync()}}
 $('controls').oninput=()=>{if(readField('sensor'))$('tap').checked=false;if($('tap').checked)$('double').checked=true;if(!result&&!task)$('report').textContent='';dirty=true;$('msg').textContent=demo?'Изменения не сохранены':'Есть изменения';lock()};
 $('undo').onclick=()=>{$('profileNote').textContent='';fill(live);lock();sync()};
 $('connect').onclick=()=>{key=$('key').value;$('key').value='';sync()};
@@ -582,6 +582,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
+ lights?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -607,6 +608,7 @@ for(const [cmd,label] of [
  row.append(l,b);$('commands').append(row)
 }
 /*WIZARD*/
+/*LIGHTING*/
 go('home');
 setupLanguage();
 

@@ -976,10 +976,10 @@ class Tests(unittest.TestCase):
         m=PrintManager(config)
         self.assertIn('CLEAN_NOZZLE',commands)
         self.assertIn('KPM_DRY_RUN',commands)
-        self.assertEqual(len(commands),14)
+        self.assertEqual(len(commands),19)
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.11.0')
+        self.assertEqual(state['version'],'0.12.0')
 
 if __name__=='__main__':unittest.main()

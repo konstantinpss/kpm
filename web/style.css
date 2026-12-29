@@ -277,3 +277,22 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #setupError{margin-top:12px;color:var(--warning);font-weight:600}
 @media(max-width:520px){.setupBar{padding:10px;gap:6px}.setupBar button{font-size:13px;padding:8px}#setupBody{padding:14px}}
 #machineFields+.reviewCard{margin-top:16px}
+#lighting label,.lampTop,.lampTabs,.lampActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lampTop,.lampActions{justify-content:space-between;margin:16px 0}
+#lighting label{margin:12px 0;font-size:14px}
+#lampStatus,#lampManual{color:var(--dim);overflow-wrap:anywhere}
+.lampGrid{display:grid;grid-template-columns:minmax(290px, .75fr) minmax(490px,1.25fr);align-items:start;gap:16px}
+#lighting section{min-width:0;margin:0;padding:20px}
+#lighting select,#lighting input:not([type=checkbox]){min-width:0;max-width:100%;border:1px solid var(--edge);border-radius:6px;padding:7px;font:inherit;width:100%;height:38px;accent-color:var(--accent)}
+#lighting input[type=color]{padding:2px;cursor:pointer}
+#lighting input[type=number]{max-width:86px}
+#lampPanel [id^="lamp-"]{cursor:pointer}
+#lampPanel [id^="lamp-"]:hover{stroke:white;stroke-width:2}
+.lampLine{display:grid;grid-template-columns:1fr minmax(115px,1.6fr) .65fr .8fr .7fr;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:7px 0}
+#lighting .lampLine label{display:grid;gap:4px;min-width:0;font-size:12px;color:var(--dim)}
+.lampLine strong{font-size:13px;overflow-wrap:anywhere}
+.lampLine.chosen{box-shadow:inset 3px 0 var(--accent);padding-left:9px}
+.lampTabs{margin-bottom:20px}
+.lampTabs [aria-pressed=true],#lampSave{background:var(--primary,var(--accent));color:var(--on)}
+@media(max-width:1100px){.lampGrid{grid-template-columns:1fr}#lampPanel{max-width:435px;display:block;margin:auto}}
+@media(max-width:600px){#lighting section{padding:12px}.lampLine{grid-template-columns:1.75fr .8fr 1fr 1fr;gap:5px}.lampLine strong{grid-column:1/-1}#lighting .lampLine label{margin:3px 0}.lampActions button{font-size:13px;padding:8px}}
