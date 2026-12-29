@@ -1,8 +1,23 @@
 # KPM · Klipper Print Manager
 
+[![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
+[![Beta](https://img.shields.io/badge/beta-v0.11.0-cf1642)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
+
 [Русский](README_RU.md) · [Installation](#install) · [Updates](docs/UPDATES.md) · [Uninstall](UNINSTALL.md) · [Beta builds](https://github.com/konstantinpss/kpm/releases)
 
-KPM coordinates nozzle cleaning, probing, first-layer setup and end-of-print parking. Configure it in a bilingual Mainsail companion page. Open `kpm.html` locally to explore the settings without a printer.
+KPM manages print start and end routines in Klipper. Use the Mainsail companion page to configure nozzle cleaning, Z probing and bed meshing, then check your G-code for clearance along the path to the brush.
+
+**Try it offline** · Save [kpm.html](https://raw.githubusercontent.com/konstantinpss/kpm/main/kpm.html) to your computer, open it in a browser and select **Help → Start setup**. You can explore the panel without a Moonraker connection.
+
+![KPM dashboard with nozzle temperatures and print stages](screenshots/home-en.png)
+
+| [Station geometry](screenshots/geometry-en.png) | [Setup wizard](screenshots/help-en.png) |
+| --- | --- |
+| ![Station geometry](screenshots/geometry-en.png) | ![Setup wizard](screenshots/help-en.png) |
+
+*The diagram uses sample dimensions. Measure your own toolhead and check the route before moving the printer.*
 
 **Beta software for rectangular printers with a bed fixed in XY.** The reference machine is a Voron 2.4 R2 350 with BTT Eddy. A reachable brush and purge bucket are required. The supplied coordinates are examples. Moving beds, deltas and rotary machines are outside the supported geometry.
 
@@ -16,7 +31,7 @@ KPM coordinates nozzle cleaning, probing, first-layer setup and end-of-print par
 ## Install
 
 1. Confirm standard homing, heaters, probe and leveling already work. Back up the entire printer configuration and slicer profile. Wait for the printer to be idle and cool. Use the normal Klipper account, without sudo.
-2. Use a clean Git clone for Mainsail updates. A private repository requires Git read access on the printer host.
+2. Use a clean Git clone for Mainsail updates.
 
 ```bash
 git clone https://github.com/konstantinpss/kpm.git ~/KPM-git
@@ -25,7 +40,7 @@ bash install.sh --link --dry-run
 bash install.sh --link
 ```
 
-For an existing copy installation, use [migration instructions](docs/UPDATES.md). For a standalone ZIP, extract it and run `bash install.sh` inside the extracted folder. Python 3.10+ and Bash are sufficient on the host. See [custom paths and backups](docs/UPDATES.md).
+For an existing copy installation, use [migration instructions](docs/UPDATES.md). For a standalone ZIP, download the KPM archive from [Releases](https://github.com/konstantinpss/kpm/releases), extract it and run `bash install.sh` inside the extracted folder. Python 3.10+ and Bash are sufficient on the host. See [custom paths and backups](docs/UPDATES.md).
 
 3. Before restarting, add `[print_manager]` above the generated SAVE_CONFIG block in printer.cfg. Replace the old PRINT_START and PRINT_END sections with [kpm_print.cfg](kpm_print.cfg). Keep G32 if needed. Disable competing CLEAN_NOZZLE macros. Do not duplicate sections or keep a second Z correction. Configure the slicer to pass first-layer temperatures. Example for OrcaSlicer:
 

@@ -1,8 +1,23 @@
 # KPM · Klipper Print Manager
 
+[![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
+[![Beta](https://img.shields.io/badge/beta-v0.11.0-cf1642)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
+
 [English](README.md) · [Настройка](SETUP.md) · [Обновление](docs/UPDATES.md) · [Удаление](UNINSTALL_RU.md) · [Релизы](https://github.com/konstantinpss/kpm/releases)
 
-KPM управляет подготовкой принтера, очисткой сопла, измерениями стола и завершением печати. Панель открывается из Mainsail. Для знакомства открой kpm.html на компьютере без подключения к принтеру.
+KPM управляет началом и завершением печати в Klipper. В панели Mainsail можно настроить очистку сопла, измерение Z и карту стола, а затем проверить по G-коду, хватит ли места для прохода к щётке.
+
+**Попробовать без принтера** · Скачай [kpm.html](https://raw.githubusercontent.com/konstantinpss/kpm/main/kpm.html), открой файл в браузере и выбери «Справка → Первоначальная настройка». Локальный режим позволяет изучить панель без подключения к Moonraker.
+
+![Панель KPM с температурами и этапами печати](screenshots/home-ru.png)
+
+| [Геометрия станции](screenshots/geometry-ru.png) | [Мастер первоначальной настройки](screenshots/help-ru.png) |
+| --- | --- |
+| ![Геометрия станции](screenshots/geometry-ru.png) | ![Мастер первоначальной настройки](screenshots/help-ru.png) |
+
+*На схеме показан пример. Измерь вылеты своей головы и проверь траекторию до первого движения.*
 
 **Бета-версия.** Расчёт предназначен для прямоугольных принтеров с неподвижным по XY столом. Исходный пример — Voron 2.4 R2 350 с BTT Eddy. Нужны доступные щётка и корзина. Перед движением измерь свою станцию и проверь путь кабеля.
 
@@ -16,7 +31,7 @@ KPM управляет подготовкой принтера, очисткой
 
 ## Первая установка
 
-Убедись, что принтер свободен, нагрев выключен и узлы остыли. Сделай резервную копию всего каталога конфигурации и профиля слайсера. Установщик запускай от пользователя Klipper без sudo. Нужны Bash и Python 3.10 или новее. Для закрытого репозитория понадобится доступ к GitHub с хоста принтера.
+Убедись, что принтер свободен, нагрев выключен и узлы остыли. Сделай резервную копию всего каталога конфигурации и профиля слайсера. Установщик запускай от пользователя Klipper без sudo. Нужны Bash и Python 3.10 или новее.
 
 ```bash
 git clone https://github.com/konstantinpss/kpm.git ~/KPM-git
@@ -25,7 +40,7 @@ bash install.sh --link --dry-run
 bash install.sh --link
 ```
 
-Для установки из ZIP распакуй архив и выполни в каталоге проекта `bash install.sh`. Для уже установленной версии открой [переход на Git и обновления Mainsail](docs/UPDATES.md).
+Для установки из ZIP скачай архив KPM нужной версии со [страницы релизов](https://github.com/konstantinpss/kpm/releases), распакуй его и выполни в каталоге проекта `bash install.sh`. Для уже установленной версии открой [переход на Git и обновления Mainsail](docs/UPDATES.md).
 
 1. Проверь [инструкцию для принтера](SETUP.md) и [пример Voron](VORON.md). Установщик не правит активные CFG.
 2. Добавь [print_manager] выше SAVE_CONFIG, если секции ещё нет. Замени только PRINT_START и PRINT_END по [примеру](kpm_print.cfg). Отключи конфликтующий CLEAN_NOZZLE, проверь смещения Z и команды слайсера. Сохрани G32, если им пользуешься.
