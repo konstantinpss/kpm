@@ -144,6 +144,50 @@ class Tests(unittest.TestCase):
         m.printer.lookup_object=lambda name:bm if name=='bed_mesh' else lookup(name)
         return m,mgr,bm
 
+    def test_local_fractional_start(self):
+        m,mgr,bm=self.local_fixture()
+        m.plan_file=lambda:dict(bounds=[131.36,129.435,161.36,159.435],first=[131.36,129.435])
+        m.readings=iter([-.14832,-.14560,-.14288])
+        run=m.run
+        def handler(script):
+            run(script)
+            if 'PROBE METHOD=tap' in script:
+                x,y=m.contact_point()
+                step=40/(200*16)
+                a,b=[round(v/step)*step for v in (x+y,x-y)]
+                xy=[(a+b)/2,(a-b)/2]
+                m.state['probe']['last_probe_position'][:2]=xy
+                m.state['toolhead']['position'][:2]=xy
+                m.state['gcode_move']['gcode_position'][:2]=xy
+            if script.startswith('BED_MESH_CALIBRATE'):
+                self.assertAlmostEqual(mgr.zero_ref_pos[0],146.3625)
+                self.assertAlmostEqual(mgr.zero_ref_pos[1],144.4375)
+                a,b,c,d,nx,ny=m.area
+                m.state['bed_mesh'].update(mesh_min=[a,b],mesh_max=[c,d],probed_matrix=[[0]*nx for _ in range(ny)])
+        m.run=handler
+        m.cmd_START(m.command())
+        self.assertTrue(m.active)
+        self.assertEqual(m.info['tap_xy'],[146.36,144.435])
+        self.assertAlmostEqual(m.info['tap_actual_xy'][0],146.3625)
+        self.assertEqual(m.info['spread'],.00544)
+        self.assertIn('SET_KINEMATIC_POSITION Z=5.1456000 SET_HOMED=Z',m.log)
+        self.assertEqual(mgr.zero_ref_pos,(175.,175.))
+
+    def test_local_xy_guard(self):
+        m=self.m
+        m.samples=[.04]*3
+        m.area=[50,50,300,300,15,15]
+        for local,x,y,z,gx,px in [(True,175.02,175,5,175.02,175.02),
+            (True,175,175.02,5,175,175),(True,175,175,5.002,175,175),
+            (True,175,175,5,175.002,175),(True,175,175,5,175,175.003),
+            (False,175.002,175,5,175.002,175.002)]:
+            m.local_ref=(175,175) if local else None
+            m.state['toolhead']['position']=[x,y,z]
+            m.state['gcode_move']['gcode_position']=[gx,y,z]
+            m.tap_positions=[(px,y),(x,y),(x,y)]
+            with self.assertRaisesRegex(ValueError,'Tap [XYZ]'):m.set_contact_zero(.04)
+        self.assertFalse(any(l.startswith('SET_KINEMATIC_POSITION') for l in m.log))
+
     def test_local_contact_cycle(self):
         m,mgr,bm=self.local_fixture()
         m.plan_file=lambda:dict(bounds=[60,60,90,90],first=[60,60])
@@ -1191,6 +1235,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.14.1')
+        self.assertEqual(state['version'],'0.14.2')
 
 if __name__=='__main__':unittest.main()

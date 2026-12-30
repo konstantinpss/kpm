@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2 · Beta
+
+- Local Eddy Tap accepts up to 0.010 mm of XY rounding from the planned center. All three contacts must agree with the final XY within 0.001 mm. The adaptive mesh uses the verified position.
+- Kept the 0.001 mm checks for Z5, coordinate consistency and fixed Tap. Errors now identify the axis and coordinate values.
+
 ## 0.14.1 · Beta
 
 - Added native automatic Eddy Tap drift calibration and retained the manual paper method.

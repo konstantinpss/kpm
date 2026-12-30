@@ -612,7 +612,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.14.1": "Update the KPM Python module to 0.14.1 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.14.2": "Update the KPM Python module to 0.14.2 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",

@@ -43,6 +43,7 @@ class Probing:
             self.lift()
             self.run('G1 X%g Y%g F6000\nM400'%(tx,ty))
             self.samples = []
+            self.tap_positions = []
             for i in range(3):
                 heater=self.status('extruder')
                 if not (abs(heater['temperature']-target)<=3 and abs(heater['target']-target)<.1):
@@ -52,6 +53,7 @@ class Probing:
                 if pos is None or not all(math.isfinite(x) for x in pos[:3]) or (
                         abs(pos[0]-tx) > .1 or abs(pos[1]-ty) > .1 or abs(pos[2]) > .5):
                     raise self.g.error('KPM: проверьте результат Tap и базовый Z')
+                self.tap_positions.append(tuple(pos[:2]))
                 self.samples.append(pos[2])
                 self.run('G1 Z5 F300\nM400')
             spread = max(self.samples)-min(self.samples)
@@ -94,10 +96,32 @@ class Probing:
                for v in move['homing_origin'][:3]):
             raise self.g.error('KPM: перед установкой Z0 обнаружено смещение XYZ %s' %
                                (move['homing_origin'][:3],))
-        for actual, gcode, expected in zip(xyz,move['gcode_position'],(*self.contact_point(),5.)):
-            if (not math.isfinite(actual) or not math.isfinite(gcode)
-                    or abs(actual-expected)>.001 or abs(actual-gcode)>.001):
-                raise self.g.error('KPM: перед привязкой ожидается точка Tap на Z5')
+        local = getattr(self,'local_ref',None)
+        expected = (*self.contact_point(),5.)
+        # After probing, Klipper reconstructs XY from stepper positions.
+        # Only the planned local XY may differ from the actual contact.
+        for i,axis in enumerate('XYZ'):
+            actual,gcode = xyz[i],move['gcode_position'][i]
+            limit = .010 if local and i<2 else .001
+            if (not all(math.isfinite(v) for v in (actual,gcode,expected[i]))
+                    or abs(actual-expected[i])>limit or abs(actual-gcode)>.001):
+                raise self.g.error('KPM: Tap %s expected=%.6f toolhead=%.6f gcode=%.6f target_limit=%.3f gcode_limit=0.001' %
+                                   (axis,expected[i],actual,gcode,limit))
+        if local:
+            positions=getattr(self,'tap_positions',[])
+            if len(positions)!=3:
+                raise self.g.error('KPM: нет трёх координат локального Tap')
+            for pos in positions:
+                for i,axis in enumerate('XY'):
+                    if not math.isfinite(pos[i]) or abs(pos[i]-xyz[i])>.001:
+                        raise self.g.error('KPM: Tap %s contact=%.6f toolhead=%.6f limit=0.001' %
+                                           (axis,pos[i],xyz[i]))
+            point=tuple(xyz[:2])
+            if not self.area or not all(self.area[i]<=v<=self.area[i+2] for i,v in enumerate(point)):
+                raise self.g.error('KPM: точка Tap вне адаптивной карты')
+            self.local_ref=point
+            self.info['tap_actual_xy']=list(point)
+            self.g.respond_info('KPM: Tap XY actual %.6f, %.6f'%point)
         new_z = xyz[2]-contact
         if not th['axis_minimum'][2] < new_z < th['axis_maximum'][2]:
             raise self.g.error('KPM: расчётный Z вне хода')
