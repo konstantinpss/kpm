@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 · Beta
+
+- Added an Eddy-only calibration panel in Russian and English, including manual Z steps, drift monitoring, staged Tap calibration and guarded SAVE_CONFIG.
+- Added repeatability plots, browser history, CSV export and comparisons across lift heights and temperatures.
+- Added a guarded Klipper command, live capability checks, print locks and a separate Moonraker emergency stop request. Read docs/EDDY.md before use.
+
 ## 0.13.2 · Beta
 
 - The first end wipe now follows the final nozzle target by default, including upgrades. A fixed target remains selectable. The independent second target inherits the previous second wipe setting.

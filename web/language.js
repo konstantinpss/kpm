@@ -48,7 +48,7 @@ function setupLanguage(){
   document.documentElement.lang=language;
   try{localStorage.setItem(localeKey,language)}catch{}
   if(document.body){localizeTree(document.body);if(shown)box.textContent=translate(tips[shown.dataset.key])}
-  lights?.redraw();logKey='';if(orig)preview()
+  lights?.redraw();eddyPanel?.sync();logKey='';if(orig)preview()
  };
  if(!document.body||typeof MutationObserver==='undefined')return;
  localizeTree(document.body);

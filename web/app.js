@@ -541,7 +541,7 @@ function markChanges(){
   b.setAttribute('aria-label',b.textContent.trim()+(changed?' · есть несохранённые изменения':''))
  }
 }
-function lock(){wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
+function lock(){eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
  $('factory').disabled=$('fromJson').disabled=locked;
  for(const k in defaults)$(k).disabled=locked;
  $('first').disabled=locked||$('end_hot').checked;
@@ -549,9 +549,9 @@ function lock(){wizardLock();if(orig)preview();markChanges();let locked=!online|
  for(const x of document.querySelectorAll('#rangeNames input,#rangeNames button,#catalogRows input,#catalogRows button,#pick,#addMat,#addBand'))x.disabled=locked;
  $('useLimits').disabled=locked||!live?.machine?.lo;$('useRef').disabled=locked||!live?.machine?.ref;
  $('double').disabled=locked||$('tap').checked;$('save').disabled=locked||!dirty||orig?.revision!==live?.revision;$('undo').disabled=!dirty||saving}
-async function request(path,script){
+async function request(path,script,timeout=6000){
  let headers=key?{'X-Api-Key':key}:{};
- let opts={headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)};
+ let opts={headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout)};
  if(script){headers['Content-Type']='application/json';opts.method='POST';opts.body=JSON.stringify({script})}
  let r=await fetch(path,opts), j=await r.json();if(!r.ok||j.error)throw Error(j.error?.message||r.status);return j.result}
 let loading=false;
@@ -560,10 +560,11 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.2');
- if(p.version!=='0.13.2'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.14.0');
+ if(p.version!=='0.14.0'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
+ eddyPanel?.data(s);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
  $('stage').textContent=p.stage;
  for(let [id,v,u,n] of [['noz',s.extruder?.temperature,' °C',1],['bed',s.heater_bed?.temperature,' °C',1],['pending',p.pending,' мм',1],['offset',p.offset,' мм',3]])$(id).textContent=v==null?'—':v.toFixed(n)+u;
@@ -572,7 +573,7 @@ async function sync(){
  if(p.samples.length)$('stage').title=p.samples.join(' / ');
  $('msg').textContent=demo?(dirty?'Есть несохранённые изменения':localMessage):busy?'Печать или цикл KPM · настройки заблокированы':dirty?(orig.revision!==live.revision?'Настройки изменились. Нажмите «Отменить» для обновления.':'Есть изменения'):'Параметры принтера · версия '+p.revision;
  }catch(e){online=false;$('net').className='disconnected';$('net').textContent='Нет связи';$('msg').textContent='Проверьте Moonraker и доступ';$('error').textContent=e.message}
- finally{loading=false;lock();lights?.sync()}}
+ finally{loading=false;lock();lights?.sync();eddyPanel?.sync()}}
 $('controls').oninput=()=>{if(readField('sensor')>2)$('tap').checked=false;if($('tap').checked)$('double').checked=true;if(!result&&!task)$('report').textContent='';dirty=true;$('msg').textContent=demo?'Изменения не сохранены':'Есть изменения';lock()};
 $('undo').onclick=()=>{$('profileNote').textContent='';fill(live);lock();sync()};
 $('connect').onclick=()=>{key=$('key').value;$('key').value='';sync()};
@@ -618,7 +619,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- lights?.page(id);
+ lights?.page(id);eddyPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -645,6 +646,8 @@ for(const [cmd,label] of [
 }
 /*WIZARD*/
 /*LIGHTING*/
+let eddyPanel=null;
+/*EDDY*/
 go('home');
 setupLanguage();
 

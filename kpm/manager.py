@@ -15,6 +15,7 @@ from . import features, catalog
 from .hardware import Hardware
 from .sensors import driver
 from .lighting import Lighting
+from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
     def __init__(self, config):
@@ -54,6 +55,8 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.active = False
         self.offset = 0.
         self.last = ''
+        self.eddy = Eddy(self)
+        self.g.register_command('KPM_EDDY', self.eddy.run, desc='Supervised Eddy calibration')
         self.lighting = Lighting(self)
         self.review = pathcheck.Review()
         self.printer.register_event_handler('klippy:disconnect', self.review.stop)
@@ -65,7 +68,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.13.2',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.14.0',eddy=self.eddy.status() if hasattr(self,'eddy') else {},lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -95,7 +98,9 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             raise self.g.error('KPM: отсутствует '+name)
         return obj.get_status(self.clock.monotonic())
 
-    def idle(self):
+    def idle(self, calibration=False):
+        if not calibration and hasattr(self,'eddy') and self.eddy.running():
+            raise self.g.error('KPM: Eddy calibration active')
         if self.busy or self.status('print_stats')['state'] in ('printing','paused'):
             raise self.g.error('KPM: принтер занят')
 
@@ -430,6 +435,8 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                             self.reset_offset(end_print=paired_end)
 
     def cmd_START(self,cmd):
+        if hasattr(self,'eddy') and self.eddy.running():
+            raise cmd.error('KPM: Eddy calibration active')
         self.execute(lambda:self.run_start(cmd))
 
     def cmd_END(self,cmd):

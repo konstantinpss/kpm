@@ -1,0 +1,50 @@
+<div class="ecbar"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
+<div class="ecstatus" id="ecStatus"></div>
+<div class="ecgrid">
+<div>
+<section>
+<h2>Подготовка принтера</h2>
+<p id="ecNotice" role="status"></p><p id="ecMsg" role="alert"></p>
+<div id="ecFirst" hidden><p>Первый запуск с виртуальным концевиком Z. Для тока вручную расположите датчик над центром стола на высоте около 20 мм. После сохранения подготовьте XY и временную координату Z по инструкции Klipper. KPM не назначает фиктивный Z.</p>
+<a target="_blank" rel="noopener" href="https://www.klipper3d.org/Eddy_Probe.html#performing-initial-calibration-when-homing-with-probe">Первичная калибровка в Klipper ↗</a></div>
+<div class="ecactions"><button data-ec="HOME">G28</button><button data-ec="LEVEL">Хоуминг и выравнивание</button><button data-ec="CENTER">К точке измерения · Z5</button><button data-ec="WIPE">Протереть сопло</button></div>
+<div class="ecinputs"><label>Стол, °C<input id="ecBed" type="number" min="0" value="0"></label><label>Сопло, °C<input id="ecHot" type="number" min="0" max="260" value="150"></label></div>
+<div class="ecactions"><button data-ec="HEAT">Задать нагрев</button><button data-ec="OFF">Выключить нагрев</button></div>
+<p class="hint">Нагрев остаётся включённым при закрытии вкладки. Дождитесь стабилизации. Перед касанием удалите пластик и проверьте покрытие.</p>
+</section>
+<section>
+<h2>Мастер калибровки</h2>
+<div id="ecSteps" class="ecactions"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
+<div class="ecstep"><p>На откалиброванном принтере KPM переместит голову к точке измерения на Z20. После успешного измерения сохраните результат.</p>
+<button data-ec="DRIVE">Калибровать ток катушки</button></div>
+<div class="ecstep" hidden><p>Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.</p>
+<div class="ecactions"><button data-ec="PAPER">Бумажный метод</button><button data-ec="CONTACT">Измерить через Tap</button></div></div>
+<div class="ecstep" hidden>
+<p>Начните на холодном принтере. Klipper сам запросит следующие ручные замеры. Подтверждайте каждый после настройки зазора.</p>
+<div class="ecinputs"><label>Цель датчика, °C<input id="ecTarget" type="number" value="56" step="0.5"></label><label>Шаг, °C<input id="ecDelta" type="number" min="1" max="20" value="2" step="0.5"></label></div>
+<p id="ecConfig"></p><p class="warn" id="ecThermalHelp"></p>
+<details><summary>Подготовить настройки CFG</summary><p>Скопируйте параметры в существующую секцию temperature_probe и перезапустите Klipper. Кнопка запуска использует только действующие значения выше.</p>
+<div class="ecinputs" id="ecEdit"></div><pre id="ecSnippet"></pre></details>
+<div class="ecactions"><button data-ec="DRIFT">Начать калибровку дрейфа</button><button data-ec="COMPLETE">Завершить досрочно</button></div>
+<canvas id="ecTemps" height="130"></canvas><small id="ecExpansion"></small></div>
+<div class="ecstep" hidden><p>Подготовьте пустой стол, выполните хоуминг и выравнивание, стабилизируйте нагрев и очистите сопло. Перед каждым этапом KPM возвращает сопло в точку измерения на Z5. Verify выполняет пять касаний.</p>
+<div class="ecactions"><button data-ec="GUESS">1 · Guess</button><button data-ec="REFINE">2 · Refine</button><button data-ec="VERIFY">3 · Verify</button></div><p id="ecPhase"></p></div>
+<div class="ecstep" hidden>
+<div class="ecinputs"><label>Метод<select id="ecMode"><option value="0">Eddy</option><option value="1">Eddy Tap</option></select></label><label>Замеров в серии<input type="number" id="ecCount" value="10" min="2" max="30"></label><label>Подъём, мм<input id="ecDist" type="number" min="3" max="10" value="4" step="0.1"></label></div>
+<label><input type="checkbox" id="ecWipe"> Очистка перед тестом</label>
+<div class="ecactions"><button data-ec="TEST">Измерить</button><button id="ecCompare">Сравнить 3, 4 и 5 мм</button><button id="ecCancel" hidden>Остановить после серии</button></div>
+<p class="hint">Для сравнения холодного и горячего принтера повторите тест в той же точке с одинаковым подъёмом. В истории выберите две серии.</p>
+</div>
+<div class="ecactions ecfoot"><button id="ecBack">← Назад</button><button id="ecNext">Далее →</button></div>
+</section>
+</div>
+<div>
+<section id="ecManual" hidden><h2>Ручной замер Z</h2><strong id="ecZ"></strong><p>Отрицательный шаг опускает сопло. Двигайтесь по одному шагу, проверяя зазор.</p><div id="ecJogs"></div><button data-ec="ACCEPT">Принять замер</button></section>
+<section><h2>Параметры Eddy</h2><div id="ecDetails"></div><p id="ecPending"></p>
+<div class="ecactions"><button data-ec="SAVE">Сохранить и перезапустить</button><button data-ec="ABORT">Прервать калибровку</button></div></section>
+<section><h2>Журнал команд</h2><pre id="ecLog"></pre></section>
+</div>
+</div>
+<section><div class="ecbar"><h2>История и сравнение</h2><button id="ecCsv">CSV ↓</button></div>
+<div class="ecscroll"><table><thead><tr><th></th><th>Время</th><th>Метод</th><th>Подъём, мм</th><th>°C · Eddy</th><th>Стол, °C</th><th>Сопло, °C</th><th>N</th><th>Min</th><th>Max</th><th>Среднее</th><th>Медиана</th><th>Разброс</th><th>σ</th></tr></thead><tbody id="ecRows"></tbody></table></div>
+<p id="ecDiff"></p><canvas id="ecPlot" height="155" hidden></canvas><p class="hint">Значения Z в мм. История хранится в этом браузере для выбранного датчика.</p></section>

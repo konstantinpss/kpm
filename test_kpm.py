@@ -1178,7 +1178,7 @@ class Tests(unittest.TestCase):
         commands={}
         def register(name,fn,**kwargs):
             commands[name]=fn
-        g=SimpleNamespace(register_command=register)
+        g=SimpleNamespace(register_command=register,register_output_handler=lambda cb:None)
         printer=SimpleNamespace(lookup_objects=lambda k:[],lookup_object=lambda name:g,get_reactor=lambda:None,
                                 register_event_handler=lambda *a:None)
         config=SimpleNamespace(get_printer=lambda:printer,get=lambda k,d:self.m.path if k=='settings_path' else d,error=ValueError)
@@ -1186,10 +1186,11 @@ class Tests(unittest.TestCase):
         m=PrintManager(config)
         self.assertIn('CLEAN_NOZZLE',commands)
         self.assertIn('KPM_DRY_RUN',commands)
-        self.assertEqual(len(commands),19)
+        self.assertIn('KPM_EDDY',commands)
+        self.assertEqual(len(commands),20)
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.13.2')
+        self.assertEqual(state['version'],'0.14.0')
 
 if __name__=='__main__':unittest.main()

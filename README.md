@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.13.2-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.14.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -55,6 +55,10 @@ PRINT_START BED={bed_temperature_initial_layer_single} EXTRUDER={first_layer_tem
 Use `PRINT_END` in the end script. The installer does not edit your printer or Moonraker configuration. KPM requires bed_mesh and uses virtual_sdcard for file-based planning. Keep a working native probe configuration. For non-Eddy probes use existing Klipper drivers and leveling commands. Optional contact supports Eddy Tap, Cartographer Touch and Beacon Contact. [Sensor and wipe setup](docs/SENSORS.md). Custom hooks belong in [print_manager] as home_macro, level_macro and mesh_macro.
 
 4. Restart Klipper when idle. Open **KPM → Help → Start setup**, review the actual travel, printable area and station, then save. Follow **Help → Step-by-step tests**. Start with `KPM_CHECK` and `KPM_STATUS`. Use a clear bed and verified homing before any motion. Verify travel height before testing brush contact. Leave end cleaning off until the complete route is verified.
+
+## Eddy calibration
+
+Select Eddy in the printer settings to open the [calibration wizard](docs/EDDY.md#english). Use it to calibrate coil current, height, drift and Tap, or compare repeated measurements. Review plate compatibility and the initial homing procedure before moving.
 
 ## End of print
 

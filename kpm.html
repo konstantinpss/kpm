@@ -298,6 +298,33 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 .lampTabs [aria-pressed=true],#lampSave{background:var(--primary,var(--accent));color:var(--on)}
 @media(max-width:1100px){.lampGrid{grid-template-columns:1fr}#lampPanel{max-width:435px;display:block;margin:auto}}
 @media(max-width:600px){#lighting section{padding:12px}.lampLine{grid-template-columns:1.75fr .8fr 1fr 1fr;gap:5px}.lampLine strong{grid-column:1/-1}#lighting .lampLine label{margin:3px 0}.lampActions button{font-size:13px;padding:8px}}
+#eddy{min-width:0}
+#eddy section{margin-bottom:16px;min-width:0}
+#eddy .ecbar,#eddy .ecactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#eddy .ecbar,.ecfoot{justify-content:space-between}
+#eddy>.ecbar{position:sticky;top:62px;background:var(--bar);z-index:4;padding:8px 10px;margin-bottom:12px;border-radius:5px}
+#eddy .ecbar :is(h1,h2){margin:0;background:none;padding:0;box-shadow:none}
+#eddy #ecStop{background:#b91c31;color:white;border:1px solid #ee6577;font-weight:650}
+.ecstatus,.ecgrid,.ecinputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:12px 0}
+.ecstatus>div{padding:10px 14px;background:var(--panel);border-radius:5px;line-height:1.75}
+.ecstatus strong,#ecZ{display:block;color:var(--accent);font-size:19px;font-variant-numeric:tabular-nums}
+.ecgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-bottom:0}
+.ecgrid>div{min-width:0}
+#eddy input:not([type=checkbox]),#eddy select{display:block;max-width:100%;width:100%;margin-top:5px}
+#eddy pre{max-height:230px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font-size:12px;background:var(--bar);padding:10px}
+#eddy .ecactions{margin:12px 0 0}
+#ecSteps button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--active)}
+#ecJogs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}
+#ecDetails>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#eddy :is(small,.hint){color:var(--dim)}
+#eddy #ecMsg,#ecFirst{color:var(--warning);overflow-wrap:anywhere}
+#eddy canvas{width:100%;margin-top:16px;display:block}
+.ecscroll{overflow-x:auto}
+#eddy table{font-variant-numeric:tabular-nums;white-space:nowrap;width:100%;border-collapse:collapse;font-size:13px}
+#eddy :is(th,td){text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+#eddy details{margin-bottom:12px}
+#eddy summary{cursor:pointer;color:var(--accent)}
+@media(max-width:850px){.ecgrid{grid-template-columns:100%}#eddy>.ecbar{top:0}#eddy .ecbar h1{font-size:18px}}
 </style>
 <body><main>
 <header>
@@ -316,6 +343,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <button type="button" data-tab="ending"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h2v20H5zm3 1h7l1 2h6v10h-7l-1-2H8z"/></svg>Завершение печати</button>
 <div class="groupLabel">Профили и механика</div>
 <button type="button" data-tab="machine"><svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3zM3 9h18M9 9v4h6V9m-9 8h12"/></svg>Принтер</button>
+<button type="button" data-tab="eddy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6M10 12h4"/></svg>Калибровка Eddy</button>
 <button type="button" data-tab="lighting"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z"/></svg>Индикация</button>
 <button type="button" data-tab="materials"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10m0 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4"/></svg>Материалы</button>
 <button type="button" data-tab="brush"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6v8h5v5H4v-5h5zm-5 14h16v6h-4v-4h-1v4H9v-4H8v4H4z"/></svg>Очистка сопла</button>
@@ -382,6 +410,57 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 
 <div class="grid" id="advanced"></div></div>
 </fieldset></form>
+<div data-page id="eddy" hidden><div class="ecbar"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
+<div class="ecstatus" id="ecStatus"></div>
+<div class="ecgrid">
+<div>
+<section>
+<h2>Подготовка принтера</h2>
+<p id="ecNotice" role="status"></p><p id="ecMsg" role="alert"></p>
+<div id="ecFirst" hidden><p>Первый запуск с виртуальным концевиком Z. Для тока вручную расположите датчик над центром стола на высоте около 20 мм. После сохранения подготовьте XY и временную координату Z по инструкции Klipper. KPM не назначает фиктивный Z.</p>
+<a target="_blank" rel="noopener" href="https://www.klipper3d.org/Eddy_Probe.html#performing-initial-calibration-when-homing-with-probe">Первичная калибровка в Klipper ↗</a></div>
+<div class="ecactions"><button data-ec="HOME">G28</button><button data-ec="LEVEL">Хоуминг и выравнивание</button><button data-ec="CENTER">К точке измерения · Z5</button><button data-ec="WIPE">Протереть сопло</button></div>
+<div class="ecinputs"><label>Стол, °C<input id="ecBed" type="number" min="0" value="0"></label><label>Сопло, °C<input id="ecHot" type="number" min="0" max="260" value="150"></label></div>
+<div class="ecactions"><button data-ec="HEAT">Задать нагрев</button><button data-ec="OFF">Выключить нагрев</button></div>
+<p class="hint">Нагрев остаётся включённым при закрытии вкладки. Дождитесь стабилизации. Перед касанием удалите пластик и проверьте покрытие.</p>
+</section>
+<section>
+<h2>Мастер калибровки</h2>
+<div id="ecSteps" class="ecactions"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
+<div class="ecstep"><p>На откалиброванном принтере KPM переместит голову к точке измерения на Z20. После успешного измерения сохраните результат.</p>
+<button data-ec="DRIVE">Калибровать ток катушки</button></div>
+<div class="ecstep" hidden><p>Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.</p>
+<div class="ecactions"><button data-ec="PAPER">Бумажный метод</button><button data-ec="CONTACT">Измерить через Tap</button></div></div>
+<div class="ecstep" hidden>
+<p>Начните на холодном принтере. Klipper сам запросит следующие ручные замеры. Подтверждайте каждый после настройки зазора.</p>
+<div class="ecinputs"><label>Цель датчика, °C<input id="ecTarget" type="number" value="56" step="0.5"></label><label>Шаг, °C<input id="ecDelta" type="number" min="1" max="20" value="2" step="0.5"></label></div>
+<p id="ecConfig"></p><p class="warn" id="ecThermalHelp"></p>
+<details><summary>Подготовить настройки CFG</summary><p>Скопируйте параметры в существующую секцию temperature_probe и перезапустите Klipper. Кнопка запуска использует только действующие значения выше.</p>
+<div class="ecinputs" id="ecEdit"></div><pre id="ecSnippet"></pre></details>
+<div class="ecactions"><button data-ec="DRIFT">Начать калибровку дрейфа</button><button data-ec="COMPLETE">Завершить досрочно</button></div>
+<canvas id="ecTemps" height="130"></canvas><small id="ecExpansion"></small></div>
+<div class="ecstep" hidden><p>Подготовьте пустой стол, выполните хоуминг и выравнивание, стабилизируйте нагрев и очистите сопло. Перед каждым этапом KPM возвращает сопло в точку измерения на Z5. Verify выполняет пять касаний.</p>
+<div class="ecactions"><button data-ec="GUESS">1 · Guess</button><button data-ec="REFINE">2 · Refine</button><button data-ec="VERIFY">3 · Verify</button></div><p id="ecPhase"></p></div>
+<div class="ecstep" hidden>
+<div class="ecinputs"><label>Метод<select id="ecMode"><option value="0">Eddy</option><option value="1">Eddy Tap</option></select></label><label>Замеров в серии<input type="number" id="ecCount" value="10" min="2" max="30"></label><label>Подъём, мм<input id="ecDist" type="number" min="3" max="10" value="4" step="0.1"></label></div>
+<label><input type="checkbox" id="ecWipe"> Очистка перед тестом</label>
+<div class="ecactions"><button data-ec="TEST">Измерить</button><button id="ecCompare">Сравнить 3, 4 и 5 мм</button><button id="ecCancel" hidden>Остановить после серии</button></div>
+<p class="hint">Для сравнения холодного и горячего принтера повторите тест в той же точке с одинаковым подъёмом. В истории выберите две серии.</p>
+</div>
+<div class="ecactions ecfoot"><button id="ecBack">← Назад</button><button id="ecNext">Далее →</button></div>
+</section>
+</div>
+<div>
+<section id="ecManual" hidden><h2>Ручной замер Z</h2><strong id="ecZ"></strong><p>Отрицательный шаг опускает сопло. Двигайтесь по одному шагу, проверяя зазор.</p><div id="ecJogs"></div><button data-ec="ACCEPT">Принять замер</button></section>
+<section><h2>Параметры Eddy</h2><div id="ecDetails"></div><p id="ecPending"></p>
+<div class="ecactions"><button data-ec="SAVE">Сохранить и перезапустить</button><button data-ec="ABORT">Прервать калибровку</button></div></section>
+<section><h2>Журнал команд</h2><pre id="ecLog"></pre></section>
+</div>
+</div>
+<section><div class="ecbar"><h2>История и сравнение</h2><button id="ecCsv">CSV ↓</button></div>
+<div class="ecscroll"><table><thead><tr><th></th><th>Время</th><th>Метод</th><th>Подъём, мм</th><th>°C · Eddy</th><th>Стол, °C</th><th>Сопло, °C</th><th>N</th><th>Min</th><th>Max</th><th>Среднее</th><th>Медиана</th><th>Разброс</th><th>σ</th></tr></thead><tbody id="ecRows"></tbody></table></div>
+<p id="ecDiff"></p><canvas id="ecPlot" height="155" hidden></canvas><p class="hint">Значения Z в мм. История хранится в этом браузере для выбранного датчика.</p></section>
+</div>
 <div data-page id="lighting" hidden></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
 <section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
@@ -423,6 +502,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <small id="setupStatus" role="status"></small></div>
 <button type="button" id="startSetup" disabled>Открыть мастер</button>
 </section>
+<section><h2>Калибровка Eddy</h2><p>В разделе «Принтер» выберите Eddy и сохраните настройки. Во вкладке «Калибровка Eddy» проверьте данные датчика. Для уже откалиброванного принтера начните с проверки точности. Перед движением освободите стол. После испытаний выключите нагрев. Сохранение калибровки перезапускает Klipper.</p></section>
 <div class="helpNav">
 <button type="button" id="guideBtn" aria-controls="guide" aria-pressed="true">О плагине</button>
 <button type="button" id="testBtn" aria-controls="testGuide" aria-pressed="false">Пошаговая проверка</button>
@@ -1151,7 +1231,7 @@ const translations={
   "Камера": "Chamber",
   "Цель Tap": "Tap target",
   "Перед замером": "Before probing",
-  "Разброс": "Spread",
+  "Разброс": "Range",
   "Перепад": "Span",
   "Выброс": "Spike",
   "Секунды": "Seconds",
@@ -1195,7 +1275,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.13.2": "Update the KPM Python module to 0.13.2 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.14.0": "Update the KPM Python module to 0.14.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1236,7 +1316,7 @@ const translations={
   "Стабилизация температур": "Stabilizing temperatures",
   "Проверка карты · повторный проход": "Mesh check · second pass",
   "Прогрев стола": "Heating bed",
-  "Хоуминг и выравнивание": "Homing and leveling",
+  "Хоуминг и выравнивание": "Home and level",
   "Рабочая температура": "Printing temperature",
   "Готов к печати": "Ready to print",
   "Нет парного старта или координат · без перемещений": "No matching start or coordinates · no movement",
@@ -1328,7 +1408,7 @@ const translations={
   "Для Tap проверьте порог, force_move, нижний предел Z и точку привязки.": "For Tap, verify threshold, force_move, Z minimum and reference point.",
   "Введите вылет балки.": "Enter beam overhang.",
   "Проверьте значения перед тестированием.": "Verify these values before testing.",
-  "Подготовка принтера": "Printer preparation",
+  "Подготовка принтера": "Prepare printer",
   "PRINT_START получает BED и EXTRUDER из слайсера. KPM анализирует задание, прогревает стол и сопло, выполняет хоуминг и выбранное выравнивание. Окно стабильности задаёт время, в течение которого разброс показаний каждого контролируемого датчика должен укладываться в допуск.": "PRINT_START receives BED and EXTRUDER from the slicer. KPM analyzes the job, heats the bed and nozzle, homes and levels. The stability window is the period over which each monitored sensor must stay within its allowed spread.",
   "Щётка, корзина и маршрут": "Brush, bucket and route",
   "Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задайте рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выберите рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.": "Choose the station side and route in Geometry. Measure from the nozzle. Set the brush strip and obstacle clearance. Choose pattern, speed and cycles under Nozzle cleaning. Preview cannot detect physical obstacles.",
@@ -1421,7 +1501,56 @@ const translations={
   "нагрев сопла уже выключен": "nozzle heater already off",
   "проверьте температуры завершения и уставку сопла": "check end wipe temperatures and nozzle target",
   "уставка сопла снижена во время завершения": "nozzle target lowered during shutdown",
-  "не удалось сбросить временное смещение Z": "failed to clear temporary Z offset"
+  "не удалось сбросить временное смещение Z": "failed to clear temporary Z offset",
+  "Калибровка Eddy": "Eddy calibration",
+  "Аварийный стоп": "Emergency stop",
+  "Первый запуск с виртуальным концевиком Z. Для тока вручную расположите датчик над центром стола на высоте около 20 мм. После сохранения подготовьте XY и временную координату Z по инструкции Klipper. KPM не назначает фиктивный Z.": "First setup with a virtual Z endstop. For current calibration place the sensor about 20 mm above the bed center by hand. After saving, prepare XY and provisional Z following Klipper’s instructions. KPM does not assign a fictitious Z.",
+  "Первичная калибровка в Klipper": "First calibration in Klipper",
+  "К точке измерения": "Move to reference",
+  "Протереть сопло": "Wipe nozzle",
+  "Стол, °C": "Bed, °C",
+  "Сопло, °C": "Nozzle, °C",
+  "Задать нагрев": "Set temperatures",
+  "Выключить нагрев": "Heaters off",
+  "Нагрев остаётся включённым при закрытии вкладки. Дождитесь стабилизации. Перед касанием удалите пластик и проверьте покрытие.": "Heating stays on if you close the tab. Wait for stable temperatures. Remove filament residue and check the surface before contact.",
+  "Мастер калибровки": "Calibration wizard",
+  "Ток": "Current",
+  "Дрейф": "Drift",
+  "Точность": "Accuracy",
+  "На откалиброванном принтере KPM переместит голову к точке измерения на Z20. После успешного измерения сохраните результат.": "On a calibrated printer KPM moves to the reference point at Z20. Save after a successful measurement.",
+  "Калибровать ток катушки": "Calibrate coil current",
+  "Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.": "For manual calibration cool the nozzle and prepare paper. Automatic calibration requires a saved Tap threshold. Accepting the manual measurement starts scanning.",
+  "Бумажный метод": "Paper method",
+  "Измерить через Tap": "Measure with Tap",
+  "Начните на холодном принтере. Klipper сам запросит следующие ручные замеры. Подтверждайте каждый после настройки зазора.": "Start cold. Klipper requests subsequent manual samples automatically. Accept each after adjusting the gap.",
+  "Цель датчика, °C": "Sensor target, °C",
+  "Шаг, °C": "Step, °C",
+  "Подготовить настройки CFG": "Prepare CFG settings",
+  "Скопируйте параметры в существующую секцию temperature_probe и перезапустите Klipper. Кнопка запуска использует только действующие значения выше.": "Copy the options into the existing temperature_probe section and restart Klipper. The start button uses only the active values above.",
+  "Начать калибровку дрейфа": "Start drift calibration",
+  "Завершить досрочно": "Finish early",
+  "Подготовьте пустой стол, выполните хоуминг и выравнивание, стабилизируйте нагрев и очистите сопло. Перед каждым этапом KPM возвращает сопло в точку измерения на Z5. Verify выполняет пять касаний.": "Clear the bed, home and level, stabilize temperatures and clean the nozzle. KPM returns to the reference point at Z5 before each stage. Verify performs five contacts.",
+  "Метод": "Method",
+  "Замеров в серии": "Samples per run",
+  "Подъём, мм": "Lift, mm",
+  "Очистка перед тестом": "Wipe before testing",
+  "Измерить": "Measure",
+  "Сравнить 3, 4 и 5 мм": "Compare 3, 4 and 5 mm",
+  "Остановить после серии": "Stop after this run",
+  "Для сравнения холодного и горячего принтера повторите тест в той же точке с одинаковым подъёмом. В истории выберите две серии.": "To compare cold and warm runs, repeat at the same point and lift. Select two runs in history.",
+  "Ручной замер Z": "Manual Z sample",
+  "Отрицательный шаг опускает сопло. Двигайтесь по одному шагу, проверяя зазор.": "Negative steps lower the nozzle. Check clearance after every step.",
+  "Принять замер": "Accept sample",
+  "Параметры Eddy": "Eddy settings",
+  "Сохранить и перезапустить": "Save and restart",
+  "Прервать калибровку": "Abort calibration",
+  "Журнал команд": "Command log",
+  "История и сравнение": "History and comparison",
+  "Время": "Time",
+  "Среднее": "Mean",
+  "Медиана": "Median",
+  "Значения Z в мм. История хранится в этом браузере для выбранного датчика.": "Z values in mm. History is kept in this browser for the selected sensor.",
+  "В разделе «Принтер» выберите Eddy и сохраните настройки. Во вкладке «Калибровка Eddy» проверьте данные датчика. Для уже откалиброванного принтера начните с проверки точности. Перед движением освободите стол. После испытаний выключите нагрев. Сохранение калибровки перезапускает Klipper.": "Select Eddy in Printer and save the settings. Review sensor data in Eddy calibration. On a calibrated printer start with accuracy testing. Clear the bed before motion. Turn off heaters after testing. Saving calibration restarts Klipper."
 }
 ;
 const rxKeys=Object.keys(translations).sort((a,b)=>b.length-a.length)
@@ -1472,7 +1601,7 @@ function setupLanguage(){
   document.documentElement.lang=language;
   try{localStorage.setItem(localeKey,language)}catch{}
   if(document.body){localizeTree(document.body);if(shown)box.textContent=translate(tips[shown.dataset.key])}
-  lights?.redraw();logKey='';if(orig)preview()
+  lights?.redraw();eddyPanel?.sync();logKey='';if(orig)preview()
  };
  if(!document.body||typeof MutationObserver==='undefined')return;
  localizeTree(document.body);
@@ -2422,7 +2551,7 @@ function markChanges(){
   b.setAttribute('aria-label',b.textContent.trim()+(changed?' · есть несохранённые изменения':''))
  }
 }
-function lock(){wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
+function lock(){eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
  $('factory').disabled=$('fromJson').disabled=locked;
  for(const k in defaults)$(k).disabled=locked;
  $('first').disabled=locked||$('end_hot').checked;
@@ -2430,9 +2559,9 @@ function lock(){wizardLock();if(orig)preview();markChanges();let locked=!online|
  for(const x of document.querySelectorAll('#rangeNames input,#rangeNames button,#catalogRows input,#catalogRows button,#pick,#addMat,#addBand'))x.disabled=locked;
  $('useLimits').disabled=locked||!live?.machine?.lo;$('useRef').disabled=locked||!live?.machine?.ref;
  $('double').disabled=locked||$('tap').checked;$('save').disabled=locked||!dirty||orig?.revision!==live?.revision;$('undo').disabled=!dirty||saving}
-async function request(path,script){
+async function request(path,script,timeout=6000){
  let headers=key?{'X-Api-Key':key}:{};
- let opts={headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)};
+ let opts={headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout)};
  if(script){headers['Content-Type']='application/json';opts.method='POST';opts.body=JSON.stringify({script})}
  let r=await fetch(path,opts), j=await r.json();if(!r.ok||j.error)throw Error(j.error?.message||r.status);return j.result}
 let loading=false;
@@ -2441,10 +2570,11 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.2');
- if(p.version!=='0.13.2'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.14.0');
+ if(p.version!=='0.14.0'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
+ eddyPanel?.data(s);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
  $('stage').textContent=p.stage;
  for(let [id,v,u,n] of [['noz',s.extruder?.temperature,' °C',1],['bed',s.heater_bed?.temperature,' °C',1],['pending',p.pending,' мм',1],['offset',p.offset,' мм',3]])$(id).textContent=v==null?'—':v.toFixed(n)+u;
@@ -2453,7 +2583,7 @@ async function sync(){
  if(p.samples.length)$('stage').title=p.samples.join(' / ');
  $('msg').textContent=demo?(dirty?'Есть несохранённые изменения':localMessage):busy?'Печать или цикл KPM · настройки заблокированы':dirty?(orig.revision!==live.revision?'Настройки изменились. Нажмите «Отменить» для обновления.':'Есть изменения'):'Параметры принтера · версия '+p.revision;
  }catch(e){online=false;$('net').className='disconnected';$('net').textContent='Нет связи';$('msg').textContent='Проверьте Moonraker и доступ';$('error').textContent=e.message}
- finally{loading=false;lock();lights?.sync()}}
+ finally{loading=false;lock();lights?.sync();eddyPanel?.sync()}}
 $('controls').oninput=()=>{if(readField('sensor')>2)$('tap').checked=false;if($('tap').checked)$('double').checked=true;if(!result&&!task)$('report').textContent='';dirty=true;$('msg').textContent=demo?'Изменения не сохранены':'Есть изменения';lock()};
 $('undo').onclick=()=>{$('profileNote').textContent='';fill(live);lock();sync()};
 $('connect').onclick=()=>{key=$('key').value;$('key').value='';sync()};
@@ -2499,7 +2629,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- lights?.page(id);
+ lights?.page(id);eddyPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -2941,6 +3071,219 @@ function makeLights(){
  }
  setInterval(paint,200);
  return {sync:read,redraw:render,page(id){document.querySelector('footer').hidden=id==='lighting';if(id==='lighting'){read();render()}}}
+}
+
+let eddyPanel=null;
+if(typeof document.createElementNS==='function')eddyPanel=makeEddyPanel();
+function makeEddyPanel(){
+ const root=$('eddy'),tab=document.querySelector('[data-tab=eddy]'),el=k=>$('ec'+k);
+ const tr=(ru,en)=>language==='en'?en:ru,fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+ let e={},state={},waiting=false,step=0,stopped=false,hist=[],selected=[],trace=[],keyName='',lastCfg='',seen='',lastSave=null;
+ const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+ function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+ function txt(k,v){if(el(k).textContent!==v)el(k).textContent=v}
+ function visible(){return !root.hidden}
+ function visibility(){
+  tab.hidden=readField('sensor')!==0;
+  if(tab.hidden&&visible())go('machine')
+ }
+ function card(parent,label,value){
+  let row=document.createElement('div'),l=document.createElement('small'),v=document.createElement('strong');
+  l.textContent=label;v.textContent=value;row.append(l,v);parent.append(row)
+ }
+ function stage(n){
+  step=Math.min(4,Math.max(0,n));
+  for(const [i,b] of [...el('Steps').children].entries())b.setAttribute('aria-pressed',String(i===step));
+  root.querySelectorAll('.ecstep').forEach((b,i)=>b.hidden=i!==step);
+  el('Next').disabled=step===4;el('Back').disabled=!step;
+  if(keyName)store(keyName+'.step',step);
+  if(step===2)plot('Temps',[trace],1)
+ }
+ for(const [i,b] of [...el('Steps').children].entries())b.onclick=()=>stage(i);
+ el('Back').onclick=()=>stage(step-1);el('Next').onclick=()=>stage(step+1);
+ for(let d of [1,.1,.05,.01,.005])for(let sign of [-1,1]){
+  const b=document.createElement('button');b.dataset.ec='STEP';b.dataset.dz=d*sign;
+  b.textContent=(sign<0?'−':'+')+d;el('Jogs').append(b)
+ }
+ function snippet(){
+  const v=[...el('Edit').querySelectorAll('input')].map(x=>x.valueAsNumber);
+  const machine=live?.machine;
+  const valid=v.every(Number.isFinite)&&v[2]>0&&v[3]>50&&v[4]>50&&v[4]<=260&&
+   v[4]<(machine?.setup?.max_temp??501)&&v.slice(0,3).every((x,i)=>x>=(machine?.lo?.[i]??0)&&x<=(machine?.hi?.[i]??1000));
+  txt('Snippet',valid?'# [temperature_probe '+e.chip+']\ncalibration_position: '+v.slice(0,3).join(', ')+'\ncalibration_bed_temp: '+v[3]+'\ncalibration_extruder_temp: '+v[4]:tr('Проверьте значения и пределы принтера','Check values and printer limits'))
+ }
+ function configure(){
+  const c=e.cfg||{},pt=c.calibration_position,temps=[c.calibration_bed_temp,c.calibration_extruder_temp];
+  txt('Config',tr('Действующие настройки','Active settings')+' · XYZ '+(pt?.join(', ')||'—')+' · '+tr('Стол','Bed')+' '+fmt(temps[0])+' °C · '+tr('Сопло','Nozzle')+' '+fmt(temps[1])+' °C');
+  let signature=JSON.stringify([e.chip,c,language]);
+  if(signature===lastCfg)return;
+  lastCfg=signature;el('Edit').replaceChildren();
+  const values=[...(pt||[live?.settings.ref_x,live?.settings.ref_y,1]),...temps];
+  ['X','Y','Z',tr('Стол','Bed'),tr('Сопло','Nozzle')].forEach((k,i)=>{
+   let l=document.createElement('label'),x=document.createElement('input');x.type='number';x.step='any';x.value=values[i]??'';
+   l.textContent=k;x.oninput=snippet;l.append(x);el('Edit').append(l)
+  });snippet()
+ }
+ function data(s){
+  state=s;e=s.print_manager.eddy||{};
+  if(!e.chip){hist=[];selected=[];seen='';keyName='';return}
+  let k='kpm.eddy.v1.'+e.chip;
+  if(k!==keyName){
+   keyName=k;hist=read(k,[]);if(!Array.isArray(hist))hist=[];
+   selected=[];trace=[];lastSave=read(k+'.restart',null);stage(Number(read(k+'.step',0))||0);
+   el('Hot').value=s.print_manager.settings.eddy_temp;el('Bed').value=Math.round(s.heater_bed?.target||0)
+  }
+  if(lastSave&&lastSave.session!==e.session){
+   stage(lastSave.step);lastSave=null;store(k+'.restart',null);
+   txt('Msg',tr('Klipper перезапущен. Проверьте сохранённые значения и выполните хоуминг.','Klipper restarted. Check saved settings and home before continuing.'))
+  }
+  if(Number.isFinite(e.temp)&&visible()){trace.push(e.temp);trace=trace.slice(-300)}
+  for(const row of e.rows||[])record({...row,kind:row.tap?'Tap':'Eddy',uid:e.session+'-'+row.id});
+  if(e.pending&&Object.keys(e.pending).length&&!e.action) {
+   const labels=(e.summary||Object.values(e.pending).flat()).join(', ');
+   record({kind:labels,uid:e.session+'-pending-'+labels,values:[],temp:e.temp,hot:s.extruder?.temperature,bed:s.heater_bed?.temperature})
+  }
+ }
+ function record(row){
+  if(hist.some(r=>r.uid===row.uid))return;
+  hist=[{...row,date:new Date().toISOString()},...hist].slice(0,80);store(keyName,hist);
+  if(row.values.length)selected=[row.uid,...selected].slice(0,2);
+  seen=''
+ }
+ function plot(id,series,digits){
+  const c=el(id),w=c.clientWidth,h=Number(c.getAttribute('height'));
+  if(!w)return;
+  c.width=w;const g=c.getContext('2d'),all=series.flat().filter(Number.isFinite);
+  if(!all.length)return;
+  const min=Math.min(...all),max=Math.max(...all),range=max-min||.00001;
+  g.font='11px monospace';g.fillStyle=getComputedStyle(root).color;
+  for(let i=0;i<3;i++){let y=12+i*(h-24)/2;g.fillText(fmt(max-i*(max-min)/2,digits),0,y+3);g.fillRect(66,y,w-66,.4)}
+  series.forEach((v,j)=>{
+   g.strokeStyle=g.fillStyle=j?'#db9030':getComputedStyle(root).getPropertyValue('--accent').trim()||'#2196f3';
+   g.lineWidth=2;g.beginPath();v.forEach((x,i)=>{
+    const a=70+i*(w-76)/Math.max(1,v.length-1),b=12+(max-x)*(h-24)/range;
+    g.lineTo(a,b);g.fillRect(a-2,b-2,4,4)
+   });g.stroke()
+  })
+ }
+ function history(){
+  const signature=JSON.stringify([language,hist[0]?.uid,selected,keyName]);
+  if(signature===seen)return;seen=signature;
+  el('Rows').replaceChildren();el('Csv').disabled=!hist.length;
+  for(const r of hist){
+   const row=document.createElement('tr'),cell=row.insertCell(),v=r.values.slice().sort((a,b)=>a-b),n=v.length;
+   if(n){
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.includes(r.uid);cb.setAttribute('aria-label',r.kind+' '+r.date);
+    cb.onchange=()=>{selected=cb.checked?[r.uid,...selected].slice(0,2):selected.filter(i=>i!==r.uid);history()};cell.append(cb)
+   }
+   for(const x of [new Date(r.date).toLocaleString(),r.kind,fmt(r.dist),fmt(r.temp),fmt(r.bed),fmt(r.hot),n||'—',...[v[0],v[n-1],r.mean,n?(v[Math.floor(n/2)]+v[Math.floor((n-1)/2)])/2:null,r.spread,r.sigma].map(x=>fmt(x,6))])row.insertCell().textContent=x;
+   el('Rows').append(row)
+  }
+  let series=selected.map(k=>hist.find(r=>r.uid===k)).filter(Boolean);
+  el('Plot').hidden=!series.length;
+  let [a,b]=series,delta='';
+  if(b)delta=a.kind===b.kind&&a.dist===b.dist&&a.xy&&b.xy&&String(a.xy)===String(b.xy)?
+    'ΔZ = '+fmt(a.mean-b.mean,6)+' mm · ΔT Eddy = '+fmt(a.temp!=null&&b.temp!=null?a.temp-b.temp:null)+' °C':
+    tr('Разные условия. Сравните разброс и σ.','Different conditions. Compare range and σ.');
+  txt('Diff',!hist.length?tr('Серий пока нет','No runs yet'):series.map((r,i)=>(i?'🟠 ':'● ')+r.kind+' '+fmt(r.dist)+' mm '+new Date(r.date).toLocaleTimeString()).join('   ')+'   '+delta);
+  plot('Plot',series.map(r=>r.values),5)
+ }
+ el('Csv').onclick=()=>{
+  const csv=['utc,method,lift_mm,bed_c,nozzle_c,eddy_c,x,y,sample,z_mm,mean_mm,range_mm,sigma_mm'];
+  for(const r of hist)(r.values.length?r.values:[null]).forEach((z,i)=>csv.push([r.date,r.kind.replace(/[^a-zA-Z0-9_ .-]/g,' '),r.dist,r.bed,r.hot,r.temp,r.xy?.[0],r.xy?.[1],i+1,z,r.mean,r.spread,r.sigma].join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv.join('\r\n')],{type:'text/csv'}));a.download='KPM-Eddy.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ };
+ function update(){
+  visibility();if(!visible())return;
+  const t=state.extruder||{},b=state.heater_bed||{},both=h=>fmt(h.temperature)+' / '+fmt(h.target,0)+' °C';
+  const status=el('Status');status.replaceChildren();
+  for(const [name,value] of [['Eddy',fmt(e.temp)+' °C'],['MCU',fmt(e.mcu)+' °C'],[tr('Стол','Bed'),both(b)],[tr('Сопло','Nozzle'),both(t)],['XYZ',(e.pos||[]).map(x=>fmt(x,2)).join(' · ')||'—']])card(status,name,value);
+  const details=el('Details');details.replaceChildren();
+  const yes=v=>v?tr('Готово','Ready'):'—';
+  for(const [name,value] of [['CHIP',e.chip||'—'],['XY',e.offsets?.join(' / ')||'—'],[tr('Ток катушки','Drive current'),e.current??'—'],[tr('Высота','Height'),yes(e.height)],[tr('Порог Tap','Tap threshold'),e.threshold??'—'],[tr('Компенсация','Compensation'),e.enabled?tr('Активна','Active'):e.thermal?tr('Выключена','Off'):'—'],[tr('Оси','Homed'),e.axes||'—']])card(details,name,value);
+  const active=e.manual||e.drift,homed=['x','y','z'].every(k=>e.axes?.includes(k));
+  const lock=demo||!online||!e.chip||busy||live?.active||waiting||e.action||e.auto;
+  txt('Notice',demo?tr('Демонстрация. Команды доступны на принтере.','Preview. Commands require a printer.'):!online?tr('Нет связи','Disconnected'):!e.chip?tr('Нужны обновлённый KPM и один датчик Eddy.','Update KPM and configure exactly one Eddy.'):busy||live.active||waiting||e.action||e.auto?tr('Занято','Busy')+' · '+(e.action||'Klipper'):dirty?tr('Сохраните изменения профиля.','Save profile changes.'):active?tr('Идёт калибровка','Calibration in progress'):tr('Точка измерения','Reference')+' X'+live.settings.ref_x+' Y'+live.settings.ref_y);
+  el('Manual').hidden=!e.manual;txt('Z','Z '+fmt(e.z,4)+' mm');el('First').hidden=!e.virtual||e.height;
+  txt('Log',(e.log||[]).slice().reverse().join('\n')||'—');txt('Phase',e.phase||'—');
+  txt('Pending',e.other?tr('Есть другие изменения Klipper. Проверьте их в консоли.','Other Klipper changes pending. Check the console.'):(e.summary||Object.values(e.pending||{}).flat()).join(', '));
+  txt('ThermalHelp',b.target||t.target?tr('Перед калибровкой дрейфа выключите нагрев и остудите принтер.','Turn off heaters and cool the printer before drift calibration.'):'');
+  txt('Expansion','ΔZ '+fmt(e.expansion,5)+' mm · Eddy °C');
+  configure();
+  for(const btn of root.querySelectorAll('[data-ec]')){
+   const a=btn.dataset.ec,control=['STEP','ACCEPT','ABORT','COMPLETE'].includes(a);
+   let disabled=lock||printState==='error'&&!control&&a!=='OFF'||!e.allowed?.includes(a)||dirty&&!control&&a!=='OFF';
+   if(control)disabled||=!active||!e.owner||(a==='COMPLETE'?e.manual:!e.manual&&a!=='ABORT');
+   else if(a!=='OFF')disabled||=active||(a==='SAVE'?!e.save:e.save||e.other);
+   if(['HOME','LEVEL'].includes(a)&&e.virtual&&!e.height)disabled=true;
+   if(['CENTER','PAPER','CONTACT','DRIFT','GUESS','REFINE','VERIFY','TEST','WIPE'].includes(a)||a==='DRIVE'&&e.height)disabled||=!homed;
+   if(['LEVEL','CENTER','CONTACT','DRIFT','GUESS','REFINE','VERIFY','TEST','WIPE'].includes(a))disabled||=!e.height;
+   if(a==='CONTACT'||a==='TEST'&&el('Mode').value==='1')disabled||=!e.threshold;
+   if(a==='DRIFT')disabled||=e.temp==null||!!b.target||!!t.target;
+   if(a==='REFINE')disabled||=e.phase!=='GUESS';
+   if(a==='VERIFY')disabled||=e.phase!=='REFINE';
+   btn.disabled=!!disabled
+  }
+  el('Stop').disabled=demo;el('Compare').disabled=root.querySelector('[data-ec=TEST]').disabled;
+  if(step===2)plot('Temps',[trace],1);
+  history()
+ }
+ function num(k){
+  let x=el(k);if(!x.checkValidity()||!Number.isFinite(x.valueAsNumber))throw Error(tr('Проверьте поле','Check input')+' '+x.parentElement.textContent);return x.valueAsNumber
+ }
+ function args(a,btn,dist){
+  if(a==='HEAT')return ' BED='+num('Bed')+' HOT='+num('Hot');
+  if(a==='DRIVE'&&!e.height)return ' MANUAL=1';
+  if(a==='STEP')return ' DZ='+btn.dataset.dz;
+  if(a==='DRIFT')return ' TARGET='+num('Target')+' STEP='+num('Delta');
+  if(a==='TEST')return ' TAP='+Number(el('Mode').value)+' COUNT='+num('Count')+' DIST='+(dist??num('Dist'))+' WIPE='+Number(el('Wipe').checked);
+  return ''
+ }
+ async function start(btn,compare=false){
+  if(waiting||btn.disabled||demo||!e.chip||!online)return;
+  const a=compare?'TEST':btn.dataset.ec;
+  try{
+   let distances=compare?[3,4,5]:[null],parts=distances.map(d=>args(a,btn,d));
+   let hot=Math.max(state.extruder?.temperature||0,state.extruder?.target||0,a==='DRIFT'?e.cfg?.calibration_extruder_temp||0:0,a==='HEAT'?num('Hot'):0);
+   const touch=['CONTACT','GUESS','REFINE','VERIFY'].includes(a)||a==='TEST'&&el('Mode').value==='1';
+   let warning=hot>180&&(touch||['DRIFT','HEAT','WIPE'].includes(a))?tr('Выше 180 °C. Риск повреждения покрытия и подтекания.','Above 180 °C. Surface damage and ooze risk.')+'\n':'';
+   if(a==='COMPLETE')warning+=tr('Если собраны менее трёх точек, Klipper отменит калибровку.','With fewer than three samples Klipper discards calibration.')+'\n';
+   if(a==='SAVE')warning+=tr('Сохранить параметры Klipper и перезапустить принтер?','Save Klipper settings and restart?');
+   else if(a==='DRIVE'&&!e.height)warning+=tr('Датчик вручную установлен над центром на высоте около 20 мм?','Sensor manually centered about 20 mm above the bed?');
+   else if(!['STEP','OFF','ABORT'].includes(a))warning+=tr('Стол свободен, траектория проверена? Следите за принтером.','Bed clear and path checked? Monitor the printer.');
+   if(a==='WIPE'||a==='TEST'&&el('Wipe').checked)warning+='\n'+tr('Маршрут к щётке проверен?','Brush route verified?');
+   if(warning&&!window.confirm(warning+'\n'+a+parts.join('\n')+(a==='VERIFY'?' × 5':'')))return;
+   const session=e.session,rev=live.revision;let seq=e.seq;
+   waiting=true;stopped=false;el('Cancel').hidden=!compare;txt('Msg','');update();
+   if(a==='SAVE'){lastSave={session,step};store(keyName+'.restart',lastSave)}
+   for(const part of parts){
+    if(stopped||!visible()||!online||session!==e.session||live.revision!==rev)break;
+    const script='KPM_EDDY ACTION='+a+' SESSION='+session+' SEQ='+seq+' REV='+rev+part+((touch||a==='DRIFT')&&hot>180?' HOT_OK=1':'');
+    await request('/printer/gcode/script',script,1200000);
+    seq++;
+    if(compare&&(!visible()||stopped||document.hidden))break
+   }
+   txt('Msg',a==='SAVE'?tr('Ожидание перезапуска…','Waiting for restart…'):tr('Команда выполнена','Command completed'))
+  }catch(err){txt('Msg',String(err.message))}
+  finally{waiting=false;el('Cancel').hidden=true;await sync();update()}
+ }
+ el('Cancel').onclick=()=>{stopped=true};
+ el('Mode').onchange=update;
+ el('Hot').oninput=()=>{if(+el('Hot').value>180)txt('Msg',tr('Выше 180 °C. Проверьте покрытие и чистоту сопла.','Above 180 °C. Check surface and nozzle.'));else txt('Msg','')};
+ root.querySelectorAll('[data-ec]').forEach(btn=>btn.onclick=()=>start(btn));
+ el('Compare').onclick=()=>start(el('Compare'),true);
+ el('Stop').onclick=async()=>{
+  if(demo)return;stopped=true;
+  try{
+   const r=await fetch('/printer/emergency_stop',{method:'POST',headers:key?{'X-Api-Key':key}:{},signal:AbortSignal.timeout(5000)});
+   if(!r.ok)throw Error(r.status);
+   txt('Msg',tr('Аварийный стоп отправлен','Emergency stop sent'))
+  }catch(err){txt('Msg',tr('Нет подтверждения остановки. Проверьте принтер немедленно!','Stop unconfirmed. Check printer immediately!'))}
+ };
+ stage(0);
+ el('Stop').disabled=demo;
+ window.addEventListener('resize',()=>{if(visible()){seen='';update()}});
+ return {visibility,data,sync:update,page(id){if(id!=='eddy'){stopped=true;return}seen='';update()}}
 }
 
 go('home');
