@@ -1,11 +1,11 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.14.2-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.15.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
-[English](README.md) · [Настройка](SETUP.md) · [Обновление](docs/UPDATES.md) · [Удаление](UNINSTALL_RU.md) · [Релизы](https://github.com/konstantinpss/kpm/releases)
+[English](README.md) · [Настройка](SETUP.md) · [Обновление](docs/UPDATES.md) · [Удаление](UNINSTALL_RU.md) · [Релизы](https://github.com/konstantinpss/kpm/releases) · [KPM Lab](docs/LAB.md)
 
 KPM управляет началом и завершением печати в Klipper. В панели Mainsail можно настроить очистку сопла, измерение Z и карту стола, а затем проверить по G-коду, хватит ли места для прохода к щётке.
 

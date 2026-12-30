@@ -1,0 +1,153 @@
+import json,sys,tempfile,unittest
+from types import SimpleNamespace
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from test_kpm import Machine
+from kpm.lab import Lab,validate,DEFAULT,interpolate,value_at,spot
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.m=m=Machine(str(Path(tmp.name)/'kpm.json'))
+        self.l=m.lab
+        m.state.update(print_stats=dict(state='standby'),pause_resume=dict(is_paused=False),
+                       virtual_sdcard=dict(is_active=False),idle_timeout=dict(state='Ready'))
+        m.eddy=SimpleNamespace(running=lambda:False,guard_position=m.homed,optional=lambda k:m.state.get(k,{}))
+        self.plate=dict(id='PEI',name='Сталь',temp=150,trim=.135,max=105,tap=True)
+    def cmd(self,**params):
+        return SimpleNamespace(error=ValueError,get=params.get,get_int=lambda k,*a,**kw:dict(dict(REV=0,MAIN=0),**params).get(k,*a))
+    def test_bounds(self):
+        for d in [dict(plate='unknown'),dict(plates=[self.plate]*2),dict(curve=[[200,0],[150,.1]]),
+                  dict(retracts=[[2,20,0],[2,20,0]]),dict(stages=[[160,0,20,2],[180,0,20,2]]),
+                  dict(hooks={'before_home':'G28'}),dict(shutdown=True),dict(alert=float('nan'))]:
+            with self.assertRaises(ValueError):validate(dict(DEFAULT,**d))
+    def test_save(self):
+        p=dict(DEFAULT,plates=[self.plate],plate='PEI')
+        c=self.cmd(ACTION='SAVE',DATA=json.dumps(p).encode().hex(),REV=0)
+        self.l.command(c)
+        self.assertEqual(Lab(self.m).p,p)
+        with self.assertRaises(ValueError):self.l.command(c)
+    def test_plate(self):
+        m=self.m
+        self.l.p.update(plates=[self.plate],plate='PEI')
+        m.cmd_START(m.command())
+        self.assertEqual(m.offset,.135)
+        m.cmd_END(m.command())
+        self.assertEqual(m.offset,0)
+        self.plate['max']=80
+        with self.assertLogs(level="ERROR"),self.assertRaises(ValueError):m.cmd_START(m.command())
+    def test_expansion(self):
+        m=self.m
+        self.l.command(self.cmd(ACTION='EXPAND',HOT=150))
+        self.assertEqual(self.l.store['tests'][0]['z'],.043)
+        self.assertEqual(m.state['extruder']['target'],0)
+        self.assertFalse(any('KINEMATIC' in x for x in m.log))
+        with self.assertRaises(ValueError):self.l.command(self.cmd(ACTION='EXPAND',HOT=220))
+    def test_curve(self):
+        c=[[150,0],[250,.1]]
+        self.assertEqual(interpolate(c,200),.05)
+        self.l.p.update(curve=c,apply=True)
+        self.assertAlmostEqual(self.l.trim(200,.01),.06)
+        with self.assertRaises(ValueError):self.l.trim(262,0)
+        with self.assertRaises(ValueError):self.l.trim(240,.135)
+    def test_snapshot(self):
+        state=dict(probed_matrix=[[0,0,0],[0,.1,0],[0,0,0]],mesh_min=[50,50],mesh_max=[300,300])
+        for i in range(22):self.l.snapshot(state,dict(span=.1,spike=.1))
+        maps=self.l.store['maps']
+        self.assertEqual(len(maps),20)
+        self.assertEqual(spot(maps[0]['grid']),(.1,1,1))
+        self.assertAlmostEqual(value_at(maps[0],112.5,175),.05)
+        self.assertIsNone(value_at(maps[0],0,0))
+        self.l.command(self.cmd(ACTION='REF',ID=maps[0]['id']))
+        self.l.p.update(dense=True)
+        self.assertLess(self.l.density(),self.m.p['pitch'])
+        state['probed_matrix'][1][1]=.25
+        self.l.snapshot(state,dict(span=.25,spike=.25))
+        self.assertEqual(self.m.info['bump'],[175,175,.15])
+    def test_drives(self):
+        self.l.collecting=True
+        self.l.capture('Making the following Z adjustments:\nstepper_z = -0.003500\nstepper_z1 = 0.003500')
+        self.assertEqual(self.m.info['drives'],[{'0':-.0035,'1':.0035}])
+    def test_recipe(self):
+        m=self.m
+        self.l.p.update(stages=[[0,1,15,2],[170,2,20,3],[150,0,10,1]],retracts=[[.75,10,150],[1,15,0]])
+        m.cmd_START(m.command())
+        m.cmd_END(m.command())
+        self.assertIn('G4 P150',m.log)
+        self.assertEqual(m.pending,1.75)
+        self.assertEqual(m.log.count('SAVE_GCODE_STATE NAME=kpm_brush'),6)
+    def test_stability(self):
+        m=self.m
+        m.state['heater_bed'].update(target=90,temperature=90)
+        self.l.p.update(stable=True,window=30)
+        self.l.probe=lambda x,y:.01
+        now=[0]
+        m.clock.monotonic=lambda:now[0]
+        def pause(t):
+            now[0]=t
+            return t
+        m.clock.pause=pause
+        self.l.stability(90,False)
+        self.assertGreaterEqual(now[0],30)
+    def test_mesh_retry(self):
+        m=self.m
+        self.l.p.update(verify=True)
+        calls=[]
+        def scan(script):
+            calls.append(script)
+            v=.12 if len(calls)==1 else .001
+            m.state['bed_mesh'].update(probed_matrix=[[0,0,0],[0,v,0],[0,0,0]],
+                                       mesh_min=[50,50],mesh_max=[300,300])
+        m.area=m.stripe=None
+        m.calibrated_scan=scan
+        run=m.run
+        def move(s):
+            run(s)
+            if s=="BED_MESH_CLEAR":m.state["bed_mesh"]["probed_matrix"]=[[]]
+        m.run=move
+        self.l.probe=lambda x,y:.02
+        m.scan_bed()
+        self.assertEqual(len(calls),2)
+        self.assertEqual(m.info['spot'],[175,175,0])
+    def test_hook(self):
+        m=self.m
+        self.l.p.update(hooks={'after_level':'KPM_HOOK_INFO'})
+        m.state['configfile']['settings']['gcode_macro KPM_HOOK_INFO']={}
+        m.cmd_START(m.command())
+        self.assertLess(m.log.index('KPM_HOOK_INFO'),m.log.index('PROBE METHOD=tap SAMPLES=1'))
+    def test_repeat(self):
+        self.m.readings=iter([.001]*8)
+        self.l.probe=lambda x,y:x+y
+        self.l.command(self.cmd(ACTION='BACKLASH'))
+        self.assertEqual(self.l.store['tests'][0]['values'],[350]*4)
+    def test_abort(self):
+        m=self.m
+        m.clock.register_timer=lambda *a:None
+        m.state['heater_bed']['target']=0
+        self.l.p.update(cool=True,shutdown=True)
+        for key in ('heater_bed','extruder'):
+            m.state['print_stats']['state']='printing'
+            self.l.after(True)
+            m.state[key]['target']=100
+            self.l.tick()
+            self.assertIsNone(self.l.cooling)
+            m.state[key]['target']=0
+            self.assertFalse('QUIET_SHUTDOWN' in m.log)
+    def test_cooling(self):
+        m=self.m
+        m.clock.register_timer=lambda *a:None
+        m.state['heater_bed']['target']=0
+        m.state['configfile']['settings']['gcode_macro QUIET_SHUTDOWN']={}
+        self.l.p.update(cool=True,shutdown=True)
+        for end in ('paused','cancelled','error','complete'):
+            m.state['print_stats']['state']='printing'
+            self.l.after(True)
+            self.l.tick()
+            self.assertTrue(self.l.cooling)
+            m.state['print_stats']['state']=end
+            self.l.tick()
+            self.assertIsNone(self.l.cooling)
+            self.assertEqual('QUIET_SHUTDOWN' in m.log,end=='complete')
+
+if __name__=='__main__':unittest.main()

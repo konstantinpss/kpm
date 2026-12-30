@@ -56,6 +56,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.offset = 0.
         self.last = ''
         self.eddy = Eddy(self)
+        self.g.register_command('KPM_LAB',self.lab.command,desc='KPM Lab')
+        self.g.register_output_handler(self.lab.capture)
+        if hasattr(self.printer,'add_object'):
+            self.printer.add_object('kpm_health',self.lab)
         self.g.register_command('KPM_EDDY', self.eddy.run, desc='Supervised Eddy calibration')
         self.lighting = Lighting(self)
         self.review = pathcheck.Review()
@@ -68,7 +72,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.14.2',eddy=self.eddy.status() if hasattr(self,'eddy') else {},lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.15.0',lab=self.lab.status(),eddy=self.eddy.status() if hasattr(self,'eddy') else {},lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -99,6 +103,8 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         return obj.get_status(self.clock.monotonic())
 
     def idle(self, calibration=False):
+        if self.lab.cooling:
+            raise self.g.error('KPM: KPM_LAB ACTION=STOP')
         if not calibration and hasattr(self,'eddy') and self.eddy.running():
             raise self.g.error('KPM: Eddy calibration active')
         if self.busy or self.status('print_stats')['state'] in ('printing','paused'):
@@ -172,9 +178,15 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         cmd.respond_info(json.dumps(self.get_status(0), ensure_ascii=False))
 
     def run(self, script):
-        self.g.run_script_from_command(script)
+        when=self.clock.monotonic()
+        try:
+            self.g.run_script_from_command(script)
+        finally:
+            self.lab.log(script,when)
 
     def note(self, s):
+        if self.configured is not None:
+            self.info.setdefault('steps',[]).append([round(self.clock.monotonic()-self.lab.start_time,2),s])
         self.stage = s
         self.g.respond_info('KPM: '+s)
 
@@ -200,6 +212,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if self.catalog is not None:
             q,mat=catalog.apply(self.p,self.catalog,hot,detected)
             mm,_=resolve_trim(q,hot)
+            mm=self.lab.preview(cmd,q,hot,mm)
             cmd.respond_info('KPM: EXTRUDER=%g °C · %s · Z=%+.3f мм'%(hot,mat or 'Общий',mm))
             return
         if detected not in ('','ABS','PETG','PLA'):
@@ -207,10 +220,13 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         mat=features.material(self.p,detected)
         q=features.effective(self.p,mat)
         mm,source=resolve_trim(q,hot)
+        mm=self.lab.preview(cmd,q,hot,mm)
         if mat and q['tap'] and q[mat.lower()+'_own']:
             source='профиль '+mat
         if self.p['material']==1 and not detected:
             source+=' · без файла, общий профиль'
+        if self.lab.p['apply'] or self.lab.p['plate'] or (hasattr(cmd,'get') and cmd.get('PLATE','')):
+            source='KPM Lab'
         cmd.respond_info('KPM: EXTRUDER=%g °C · %s · Z=%+.3f мм'%(hot,source,mm))
 
     def cmd_CHECK(self,cmd):
@@ -302,15 +318,20 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.run('M140 S0')
         self.soak(bed,skip)
         self.note('Хоуминг и выравнивание')
+        self.lab.hook('before_home')
         self.home_and_level()
+        self.lab.hook('after_level')
+        self.lab.stability(bed,skip)
         if self.p['double']:
             self.prepare(eddy=self.p['tap'] and not self.p['sensor'])
+        self.lab.hook('after_wipe')
         self.info.update(self.readings_now())
         self.info['nozzle']=round(self.status('extruder')['temperature'],2)
         if self.p['tap']:
             driver(self.p).zero(self)
         self.note('Карта стола')
         self.scan_bed()
+        self.lab.hook("after_mesh")
         self.bucket()
         self.note('Рабочая температура')
         self.wait(hot)
@@ -335,6 +356,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if correction:
             self.run('SET_GCODE_OFFSET Z=%.7f MOVE=0' % correction)
             self.offset = correction
+        self.lab.hook("before_line")
         self.trace_line(report)
         self.run('G90\nG92 E0')
         self.active = True
@@ -348,10 +370,12 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if not paired or not set('xyz') <= set(h['homed_axes']):
             self.note('Нет парного старта или координат · без перемещений')
             return
-        d = self.p['retract']
+        parts=self.lab.p['retracts']
+        d = sum(v[0] for v in parts) if parts else self.p['retract']
         if d and self.status('extruder')['can_extrude']:
-            self.run('SAVE_GCODE_STATE NAME=kpm_e\nM83\nG1 E-%.4f F1500\nM400\n'
-                     'RESTORE_GCODE_STATE NAME=kpm_e MOVE=0' % d)
+            moves=''.join('G1 E-%.4f F%d\n'%(length,speed*60)+('G4 P%d\n'%delay if delay else '')
+                          for length,speed,delay in (parts or [(d,25,0)]))
+            self.run('SAVE_GCODE_STATE NAME=kpm_e\nM83\n'+moves+'M400\nRESTORE_GCODE_STATE NAME=kpm_e MOVE=0')
             self.persist(self.p,d)
         zmax = h['axis_maximum'][2]
         move = self.status('gcode_move')
@@ -360,6 +384,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         target=self.status('extruder')['target']
         first=target if self.p['end_hot'] else self.p['first']
         second=self.p['end_second']
+        targets=tuple(t or target for t,*_ in self.lab.p['stages']) or (first,second)
         if not self.p['finish']:
             why='очистка выключена'
         elif getattr(self,'line_conflict',False):
@@ -370,7 +395,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             why='станция за пределами сервисной зоны'
         elif not target:
             why='нагрев сопла уже выключен'
-        elif not 110 <= second <= first <= target < self.status('configfile')['settings']['extruder']['max_temp']:
+        elif not (110<=targets[-1] and all(x>=y for x,y in zip((target,)+targets,targets))) or not target < self.status('configfile')['settings']['extruder']['max_temp']:
             why='проверьте температуры завершения и уставку сопла'
         elif (abs(origin[2]-self.offset)>.0001 or any(origin[:2]) or
               any(abs(move['gcode_position'][i]-h['position'][i])>.001 for i in (0,1))):
@@ -400,7 +425,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             if not math.isfinite(actual) or actual < top+3.0:
                 why='не подтверждён зазор над деталью'
         if not why and lift >= 4.99:
-            self.prepare(ending=(first,second))
+            self.prepare(ending=targets)
             self.note('Очистка завершена')
         else:
             self.note('Очистка пропущена · '+why)
@@ -435,14 +460,17 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                             self.reset_offset(end_print=paired_end)
 
     def cmd_START(self,cmd):
+        self.lab.stop_cooling()
         if hasattr(self,'eddy') and self.eddy.running():
             raise cmd.error('KPM: Eddy calibration active')
         self.execute(lambda:self.run_start(cmd))
 
     def cmd_END(self,cmd):
+        paired=self.active
         try:
             self.execute(lambda:self.end(cmd),True)
             self.after_air()
+            self.lab.after(paired)
         except Exception:
             self.stop_air()
             raise
@@ -484,6 +512,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.ending = False
 
     def cmd_TAP_TEST(self,cmd):
+        self.lab.allow_contact()
         self.manual('tap',cmd)
 
 

@@ -203,6 +203,8 @@ class Eddy:
         self.require(not m.active and not self.optional('virtual_sdcard').get('is_active')
                      and not self.optional('pause_resume').get('is_paused'),'Printer busy')
         a=cmd.get('ACTION').upper()
+        if a in ('GUESS','REFINE','VERIFY','CONTACT') or (a in ('DRIFT','TEST') and cmd.get_int('TAP',0)):
+            m.lab.allow_contact()
         s=self.snapshot()
         self.require(not m.p['sensor'] and s and a in s['allowed'],'Eddy command unavailable')
         self.require(cmd.get('SESSION')==self.session and cmd.get_int('SEQ')==self.seq

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0 · Beta
+
+- Add KPM Lab with health trends, per-plate mesh references, adaptive refinement and optional probe checks.
+- Add supervised thermal measurements, interpolated trim, plate limits, preparation hooks and end recipes.
+- Add a browser XY simulator, cooling monitor, optional QUIET_SHUTDOWN handoff and a filtered diagnostic export.
+- See [setup and test procedure](docs/LAB.md). Extra motion, heat and shutdown are opt-in.
+
 ## 0.14.2 · Beta
 
 - Local Eddy Tap accepts up to 0.010 mm of XY rounding from the planned center. All three contacts must agree with the final XY within 0.001 mm. The adaptive mesh uses the verified position.

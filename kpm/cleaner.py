@@ -160,11 +160,11 @@ class Cleaner:
 
     def prepare(self, ending=None, eddy=False):
         if ending:
-            first,second=ending
+            second=ending[-1]
         else:
             first = 180 if self.clean is None else self.clean
             second=second_wipe(self.p,self.source if self.clean is not None else None)
-        for i,t in enumerate((first, second)):
+        for i,t in enumerate(ending or (first, second)):
             self.bucket(local=i>0)
             if ending:
                 self.run('G1 Z%.3f F300\nM400' % self.p['clearance'])
@@ -172,7 +172,16 @@ class Cleaner:
                     raise self.g.error('KPM: уставка сопла снижена во время завершения')
             self.note('Очистка · %s °C' % t)
             self.wait(t)
-            self.wipe(parked=True)
+            if ending and self.lab.p['stages']:
+                _,pattern,speed,cycles=self.lab.p['stages'][i]
+                old=self.p
+                try:
+                    self.p=dict(old,pattern=pattern)
+                    self.wipe(parked=True,speed=speed,cycles=cycles)
+                finally:
+                    self.p=old
+            else:
+                self.wipe(parked=True)
         target=self.p['eddy_temp'] if eddy else self.p['second']
         if not ending and second!=target:
             self.bucket(local=True)

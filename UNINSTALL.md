@@ -31,6 +31,6 @@ bash uninstall.sh --apply && sudo systemctl restart klipper
 sudo systemctl restart moonraker
 ```
 
-The tool backs up changes under ~/kpm-backup-… and removes verified KPM modules or links, kpm.html, the macro example, its installation record and the standard KPM menu item. Check custom navigation entries manually. Printer configs, unrelated menu items, kpm.json, kpm.json.stats, print files, source checkout and backups remain. Do not delete the checkout while links are active.
+The tool backs up changes under ~/kpm-backup-… and removes verified KPM modules or links, kpm.html, the macro example, its installation record and the standard KPM menu item. Check custom navigation entries manually. Printer configs, unrelated menu items, kpm.json, kpm.json.stats, kpm.json.lab, kpm.json.lab.history, print files, source checkout and backups remain. Do not delete the checkout while links are active.
 
 6. Hard-refresh Mainsail. Verify Ready, inspect HELP and test your restored homing, leveling and first layer under supervision. Archive the checkout and retained settings only afterwards. If startup fails, check klippy.log and active includes. To roll back, reinstall the same version in the same mode, restore the saved config and restart services. See changes.json in the backup directory.

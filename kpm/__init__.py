@@ -1,1 +1,1 @@
-"""KPM 0.14.2 for Klipper."""
+"""KPM 0.15.0 for Klipper."""

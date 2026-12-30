@@ -323,3 +323,14 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #eddy details{margin-bottom:12px}
 #eddy summary{cursor:pointer;color:var(--accent)}
 @media(max-width:850px){.ecgrid{grid-template-columns:100%}#eddy>.ecbar{top:0}#eddy .ecbar h1{font-size:18px}}
+#health{min-width:0}#health section{padding:18px;border:1px solid var(--line);border-radius:12px}
+#health .labrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#health label{display:flex;gap:6px;flex-direction:column;align-items:flex-start;color:inherit;font-size:13px}
+#health input:not([type=checkbox]),#health select{width:auto;max-width:100%;min-width:80px;padding:8px}
+#health input[type=number]{width:104px}#health button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#health p,#health pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#health pre{max-height:300px;overflow:auto;padding:12px;background:#8194aa11}
+#health canvas,#health svg{width:100%;max-width:720px;display:block;margin:auto;touch-action:none}
+#health h3{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+#health #labState,#health #labMessage{color:var(--accent)}#health input[type=range]{flex:1}
+#health .labwarn{color:#d98a22}#health #labActions{margin-top:26px}

@@ -106,7 +106,20 @@ class Hardware:
             script.append(leveling+(sensor.level_args if opt!=3 else ''))
             if opt!=3:
                 script.append(first if custom else sensor.rehome)
-        self.run('\n'.join(script+['G90','M400']))
+        self.lab.collecting=True
+        try:
+            self.run('\n'.join(script+['G90','M400']))
+        finally:
+            self.lab.collecting=False
+        for key,z in (self.info.get('drives') or [{}])[0].items():
+            old=[x['drives'][0][key] for x in self.book['runs'][-20:]
+                 if x.get('drives') and key in x['drives'][0] and x.get('ok')]
+            if len(old)>=3:
+                import statistics
+                delta=z-statistics.median(old)
+                if abs(delta)>.1:
+                    self.info.setdefault('drive_alert',{})[key]=round(delta,5)
+                    self.g.respond_info('KPM: Z%s delta %+.4f'%(key,delta))
         self.homed()
         if not self.levelled():
             raise self.g.error('KPM: QGL или Z Tilt не применён')

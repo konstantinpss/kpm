@@ -14,6 +14,8 @@ from .settings import resolve_trim
 
 class Cycle:
     def init_cycle(self):
+        from .lab import Lab
+        self.lab=Lab(self)
         self.catalog=None
         self.fan_map=None
         self.book={'runs':[],'brush':0,'mm':0.,'purged':0.,'hours':0.}
@@ -175,7 +177,7 @@ class Cycle:
             else:
                 self.g.respond_info('KPM: локальный Tap недоступен · штатная точка')
         xy=self.local_ref or ref
-        self.area=ft.grid(dict(p,ref_x=xy[0],ref_y=xy[1]),b,reg,algorithm)
+        self.area=ft.grid(dict(p,pitch=self.lab.density(),ref_x=xy[0],ref_y=xy[1]),b,reg,algorithm)
         if not self.area:
             self.local_ref=None
             if p['adaptive']:
@@ -236,6 +238,13 @@ class Cycle:
                     raise self.g.error('KPM: нет корректной карты')
                 return
             self.info.update(data,scans=i+1)
+            if not p['sensor'] and self.lab.p['verify'] and data['spike']>self.lab.p['alert']:
+                if not i:
+                    self.lab.verify_spot(self.status('bed_mesh'))
+                    continue
+                raise self.g.error('KPM: persistent mesh spike')
+            if p['history'] and (i or not p['guard'] or (data['span']<=p['span_max'] and data['spike']<=p['spike_max'])):
+                self.lab.snapshot(self.status('bed_mesh'),data)
             if not p['guard'] or (data['span']<=p['span_max'] and data['spike']<=p['spike_max']):
                 return
             if not i:
@@ -299,6 +308,7 @@ class Cycle:
                 mat=ft.material(self.p,detected if detected in ('ABS','PLA','PETG') else '')
                 self.p=ft.effective(self.p,mat)
             self.g.respond_info('KPM: профиль '+(mat or 'Общий'))
+            self.lab.select(cmd)
             self.info.update(material=mat or 'Общий',tap_temp=self.p['eddy_temp'] if self.p['tap'] and not self.p['sensor'] else self.p['second'])
             self.planning(r)
             self.start(cmd,r,skip)
@@ -330,6 +340,9 @@ class Cycle:
         mat=self.info.get('material','').lower()
         if self.p['tap'] and (self.catalog or self.p.get(mat+'_own')):
             source='профиль '+mat.upper()
+        if self.configured is not None and self.p['tap'] and (self.lab.runplate or self.lab.p['apply']):
+            mm=self.lab.trim(hot,mm)
+            source='KPM Lab'
         report('KPM: EXTRUDER=%g °C · %s · Z=%+.3f мм'%(hot,source,mm))
         return mm
 

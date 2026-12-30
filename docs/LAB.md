@@ -1,0 +1,64 @@
+# KPM Lab
+
+[English](#english) · [README](../README_RU.md)
+
+## Первое включение
+
+1. Установите Python-модуль и панель одной версии по [инструкции](UPDATES.md). Обновите страницу. При работе через Git проверьте, что загружена версия из обновлённого каталога. Рабочие макросы принтера установщик автоматически не заменяет.
+2. Выполните `KPM_CHECK` и `KPM_STATUS`. Сверьте пределы осей, координаты стола, корзины, щётки и габариты головы. Сохраните основную форму отдельно. Новые автоматические операции отключены. Запись карт следует основной настройке истории.
+3. Откройте «Анализ», выберите файл, выполните проверку, затем откройте «KPM Lab → Симуляция». Кнопка воспроизведения и ползунок показывают маршрут XY. Цветные зоны показывают деталь, голову и включённую в расчёт балку. Схема иллюстрирует этапы, не воспроизводит каждую команду принтера. Она не доказывает отсутствие столкновений. Для проверки хода на пустом столе используйте предусмотренный в KPM сухой проход.
+4. Выполните обычную пробную печать без новых опций. Проверьте разделы «Здоровье», «Карты» и «Диагностика». Первый запуск может не дать всех графиков. Добавляйте по одной функции и проверяйте повторную печать, отмену и отказ датчика на симуляторе.
+5. Сохранение лаборатории использует файлы `kpm.json.lab` и `kpm.json.lab.history` рядом с основными настройками. При нестандартном settings_path суффиксы добавляются к нему. Экспорт основной формы эти файлы не включает. В режиме file:// настройки лаборатории хранятся в этом браузере, команды принтеру недоступны.
+
+## Здоровье и карта
+
+- На графике приводов видна первая поправка каждого мотора за цикл по сообщениям QGL или Z Tilt. Отклонение свыше 0,1 мм от медианы минимум трёх успешных запусков из последних 20 служит поводом проверить механику. Сравнивайте одинаковые условия выравнивания. Без ожидаемого формата сообщения график останется пустым.
+- Разброс Tap, наклоны X и Y, ресурс щётки и фильтров помогают сопоставлять запуски. Наклон зависит от области сетки. Тест подхода делает восемь бесконтактных измерений Eddy. Четыре из них получены в центре после подхода с разных сторон. Разность высот не даёт прямой оценки люфта XY.
+- Проверка прогрева после выравнивания измеряет одну точку обычным Eddy. По умолчанию размах не более 0,005 мм за 300 секунд при температуре стола в пределах 2 °C от цели. На таймауте запуск останавливается. Однократный пропуск выдержки пропускает и эту проверку.
+- Хранятся 20 последних карт и отдельные эталоны по ID пластины. Сравнение использует билинейную интерполяцию на пересечении карт. Серые или пустые области не измерены. На графике разности виден и возможный сдвиг нуля. Для предупреждения о локальном возвышении вычитается медиана разностей. Это повод осмотреть поверхность. Загрязнение автоматически не подтверждается.
+- При повышенном перепаде последней карты пластины шаг адаптивной сетки сокращается на 35% с ограничениями числа узлов. Проверка выброса обычным Eddy выполняет три замера, затем один повторный скан. Нестабильная точка или повторный выброс прерывают старт. Данные не подменяются. Уплотнение, сигнал об отличии от эталона и проверка выброса используют общий настраиваемый порог.
+
+## Пластины и температурная поправка
+
+Можно завести до 12 пластин. Сначала задайте уникальный ID латиницей и предел уставки стола, затем выберите профиль. Отсутствие профиля сохраняет обычное поведение. При запрете Tap отключите его и в основных настройках, иначе запуск будет остановлен. Ограничения относятся к циклу KPM. Прямые команды Klipper и отдельный нагрев ими не ограничиваются.
+
+Для выбора из слайсера перенесите строку вызова из [kpm_print.cfg](../kpm_print.cfg) в существующий PRINT_START. Не дублируйте секцию. Пример с созданным ID PEI
+
+```gcode
+PRINT_START BED=90 EXTRUDER=240 PLATE=PEI
+```
+
+Проверить расчёт без нагрева можно командой `KPM_Z_PREVIEW EXTRUDER=240 PLATE=PEI`. При включённом Tap поправка пластины заменяет поправку материала или диапазона. Без Tap она равна нулю. Значения из лаборатории учитываются при запуске, предварительный расчёт основной формы может показывать базовую поправку.
+
+1. Для измерений Eddy используйте пустую тестовую пластину, чистое сопло без филамента, проверенную геометрию станции и откалиброванный датчик. Прогрейте стол и дождитесь стабильности. Выполните G28, выравнивание, повторный G28 Z и BED_MESH_CLEAR. Проверьте нулевые смещения. Между точками сохраняйте ту же базу Z.
+2. В «Поправке Z» введите через запятую температуры 110–260 °C ниже max_temp хотэнда. Запускайте по одной под наблюдением. Нагрев идёт над корзиной. Выше 180 °C возможно повреждение покрытия. При подтекании, ошибках касания или деформации прервите опыт. Сопло после замера отключается, стол остаётся нагретым.
+3. Переносите медианы только одной сопоставимой серии. Это суммарное смещение системы, включая датчик и стол. График показывает точки в порядке строк. Отсортируйте таблицу по температуре. Проверьте знак и первый слой до включения. Таблица общая для всех пластин.
+4. KPM добавляет к базовой поправке разность Z при печати и Z при Tap по линейной интерполяции. Итог ограничен ±0,15 мм. Обе температуры должны находиться внутри диапазона. Для печати при 262 °C оставьте кривую выключенной. Сохраните проверенную постоянную поправку или температурные диапазоны.
+
+## Конструктор и завершение
+
+Обязательные стадии идут в фиксированном порядке. Переключатели стадий изменяют основную форму. Выбор вставок сохраняется кнопкой лаборатории. Пять мест принимают существующие макросы KPM_HOOK_* из конфигурации. Используйте только проверенные короткие сообщения или индикацию. Содержимое макросов не изолировано. Проверка положения и уставок после выполнения не предотвращает опасную команду внутри макроса.
+
+Пустые списки оставляют штатный ретракт и очистку. Возможны до пяти шагов в каждом списке. Суммарный ретракт до 3 мм, задержка в миллисекундах. Первая температура 0 означает текущую уставку. Далее разрешено только снижение или удержание до 110 °C включительно. Убедитесь, что слайсер не выключает нагрев перед PRINT_END. Для очистки нужны включённый основной переключатель и успешная проверка маршрута.
+
+Контроль охлаждения запускается только после парного завершения печати файла. Уставки нагрева должны быть нулевыми. При заданной вытяжке назначьте Exhaust и длительность. Этот режим заменяет штатную постфильтрацию. Отмена, активный нагрев или новый запуск прекращают ожидание. Жёсткий таймаут 150 минут. При превышении заданных температур по истечении времени выключения не будет.
+
+Сначала проверьте режим без выключения. Для отмены ожидания используйте `KPM_LAB ACTION=STOP`. Опция выключения вызывает установленный пользователем QUIET_SHUTDOWN после подтверждения завершения, времени, температуры и простоя. Проверьте свой макрос отдельно. После вызова управление передано ему. Команда остановки лаборатории уже не отменяет макрос. Сам KPM не коммутирует питание.
+
+## Диагностика
+
+Отчёт JSON содержит версии, пределы, выбранные измерения, проверяемые имена стандартных макросов, длительности и разрешённые названия операций. Исходный журнал, пути, имена файлов и аргументы команд исключены. Перед передачей проверьте файл. Время операций включает ожидания команд и не всегда равно длительности физического перемещения.
+
+## English
+
+Install matching backend and UI builds. Run KPM_CHECK and verify geometry on an empty machine before enabling new actions. Analyze a G-code file and open Simulation for an approximate XY route. This preview omits Z, print moves and custom macros. Never rely on it as collision clearance. Save main stage switches in the main form. Save Lab options separately. Back up the .lab and .lab.history files beside settings_path. Offline mode uses browser storage only.
+
+Health shows initial QGL or Z Tilt adjustments, Tap spread, brush and filter counters. Directional probing compares four Z readings after opposite approaches, not XY backlash. Optional non-contact Eddy soak requires a stable full window and bed temperature within 2 °C. Skipping soak also skips this check. Compare the last 20 meshes by overlap, or set a per-plate reference. The plot includes any datum shift. Inspect local rises. Optional adaptive refinement reduces pitch by 35% after a high span. Optional Eddy spike verification probes three times and rescans once. Unstable or persistent anomalies stop startup.
+
+Create a plate ID, bed setpoint limit, Tap permission, Tap temperature and trim. Disable Tap in main settings if prohibited. Use the updated PRINT_START line in kpm_print.cfg for optional PLATE=PEI. Verify with KPM_Z_PREVIEW EXTRUDER=240 PLATE=PEI. Trim replaces material trim when Tap is active. Direct Klipper commands remain outside the profile.
+
+For supervised tests, unload filament, clean the nozzle and use a spare plate. Confirm bucket travel and Eddy calibration, stabilize the bed, home, level, rehome Z, clear the mesh and check zero offsets. Measure one temperature at a time without changing the datum. Above 180 °C the nozzle can damage PEI. Nozzle heating stops after each measurement. Bed heat stays on. Use medians from one session in increasing temperature order. Results include machine and sensor drift. Verify the first layer before enabling the global curve. It adds interpolated Z(print) minus Z(Tap) to trim. Both temperatures must be covered within 110–260 °C. Absolute final trim must be at most 0.15 mm. Leave the curve off at 262 °C.
+
+Use trusted signal-only KPM_HOOK_* macros in the five fixed slots. Macros are not sandboxed. Empty end recipes keep existing behavior. Use up to five retract steps totaling at most 3 mm and five wipes with non-increasing targets. First target 0 uses the current target. Main cleaning and route checks still apply.
+
+Test cooling without shutdown first. A nonzero exhaust replaces normal post-filtering until both time and temperatures qualify. Cancel with KPM_LAB ACTION=STOP. Only a paired completed file can trigger the optional user-supplied QUIET_SHUTDOWN macro. Once invoked it owns cancellation. Lab times out after 150 minutes. Inspect the local JSON report before sharing. It excludes raw logs, paths, filenames and command arguments.
