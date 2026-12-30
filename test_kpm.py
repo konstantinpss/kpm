@@ -103,7 +103,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(new[k]==v for k,v in old.items()))
         self.assertFalse(any(new[k] for k in ('soak','adaptive','guard','material','air','alternate','line_mode')))
         for patch in [dict(line_mode=5,hotwipe=False),dict(window_s=60,soak_min=1),
-                      dict(abs_z=-.136),dict(pla_tap=160,first=165)]:
+                      dict(abs_z=-.136),dict(pla_tap=261)]:
             with self.assertRaises(ValueError):
                 validate(dict(new,**patch))
 
@@ -735,6 +735,60 @@ class Tests(unittest.TestCase):
         self.assertIn('BED_MESH_CALIBRATE',m.log)
         self.assertFalse(any('CONTACT' in x or 'TOUCH_HOME' in x for x in m.log))
 
+    def test_hot_eddy_limits(self):
+        m=self.m
+        notices=[]
+        m.g.respond_info=notices.append
+        for temp in (110,160,180,181,260):
+            m.p['eddy_temp']=temp
+            validate(m.p)
+            notices.clear()
+            m.check()
+            self.assertEqual(any('ВНИМАНИЕ' in n for n in notices),temp>180)
+        for temp in (109,261,180.5):
+            with self.assertRaises(ValueError):validate(dict(m.p,eddy_temp=temp))
+        m.state['configfile']['settings']['extruder']['max_temp']=260
+        with self.assertRaises(ValueError):m.check()
+        self.assertFalse(m.log)
+
+    def test_hot_eddy_cycle(self):
+        m=self.m
+        m.p.update(eddy_temp=260,first=180,second=150)
+        m.cmd_START(m.command())
+        heat=m.log.index('M104 S260.00')
+        self.assertLess(m.log.index('M104 S150.00'),heat)
+        self.assertLess(heat,m.log.index('PROBE METHOD=tap SAMPLES=1'))
+        self.assertEqual(m.info['tap_temp'],260)
+        self.assertEqual(m.warm,148)
+        self.assertEqual(m.clean,179)
+        m.log.clear()
+        m.cmd_END(m.command())
+        self.assertNotIn('M104 S260.00',m.log)
+        self.assertIn('M104 S180.00',m.log)
+        self.assertIn('M104 S150.00',m.log)
+
+    def test_hot_eddy_profile(self):
+        m=self.m
+        m.p.update(material=4,abs_tap=240,eddy_temp=150)
+        m.cmd_START(m.command())
+        self.assertEqual(m.info['tap_temp'],240)
+        self.assertIn('M104 S240.00',m.log)
+        self.assertEqual(m.p['eddy_temp'],150)
+        self.assertEqual(m.p['second'],150)
+
+    def test_hot_eddy_off(self):
+        m=self.m
+        m.p.update(tap=False,eddy_temp=260,material=4,abs_tap=240)
+        m.cmd_START(m.command())
+        self.assertNotIn('M104 S260.00',m.log)
+        self.assertNotIn('M104 S240.00',m.log)
+        self.assertFalse(any('METHOD=tap' in line for line in m.log))
+
+    def test_old_eddy_temperature(self):
+        p=dict(self.m.p,second=142)
+        del p['eddy_temp']
+        self.assertEqual(migrate(p)['eddy_temp'],142)
+
     def test_hot_clean(self):
         m=self.m
         m.p.update(clean_pct=100,clean2_pct=100)
@@ -988,6 +1042,11 @@ class Tests(unittest.TestCase):
                  z=.135,tap=145,soak=True,target=34,nevermore=50,evenmore=0,exhaust=-1)
         book=dict(mode=1,rows=[mat,dict(mat,name='Лето',match='',use=True,simple=True,z=.065)])
         catalog.validate(book,m.p)
+        hotbook=dict(mode=2,rows=[dict(mat,tap=260)])
+        catalog.validate(hotbook,m.p)
+        hotp,_=catalog.apply(m.p,hotbook,262)
+        self.assertEqual((hotp['eddy_temp'],hotp['second']),(260,150))
+        with self.assertRaises(ValueError):catalog.validate(dict(mode=2,rows=[dict(mat,tap=261)]),m.p)
         self.assertEqual(catalog.apply(m.p,book,240,'PETG','ПЭТГ · 0.4')[0]['trim'],.135)
         self.assertEqual(catalog.apply(m.p,book,240,'PLA')[0]['trim'],.065)
         self.assertEqual(catalog.apply(m.p,book,241,'PLA')[0]['trim'],0)
@@ -1070,6 +1129,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.13.0')
+        self.assertEqual(state['version'],'0.13.1')
 
 if __name__=='__main__':unittest.main()

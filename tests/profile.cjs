@@ -12,7 +12,7 @@ c.global=c
 (async()=>{
 let run=create('file:')
 await run(`
-await sync();assert(online);assert(demo);assert.equal(Object.keys(defaults).length,133)
+await sync();assert(online);assert(demo);assert.equal(Object.keys(defaults).length,134)
 assert.equal(library.rows.length,8)
 const oldConfig={...defaults}
 for(const k of deviceKeys)delete oldConfig[k]

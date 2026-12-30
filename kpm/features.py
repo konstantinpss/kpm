@@ -43,7 +43,7 @@ for mat in ('pla','petg','abs'):
     g=mat.upper()
     add(g,mat+'_soak','Ожидать прогрева',False)
     add(g,mat+'_target','Цель камеры',0,0,65,1,'°C')
-    add(g,mat+'_tap','Температура Tap',150,110,160,1,'°C','Вторая очистка и Tap. Настройки порога касания остаются прежними.')
+    add(g,mat+'_tap','Температура Tap',150,110,260,1,'°C','Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.')
     add(g,mat+'_own','Своя поправка Z',False,helptext='Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.')
     add(g,mat+'_z','Поправка Z',0.,-.15,.15,.005,'мм')
 for g in ['Общий','PLA','PETG','ABS']:
@@ -66,9 +66,17 @@ def check(p):
         raise ValueError('Для корзины нужна горячая протирка')
     if p['line_width']<p['line_height']:
         raise ValueError('Ширина линии меньше высоты')
-    for m in ['pla','petg','abs']:
-        if p['first'] < p[m+'_tap']+10:
-            raise ValueError('Проверьте температуру второй очистки '+m.upper())
+
+
+def profile_temperature(q,temp):
+    # Legacy profiles also controlled the second pre-wipe. Never propagate
+    # a hot contact target to a wipe, preheat or non-Eddy driver.
+    if temp<=160:
+        q['second']=temp
+    elif q['sensor'] and q['tap']:
+        q['second']=temp  # rejected by the native preflight before heat or motion
+    if not q['sensor']:
+        q['eddy_temp']=temp
 
 def material(p, detected=''):
     return ('',detected,'PLA','PETG','ABS')[p['material']]
@@ -77,7 +85,8 @@ def effective(p,m):
     q=p.copy()
     if m:
         k=m.lower()+'_'
-        q.update(second=p[k+'tap'],soak=p[k+'soak'],chamber=p[k+'target'])
+        profile_temperature(q,p[k+'tap'])
+        q.update(soak=p[k+'soak'],chamber=p[k+'target'])
         if p[k+'own']:
             q['trim']=p[k+'z']
             for i in range(1,6):

@@ -24,11 +24,11 @@ function verifyBook(b,v){
   if(!name||seen.has(name)||typeof r.match!=='string'||[r.name,r.match].some(x=>x.length>80||/[\x00-\x1f]/.test(x)))throw Error('Задайте каждому профилю уникальное название до 80 символов.');
   seen.add(name);
   if(['use','own','simple','soak'].some(k=>typeof r[k]!=='boolean'))throw Error('Неверные флаги профиля.');
-  for(const [k,min,max] of [['lo',180,500],['hi',180,500],['target',0,65],['tap',110,160],['nevermore',-1,100],['evenmore',-1,100],['exhaust',-1,100]]){
+  for(const [k,min,max] of [['lo',180,500],['hi',180,500],['target',0,65],['tap',110,260],['nevermore',-1,100],['evenmore',-1,100],['exhaust',-1,100]]){
    if(!Number.isInteger(r[k])||r[k]<min||r[k]>max)throw Error('Проверьте поле '+k+' в «'+r.name+'».')
   }
   if(!Number.isFinite(r.z)||Math.abs(r.z)>.15||Math.abs(r.z*200-Math.round(r.z*200))>1e-6)throw Error('Проверьте Z в «'+r.name+'». Шаг 0,005 мм.');
-  if(!r.simple&&v.first<r.tap+10)throw Error('Температура Tap слишком высокая в «'+r.name+'».');
+  if(!r.simple&&v.sensor&&v.tap&&r.tap>160)throw Error('Выше 160 °C только для Eddy Tap.');
   if(r.use){
    const other=ranges.find(x=>r.lo<=x.hi&&r.hi>=x.lo);
    if(r.lo>r.hi)throw Error('Перепутаны границы «'+r.name+'».');
@@ -87,11 +87,14 @@ function renderBook(expanded=-1){
    if(type==='checkbox')inp.checked=r[k];else inp.value=r[k];
    if(type==='number'){inp.min=min;inp.max=max;inp.step=step}
    if(type==='text')inp.maxLength=80;
+   const risk=k==='tap'?node('small',translate(heatRisk),'hint warn'):null;
+   if(risk){risk.hidden=r.tap<=180;risk.setAttribute('role','alert')}
    inp.oninput=e=>{
+    if(risk)risk.hidden=!(inp.valueAsNumber>180);
     e.stopPropagation();r[k]=type==='checkbox'?inp.checked:type==='number'?inp.valueAsNumber:inp.value;
     refresh();if(k==='name'){if(mirror)mirror.value=r.name;updatePick()}if(k==='use'&&!r.simple)renderBook(i);changeBook()
    };
-   wrap.append(inp);fields.append(wrap)
+   wrap.append(inp);if(risk)wrap.append(risk);fields.append(wrap)
   }
   field('name','Название','text');
   if(!r.simple)field('match','Имя в OrcaSlicer','text',0,0,1,'Точное имя filament_settings_id или filament_type. Пустое поле использует название профиля.');
@@ -100,7 +103,7 @@ function renderBook(expanded=-1){
   if(!r.simple)field('own','Своя поправка Z','checkbox');
   field('z','Поправка, мм','number',-.15,.15,.005,'Плюс поднимает сопло. Учитывается с Eddy Tap.');
   if(!r.simple){
-   field('tap','Второй проход, °C','number',110,160);field('soak','Выдержка','checkbox');field('target','Камера, °C','number',0,65);
+   field('tap','Температура касания, °C','number',110,260);field('soak','Выдержка','checkbox');field('target','Камера, °C','number',0,65);
    for(const k of ['Nevermore','Evenmore','Exhaust'])field(k.toLowerCase(),(k==='Evenmore'?'Evermore':k)+', %','number',-1,100,1,'−1 сохраняет управление Klipper.')
   }
   const actions=node('div',null,'jump');

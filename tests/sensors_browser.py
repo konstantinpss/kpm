@@ -27,3 +27,36 @@ with sync_playwright() as pw:
         assert p.is_visible('#tolerance')==(sensor=='0')
     assert not errors,errors
     print('PASS two hot wipes, Z limits and sensor controls')
+    p.fill('#eddy_temp','180')
+    assert not p.is_visible('#eddyHeatWarning')
+    for t in (181,260):
+        p.fill('#eddy_temp',str(t))
+        assert p.is_visible('#eddyHeatWarning') and 'PEI' in p.inner_text('#eddyHeatWarning')
+    p.fill('#eddy_temp','261')
+    assert not p.evaluate("$('eddy_temp').checkValidity()")
+    p.fill('#eddy_temp','260')
+    dialogs=[]
+    def dismiss(d):
+        dialogs.append(d.message)
+        d.dismiss()
+    p.on('dialog',dismiss)
+    p.click('#save')
+    assert dialogs and '260' in dialogs[-1] and 'PEI' in dialogs[-1],dialogs
+    assert p.evaluate('dirty')
+    p.select_option('#lang','en')
+    assert 'Warning' in p.inner_text('#eddyHeatWarning')
+    p.click('[data-tab=materials]')
+    p.locator('#catalogRows details summary').first.click()
+    field=p.locator('#catalogRows input[max="260"]').first
+    field.fill('181')
+    assert p.locator('#catalogRows [role=alert]').first.is_visible()
+    field.fill('180')
+    assert not p.locator('#catalogRows [role=alert]').first.is_visible()
+    assert not errors,errors
+    p.remove_listener('dialog',dismiss)
+    p.on('dialog',lambda d:d.accept())
+    p.click('#save')
+    p.wait_for_function('!dirty')
+    assert p.evaluate('live.settings.eddy_temp')==260
+    assert p.evaluate('live.settings.second')==150
+    print('PASS 180/181/260/261 °C, cancellation and material warnings')

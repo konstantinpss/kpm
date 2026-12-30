@@ -156,9 +156,9 @@ class Cleaner:
         self.source = hot
         self.warm, self.clean = temperatures(self.p,hot)
         self.g.respond_info('KPM: G-code %.1f C, preheat %d C, wipe %d C, Tap %d C'
-                            % (hot,self.warm,self.clean,self.p['second']))
+                            % (hot,self.warm,self.clean,self.p['eddy_temp'] if self.p['tap'] and not self.p['sensor'] else self.p['second']))
 
-    def prepare(self, ending=False):
+    def prepare(self, ending=False, eddy=False):
         first = self.p['first'] if ending or self.clean is None else self.clean
         second=self.p['second'] if ending else second_wipe(self.p,self.source if self.clean is not None else None)
         for i,t in enumerate((first, second)):
@@ -168,8 +168,9 @@ class Cleaner:
             self.note('Очистка · %s °C' % t)
             self.wait(t)
             self.wipe(parked=True)
-        if not ending and second!=self.p['second']:
+        target=self.p['eddy_temp'] if eddy else self.p['second']
+        if not ending and second!=target:
             self.bucket(local=True)
-            self.note('Охлаждение перед измерением Z')
-            self.wait(self.p['second'])
+            self.note('Температура Eddy Tap' if target>second else 'Охлаждение перед измерением Z')
+            self.wait(target)
 

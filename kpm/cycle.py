@@ -299,7 +299,7 @@ class Cycle:
                 mat=ft.material(self.p,detected if detected in ('ABS','PLA','PETG') else '')
                 self.p=ft.effective(self.p,mat)
             self.g.respond_info('KPM: профиль '+(mat or 'Общий'))
-            self.info.update(material=mat or 'Общий',tap_temp=self.p['second'])
+            self.info.update(material=mat or 'Общий',tap_temp=self.p['eddy_temp'] if self.p['tap'] and not self.p['sensor'] else self.p['second'])
             self.planning(r)
             self.start(cmd,r,skip)
             self.info.update(ok=True,offset=self.offset)

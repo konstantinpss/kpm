@@ -1,5 +1,6 @@
 """Named profiles. No profile text is interpolated into G-code."""
 import math
+from .features import profile_temperature
 
 FIELDS=('soak','target','tap','own','z','nevermore','evenmore','exhaust')
 def validate(book,p):
@@ -25,12 +26,10 @@ def validate(book,p):
         for k in ('own','soak','simple','use'):
             if type(r[k])!=bool:
                 raise ValueError('Ожидался переключатель '+k)
-        for key,lo,hi in [('lo',180,500),('hi',180,500),('target',0,65),('tap',110,160),
+        for key,lo,hi in [('lo',180,500),('hi',180,500),('target',0,65),('tap',110,260),
                           ('nevermore',-1,100),('evenmore',-1,100),('exhaust',-1,100)]:
             if type(r[key])!=int or not lo<=r[key]<=hi:
                 raise ValueError('Проверьте '+key)
-        if not r['simple'] and r['tap']+10>p['first']:
-            raise ValueError('Высокая температура второй очистки')
         z=r['z']
         if type(z) not in (float,int) or not -.15<=z<=.15 or abs(z*200-round(z*200))>1.e-6:
             raise ValueError('Проверьте поправку Z')
@@ -62,7 +61,8 @@ def apply(p,book,hot,material='',preset=''):
     if not r:
         return q,''
     if not r['simple']:
-        q.update(second=r['tap'],soak=r['soak'],chamber=r['target'])
+        profile_temperature(q,r['tap'])
+        q.update(soak=r['soak'],chamber=r['target'])
         for key in ('nevermore','evenmore','exhaust'):
             q['base_'+key]=r[key]
     fallback=next((x for x in book['rows'] if x['simple'] and x['use'] and x['lo']<=hot<=x['hi']),None)

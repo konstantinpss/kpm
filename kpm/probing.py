@@ -3,10 +3,19 @@ import statistics
 
 
 class Probing:
+    def check_eddy_heat(self,p):
+        target=p['eddy_temp']
+        maximum=self.status('configfile')['settings']['extruder']['max_temp']
+        if not 110<=target<=260 or target>=maximum:
+            raise self.g.error('KPM: температура Eddy Tap вне допустимого диапазона хотэнда')
+        if target>180:
+            self.g.respond_info('KPM: ВНИМАНИЕ! Eddy Tap %d °C. Риск повреждения PEI, подтекания и ошибки Z.'%target)
+
     def check_tap(self,p=None):
         p=p or self.p
         if p['sensor']!=0:
             raise self.g.error('KPM: для этой команды нужен Eddy')
+        self.check_eddy_heat(p)
         refxy=(p['ref_x'],p['ref_y'])
         if not (p['bed_x']<=refxy[0]<=p['bed_x']+p['bed_w'] and
                 p['bed_y']<=refxy[1]<=p['bed_y']+p['bed_d']):
@@ -28,13 +37,15 @@ class Probing:
     def tap(self, test=False):
         self.check_tap()
         tx,ty=self.contact_point()
+        target=self.p['eddy_temp']
         for attempt in range(self.p['retries']+1):
             self.note('Eddy Tap · серия %d' % (attempt+1))
             self.lift()
             self.run('G1 X%g Y%g F6000\nM400'%(tx,ty))
             self.samples = []
             for i in range(3):
-                if abs(self.status('extruder')['temperature']-self.p['second']) > 3:
+                heater=self.status('extruder')
+                if not (abs(heater['temperature']-target)<=3 and abs(heater['target']-target)<.1):
                     raise self.g.error('KPM: температура Tap вне допуска')
                 self.run('G1 Z5 F300\nM400\nPROBE METHOD=tap SAMPLES=1\nM400')
                 pos = self.status('probe').get('last_probe_position')
@@ -50,7 +61,7 @@ class Probing:
                 return z
             if test or attempt == self.p['retries']:
                 raise self.g.error('KPM: разброс Tap выше допуска')
-            self.prepare()
+            self.prepare(eddy=True)
 
     def mesh_is_clear(self):
         # Klipper bed_mesh.update_status() uses [[]] when no mesh is loaded.

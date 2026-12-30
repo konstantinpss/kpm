@@ -34,13 +34,14 @@ const tips={
  "double": "Две протирки после выравнивания. Для касания нужны обе. Проверьте допустимую температуру щётки.",
  "hotwipe": "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.",
  "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.",
+ "eddy_temp": "Температура сопла при касании Eddy. Профиль материала имеет приоритет. Не влияет на температуру завершения.",
  "tap": "Eddy использует три касания и медиану. Cartographer Touch и Beacon Contact сами устанавливают ноль. Сначала откалибруйте датчик.",
  "rapid": "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.",
  "tolerance": "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.",
  "retries": "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.",
  "trim": "Применяется после Tap, если температура первого слоя не попала во включённый диапазон. Например, +0,020 мм поднимает сопло на 20 мкм. Отрицательная поправка приближает его к столу.",
  "speed": "Скорость движения по щётке в мм/с. Для проверки высоты командой CLEAN_NOZZLE TEST_Z=5 используется медленный проход со скоростью 5 мм/с.",
- "second": "Температура перед измерением и второго прохода при завершении. На старте профиль материала может менять температуру измерения.",
+ "second": "Базовая температура второго прохода и охлаждения. У Cartographer и Beacon также задаёт температуру касания.",
  "pattern": "Рисунок движения вдоль щётки. На боковой станции основное движение идёт по Y, на передней или задней по X.",
  "cycles":"Один цикл — один зубец зигзага, один проход по прямой, один круг или одна волна. При линейном движении каждый проход меняет направление.",
  "fan": "Мощность обдува детали во время охлаждения сопла. 0 % оставляет естественное охлаждение. Перед проходом по щётке обдув выключается.",
@@ -109,6 +110,7 @@ const blocks=[
 'Хоуминг и выравнивание настраиваются отдельно. Возврат проходит над корзиной перед горячей очисткой.'],
 ['Стол и Eddy Duo',[
 ['tap','Касание соплом',false],
+['eddy_temp','Температура Eddy Tap',150,110,260,1,'°C'],
 ['rapid','Rapid Scan',true,null,null,null,null,'При отключении используется Scan'],
 ['tolerance','Допуск трёх касаний',.01,.003,.03,.001,'мм'],
 ['retries','Повторные серии',2,0,2,1,''],
@@ -116,7 +118,7 @@ const blocks=[
 'Точка привязки из настроек. Положительная поправка поднимает сопло.'],
 ['Профиль очистки',[
 ['speed','Скорость по щётке',40,5,80,1,'мм/с'],
-['second','Измерение Z и вторая очистка в конце',150,110,160,1,'°C'],
+['second','Температура второй очистки',150,110,160,1,'°C'],
 ['pattern','Траектория',0,0,3,1,''],
 ['cycles','Циклов за очистку',4,1,8,1,''],
 ['fan','Обдув при охлаждении',0,0,100,1,'%'],
@@ -155,7 +157,7 @@ const layout=[
  ['grid','Нагрев сопла',['warm_pct','clean_pct','clean2_pct','recover'],'Проценты считаются от температуры первого слоя. Пластик возвращается над корзиной перед горячей протиркой.'],
  ['grid','Стабилизация принтера',['soak','chamber','window_s','swing','soak_min'],'Общие параметры. Выбранный профиль материала может менять выдержку и цель камеры.'],
  ['grid','Очистка перед печатью',['double','hotwipe'],'При включённом Tap двойная очистка обязательна. Параметры щётки общие для всего цикла.'],
- ['grid','Определение нуля Z',['tap','tolerance','retries'],'Eddy Tap · Cartographer Touch · Beacon Contact. Для Cartographer задайте до 147 °C в профиле и для измерения.'],
+ ['grid','Определение нуля Z',['tap','eddy_temp','tolerance','retries'],'Eddy Tap · Cartographer Touch · Beacon Contact. Для Cartographer задайте до 147 °C в профиле и для измерения.'],
  ['grid','Карта стола',['rapid','adaptive','border','pitch','grid_min','grid_max','local_tap'],'Адаптивная карта включает точку привязки Tap. Без подтверждённых границ используется полная карта.'],
  ['grid','Контроль измерений',['guard','span_max','spike_max','drift_max'],'Подозрительная карта проверяется повторно. Отклонение Tap от истории вызывает предупреждение.'],
  ['printFields','Материал и первый слой',['material','trim'],'Приоритет поправок Z при Tap — профиль материала, затем диапазон температуры, затем базовая поправка.'],
@@ -165,7 +167,7 @@ const layout=[
  ['endFields','Ретракт и очистка',['retract','finish','first'],'Ретракт выполняется и при выключенной очистке. Температура второго прохода общая для всего цикла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
  ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
- ['wipeFields','Охлаждение и второй проход',['second','fan','timeout'],'Вторая температура действует при завершении и в общем профиле перед Tap. Профиль материала меняет её только на старте.'],
+ ['wipeFields','Охлаждение и второй проход',['second','fan','timeout'],'Для Eddy температура касания задаётся отдельно в разделе «Подготовка».'],
  ...blocks.slice(4).map(([title,rows,note])=>['measure',title,rows.map(r=>r[0]),note]),
  ['measure','Запас при спуске',['gap'],'Запас вокруг головы. Допуск действует по XY и при проверке высоты балки.'],
  ['advanced','Журнал и обслуживание',['history','brush_limit','filter_limit'],'Статистика доступна в журнале. Команды сброса счётчиков находятся в разделе «Сервис».']
@@ -248,6 +250,10 @@ for(const [dest,title,keys,note] of layout){
   panel.innerHTML='<label for="ztemp">Проверить без нагрева</label><span><input id="ztemp" type="text" inputmode="decimal" value="262" maxlength="7"> °C</span><output id="zResult" aria-live="polite"></output>';
   const names=document.createElement('div');names.id='rangeNames';s.append(names);s.append(panel)
  }
+ if(keys.includes('eddy_temp')){
+  const danger=document.createElement('p');danger.id='eddyHeatWarning';danger.className='hint warn';danger.hidden=true;
+  danger.setAttribute('role','alert');s.append(danger)
+ }
  if(keys.includes('pattern')){let view=document.createElement('div');view.id='brushPreview';s.append(view)}
  let n=document.createElement('p');n.textContent=note;n.className='hint'+(title.startsWith('Заверш')?' warn':'');s.append(n);$(dest).append(s)}
 const defaults=Object.fromEntries(blocks.flatMap(b=>b[1].map(r=>[r[0],r[2]])));
@@ -290,7 +296,7 @@ function checkProfile(v){
  if(v.window_s>=60*v.soak_min)throw Error('Окно должно быть меньше времени ожидания.');
  if(v.line_mode===5&&!v.hotwipe)throw Error('Для корзины нужна горячая протирка.');
  if(v.line_width<v.line_height)throw Error('Ширина линии меньше высоты.');
- for(const m of ['pla','petg','abs'])if(v.first<v[m+'_tap']+10)throw Error('Проверьте температуру Tap для '+m.toUpperCase());
+
  enabledBands(v);
  if(v.sensor<=2&&v.tap&&(v.ref_x<v.bed_x||v.ref_x>v.bed_x+v.bed_w||v.ref_y<v.bed_y||v.ref_y>v.bed_y+v.bed_d))throw Error('Точка Tap вне стола.');
  if(!station(v))
@@ -314,7 +320,7 @@ function unpack(text,onLegacy=()=>{}){
  const d=JSON.parse(text.replace(/^\uFEFF/,''));
  if(!d||typeof d!=='object'||('format' in d&&(d.format!=='KPM'||d.schema!==1)))throw Error('Неизвестный формат или версия профиля.');
  const v=d.settings??d;
- if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0}
+ if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0;v.eddy_temp??=v.second}
  if(v&&typeof v==='object'&&!deviceKeys.some(k=>k in v))for(const k of deviceKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!extraKeys.some(k=>k in v))for(const k of extraKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!['grid_min','grid_max','local_tap'].some(k=>k in v))Object.assign(v,{grid_min:5,grid_max:15,local_tap:false});
@@ -487,9 +493,18 @@ function drawBrush(num){
  view.innerHTML='<svg viewBox="0 0 320 88" aria-label="Вид сверху, начало отмечено точкой" role="img"><rect x="'+ox+'" y="'+oy+'" width="'+w*scale+'" height="'+d*scale+'" fill="#7796ad22" stroke="var(--edge)"/><polyline fill="none" stroke="var(--good)" stroke-width="2" points="'+pts.map(([x,y])=>[ox+x*scale,oy+y*scale].join(',')).join(' ')+'"/><circle cx="'+ox+'" cy="'+(oy+pts[0][1]*scale)+'" r="3.5" fill="var(--warning)"/></svg><div class="hint">Старт отмечен точкой · путь '+length.toFixed(1)+' мм'+(mode===2?' · Ø '+Math.min(d,w/n).toFixed(2)+' мм':'')+'</div>';
 }
 
+const heatRisk='Внимание! Eddy Tap выше 180 °C может повредить PEI. Подтекание пластика может исказить ноль Z. Проверьте поправку Z.';
+function highEddy(v,book){
+ return Math.max(v.eddy_temp,...(book?.rows||[]).filter(r=>!r.simple).map(r=>r.tap))
+}
 function preview(){
  bandPreview();showLog();
- const n=readField,h=live?.source||260,sel=selectedProfile({tap:n('tap'),trim:n('trim')},h,result),t=sel.item&&!sel.item.simple?sel.item.tap:n('second'),w=Math.round(h*n('warm_pct')/100),c=Math.round(h*n('clean_pct')/100);
+ const n=readField,h=live?.source||260,sel=selectedProfile({tap:n('tap'),trim:n('trim')},h,result),profileTap=sel.item&&!sel.item.simple?sel.item.tap:null,t=profileTap!=null&&profileTap<=160?profileTap:n('second'),contact=!n('sensor')&&n('tap')?(profileTap??n('eddy_temp')):t,w=Math.round(h*n('warm_pct')/100),c=Math.round(h*n('clean_pct')/100);
+ const warning=$('eddyHeatWarning');
+ if(warning){
+  warning.hidden=!!n('sensor')||!(n('eddy_temp')>180||contact>180);
+  warning.textContent=warning.hidden?'':translate(heatRisk)
+ }
  drawPlan(n);drawBrush(n);nextStep();drawMachine();
  $('summary').textContent=choices.sensor[n('sensor')]+' · '+choices.level[n('level')]+(n('sensor')?(n('tap')?(n('sensor')===1?' · Touch':' · Contact'):''):' · '+(n('tap')?'Tap → ':'')+(n('rapid')?'Rapid Scan':'Scan'));
  const name=sel.name;
@@ -502,8 +517,8 @@ function preview(){
  const warm=Math.min(t,Math.max(100,w)),clean=Math.min(h,Math.max(t+10,c)),secondClean=Math.min(h,Math.max(t,Math.round(h*n('clean2_pct')/100)));
  $('sourceLabel').textContent=live?.source?'Последний EXTRUDER':'Пример · первый слой';
  const deg=v=>Number.isFinite(v)?v+' °C':'—';
- $('sourceTemp').textContent=deg(h);$('warmView').textContent=deg(warm);$('cleanView').textContent=$('double').checked?deg(clean):'Выкл.';$('secondCleanView').textContent=$('double').checked?deg(secondClean):'Выкл.';$('tapView').textContent=$('double').checked?deg(t):'Выкл.';
- $('calc').textContent=(clean!==c||warm!==w?'Применено ограничение. ':'')+'Оба прохода до 100 % температуры первого слоя. После второй очистки сопло остывает до температуры измерения.';
+ $('sourceTemp').textContent=deg(h);$('warmView').textContent=deg(warm);$('cleanView').textContent=$('double').checked?deg(clean):'Выкл.';$('secondCleanView').textContent=$('double').checked?deg(secondClean):'Выкл.';$('tapView').textContent=$('double').checked?deg(contact):'Выкл.';
+ $('calc').textContent=(clean!==c||warm!==w?'Применено ограничение. ':'')+'Оба прохода до 100 % температуры первого слоя. Перед касанием KPM ждёт достижения температуры измерения.';
 }
 function markChanges(){
  const pages={machineFields:'machine',grid:'prep',printFields:'printing',endFields:'ending',measure:'geometry',wipeFields:'brush',profiles:'materials',advanced:'prefs'};
@@ -538,8 +553,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.0');
- if(p.version!=='0.13.0'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.1');
+ if(p.version!=='0.13.1'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -558,6 +573,11 @@ $('form').onsubmit=async ev=>{
  ev.preventDefault();if($('save').disabled)return;
  let settings;
  try{settings=values();verifyBook(library,settings)}catch(e){uiAlert(e.message);return}
+ const hottest=highEddy(settings,library);
+ if(!settings.sensor&&hottest>=live?.machine?.setup?.max_temp)return uiAlert('Температура Eddy Tap должна быть ниже max_temp хотэнда.');
+ if(!settings.sensor&&hottest>180&&(settings.eddy_temp!==orig.settings.eddy_temp||settings.tap!==orig.settings.tap||settings.sensor!==orig.settings.sensor||JSON.stringify(library)!==originalBook)){
+  if(!uiConfirm(translate(heatRisk)+'\n'+hottest+' °C · '+translate('Сохранить настройки?')))return
+ }
  if(demo){
   try{
    localStorage.setItem(storeKey,pack(settings,library));

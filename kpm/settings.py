@@ -4,7 +4,7 @@ from . import geometry as pathcheck
 
 # Default, lower bound, upper bound. Integers also specify integral settings.
 OPTIONS = dict(double=(True,), first=(180,150,210),
-               second=(150,110,160), pattern=(0,0,3), cycles=(4,1,8), hotwipe=(True,),
+               second=(150,110,160), eddy_temp=(150,110,260), pattern=(0,0,3), cycles=(4,1,8), hotwipe=(True,),
                tap=(False,), tolerance=(0.010,0.003,0.030), retries=(2,0,2),
                trim=(0.0,-0.15,0.15), rapid=(True,), retract=(2.0,0,3),
                recover=(True,), finish=(False,), 
@@ -62,6 +62,7 @@ def migrate(old):
     old=dict(old)
     old.setdefault('station_z',old.get('clearance',15.))
     old.setdefault('clean2_pct',0)
+    old.setdefault('eddy_temp',old.get('second',150))
     if not pathcheck.MACHINE.keys() & old.keys():
         old=dict(old,**{k:v[0] for k,v in pathcheck.MACHINE.items()})
     if not features.SPECS.keys() & old.keys():

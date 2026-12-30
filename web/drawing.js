@@ -59,7 +59,7 @@ function drawMachine(){
  $('eddyRange').textContent=!p.sensor&&range&&range[0]<range[2]&&range[1]<range[3]?
  'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверьте края, зажимы и развороты. Настройки Klipper не меняются.':'';
  $('limits').textContent=m?.lo?['X','Y','Z'].map((k,i)=>k+' '+m.lo[i]+' … '+m.hi[i]).join(' · ')+' мм · Карта '+(m.region?.join(' / ')||'—')+' · Привязка '+(m.ref?.join(' / ')||'—'):'Нет данных Klipper. Используются введённые размеры.';
- for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','ref_x','ref_y','trim'],p.sensor<=2],[['rapid','tolerance','retries','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
+ for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','ref_x','ref_y','trim'],p.sensor<=2],[['eddy_temp','rapid','tolerance','retries','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
  const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=p.sensor>2;

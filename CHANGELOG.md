@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 · Beta
+
+- Added a separate 110–260 °C Eddy Tap target with material overrides and warnings above 180 °C. Check surface compatibility and Z trim before using hot contact.
+- Kept the end wipe temperature independent. Existing profiles inherit their previous contact target.
+
 ## 0.13.0 · Beta
 
 - Added optional native Cartographer Touch and Beacon Contact. Hardware testing is pending.

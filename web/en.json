@@ -612,7 +612,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.13.0": "Update the KPM Python module to 0.13.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.13.1": "Update the KPM Python module to 0.13.1 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -810,5 +810,17 @@
   "Cartographer и Beacon": "Cartographer and Beacon",
   "Сначала проверьте штатные Touch или Contact отдельно. Точка привязки должна совпадать с Klipper. KPM_TAP_TEST предназначен только для Eddy.": "Check native Touch or Contact separately first. Match the Klipper reference. KPM_TAP_TEST is for Eddy only.",
   "Низкий переход": "Low transfer",
-  "Z min разрешён только за столом. KPM_DRY_RUN остаётся на безопасной высоте. Зазор над корзиной и креплением щётки нужно проверить вручную.": "Z minimum is allowed only off the bed. KPM_DRY_RUN stays at safe height. Check bucket and brush mount clearance manually."
+  "Z min разрешён только за столом. KPM_DRY_RUN остаётся на безопасной высоте. Зазор над корзиной и креплением щётки нужно проверить вручную.": "Z minimum is allowed only off the bed. KPM_DRY_RUN stays at safe height. Check bucket and brush mount clearance manually.",
+  "Температура Eddy Tap": "Eddy Tap temperature",
+  "Температура сопла при касании Eddy. Профиль материала имеет приоритет. Не влияет на температуру завершения.": "Nozzle temperature for Eddy contact. Material profiles take priority. End temperatures stay unchanged.",
+  "Температура касания, °C": "Contact temperature, °C",
+  "Внимание! Eddy Tap выше 180 °C может повредить PEI. Подтекание пластика может исказить ноль Z. Проверьте поправку Z.": "Warning! Eddy Tap above 180 °C may damage PEI. Nozzle ooze can affect Z zero. Verify your Z trim.",
+  "Сохранить настройки?": "Save settings?",
+  "Температура Eddy Tap должна быть ниже max_temp хотэнда.": "Eddy Tap temperature must be below hotend max_temp.",
+  "Выше 160 °C только для Eddy Tap.": "Only Eddy Tap supports temperatures over 160 °C.",
+  "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.": "Above 160 °C for Eddy Tap only. Above 180 °C the coating may be damaged.",
+  "Температура второй очистки": "Second wipe temperature",
+  "Для Eddy температура касания задаётся отдельно в разделе «Подготовка».": "For Eddy, set the contact target separately in Preparation.",
+  "Базовая температура второго прохода и охлаждения. У Cartographer и Beacon также задаёт температуру касания.": "Base second wipe and cooldown temperature. Also sets the contact temperature for Cartographer and Beacon.",
+  "Оба прохода до 100 % температуры первого слоя. Перед касанием KPM ждёт достижения температуры измерения.": "Both wipes allow up to 100% of the first layer temperature. KPM waits for the probing target before contact."
 }

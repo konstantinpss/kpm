@@ -30,7 +30,7 @@ assert.deepEqual(layout.flatMap(a=>a[2]).sort(),Object.keys(defaults).sort())
 for(const [dest,keys] of Object.entries({grid:['soak','adaptive','tap','guard'],printFields:['trim','z1_on','line_mode','air'],endFields:['retract','finish','first','after_min'],wipeFields:['pattern','second','alternate'],profiles:['petg_z','abs_tap','pla_own']})){
  const group=layout.filter(a=>a[0]===dest).flatMap(a=>a[2]);for(const k of keys)assert(group.includes(k))
 }
-assert.equal(new Set(layout.flatMap(a=>a[2])).size,133)
+assert.equal(new Set(layout.flatMap(a=>a[2])).size,134)
 status.machine={region:[50,50,300,300]};status.settings=defaults;await sync();assert(online)
 $('retract').value=1.5;$('controls').oninput();go('prep')
 assert.deepEqual(navItems.filter(b=>b['data-edited']==='yes').map(b=>b.dataset.tab),['ending'])
@@ -39,7 +39,7 @@ assert(!navItems.some(b=>b['data-edited']==='yes'));assert.equal($('retract').va
 $('pattern').value='2';$('clean_pct').value=72;$('bx').value=45;$('controls').oninput();assert.equal($('cleanView').textContent,'187 °C');await $('form').onsubmit({preventDefault(){}})
 assert(requests[0].includes('CLEAN_PCT=72'));assert(requests[0].includes('BX=45'));assert(requests[0].includes('PATTERN=2'));assert.equal(orig.revision,1)
 status.busy=true;await sync();assert($('bx').disabled)
-assert.equal(btns.length,133);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
+assert.equal(btns.length,134);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
 for(let b of btns){
  b.onfocus();assert.equal(box.textContent,tips[b.dataset.key]);assert.equal(box.hidden,false);assert.equal(box.style.left,'35px');
  b.onclick();assert(pinned);b.onclick();assert(box.hidden);

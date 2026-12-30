@@ -34,6 +34,8 @@ class Native(Generic):
         if not (p['bed_x']<=ref[0]<=p['bed_x']+p['bed_w'] and
                 p['bed_y']<=ref[1]<=p['bed_y']+p['bed_d']):
             raise m.g.error('KPM: точка касания вне стола')
+        if p['second']>160:
+            raise m.g.error('KPM: выше 160 °C только для Eddy Tap')
         self.check_driver(m,cfg,p,ref)
 
     def zero(self,m):

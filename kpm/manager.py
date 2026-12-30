@@ -65,7 +65,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.13.0',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.13.1',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -146,6 +146,14 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if any(self.p[k]!=p[k] for k in GEOMETRY):
             self.review.stop()
             self.review.report=pathcheck.blocked('Геометрия изменена · нужен новый файл печати')
+        # Also warn when saving inactive hot profiles via KPM_SET.
+        if not p['sensor']:
+            targets={p['eddy_temp'],p['pla_tap'],p['petg_tap'],p['abs_tap']}
+            if book:
+                targets.update(r['tap'] for r in book['rows'] if not r['simple'])
+            for t in sorted(targets):
+                if t>160 and not (p['tap'] and t==p['eddy_temp']):
+                    self.check_eddy_heat(dict(p,eddy_temp=t))
         self.persist(p, self.pending, book, mapping)
 
     def cmd_RESET_RETRACT(self, cmd):
@@ -288,7 +296,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.note('Хоуминг и выравнивание')
         self.home_and_level()
         if self.p['double']:
-            self.prepare()
+            self.prepare(eddy=self.p['tap'] and not self.p['sensor'])
         self.info.update(self.readings_now())
         self.info['nozzle']=round(self.status('extruder')['temperature'],2)
         if self.p['tap']:
@@ -437,7 +445,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                 self.check_tap()
                 if not self.levelled():
                     raise self.g.error('KPM: сначала выравнивание')
-            self.prepare()
+            self.prepare(eddy=mode=='tap')
             if mode == 'tap':
                 self.tap(True)
             self.note('Проверка завершена')
