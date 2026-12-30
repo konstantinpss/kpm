@@ -60,3 +60,19 @@ with sync_playwright() as pw:
     assert p.evaluate('live.settings.eddy_temp')==260
     assert p.evaluate('live.settings.second')==150
     print('PASS 180/181/260/261 °C, cancellation and material warnings')
+    p.click('[data-tab=ending]')
+    assert p.is_checked('#end_hot') and p.is_disabled('#first')
+    p.uncheck('#end_hot')
+    p.fill('#first','225')
+    p.fill('#end_second','165')
+    p.click('#save')
+    p.wait_for_function('!dirty')
+    p.reload()
+    p.click('[data-tab=ending]')
+    assert not p.is_checked('#end_hot')
+    assert p.input_value('#first')=='225' and p.input_value('#end_second')=='165'
+    assert p.evaluate('values().second')==150
+    p.check('#end_hot')
+    assert p.is_disabled('#first') and p.is_enabled('#end_second')
+    assert not errors,errors
+    print('PASS automatic and fixed end wipe controls, persistence and independent targets')

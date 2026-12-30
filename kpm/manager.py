@@ -65,7 +65,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.13.1',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.13.2',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -139,6 +139,9 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         except ValueError as e:
             raise cmd.error(str(e))
         self.geometry(p)
+        maximum=self.status('configfile')['settings']['extruder']['max_temp']
+        if p['end_second']>=maximum or (not p['end_hot'] and p['first']>=maximum):
+            raise cmd.error('KPM: температура завершения должна быть ниже max_temp')
         if p['finish'] and any(self.p[k]!=p[k] for k in GEOMETRY):
             raise cmd.error('KPM: отключите очистку после печати перед изменением координат')
         if p['tap']:
@@ -349,6 +352,9 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         move = self.status('gcode_move')
         z = max(h['position'][2],move['gcode_position'][2])
         origin = move['homing_origin']
+        target=self.status('extruder')['target']
+        first=target if self.p['end_hot'] else self.p['first']
+        second=self.p['end_second']
         if not self.p['finish']:
             why='очистка выключена'
         elif getattr(self,'line_conflict',False):
@@ -357,8 +363,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             why='нет размеров'
         elif not pathcheck.rear_route(self.p):
             why='станция за пределами сервисной зоны'
-        elif self.status('extruder')['temperature'] < self.p['first']-2:
-            why='сопло уже остыло'
+        elif not target:
+            why='нагрев сопла уже выключен'
+        elif not 110 <= second <= first <= target < self.status('configfile')['settings']['extruder']['max_temp']:
+            why='проверьте температуры завершения и уставку сопла'
         elif (abs(origin[2]-self.offset)>.0001 or any(origin[:2]) or
               any(abs(move['gcode_position'][i]-h['position'][i])>.001 for i in (0,1))):
             why='смещение координат'
@@ -379,7 +387,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         lift = min(5.,zmax-z-.1)
         if lift > 0:
             self.run('G91\nG1 Z%.4f F300\nG90\nM400' % lift)
-        self.reset_offset()
+        self.reset_offset(end_print=True)
         self.run('BED_MESH_CLEAR')
         if not why:
             # Re-read commanded toolhead Z after lift, offset removal and clearing mesh.
@@ -387,7 +395,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             if not math.isfinite(actual) or actual < top+3.0:
                 why='не подтверждён зазор над деталью'
         if not why and lift >= 4.99:
-            self.prepare(ending=True)
+            self.prepare(ending=(first,second))
             self.note('Очистка завершена')
         else:
             self.note('Очистка пропущена · '+why)
@@ -396,6 +404,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if self.busy:
             raise self.g.error('KPM занят')
         self.busy = True
+        paired_end = final and self.active
         self.ending = final
         self.last = ''
         try:
@@ -415,8 +424,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                     self.printer.lookup_object('heaters').turn_off_all_heaters()
                 finally:
                     if not self.printer.is_shutdown():
-                        self.run('M107')
-                        self.reset_offset()
+                        try:
+                            self.run('M107')
+                        finally:
+                            self.reset_offset(end_print=paired_end)
 
     def cmd_START(self,cmd):
         self.execute(lambda:self.run_start(cmd))

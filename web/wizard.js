@@ -4,7 +4,7 @@ const setupSteps=[
  ['Печатная область','Укажите реальную поверхность без парковки. Ход осей можно скопировать и затем уменьшить. Пример Voron — при ходе Y357 глубина стола 350 мм.','bed_x bed_y bed_w bed_d'],
  ['Маршрут и корзина','Укажите безопасный порядок движения осей. Пример для задней станции Voron — сначала X0, затем Y корзины. Для боковой станции начало и конец корзины вводятся по Y. Проверьте высоту над бортиком.','side approach waypoint_x waypoint_y bmin bmax bx by bz station_z clearance edge'],
  ['Щётка','Укажите рабочие границы в машинных координатах. Измерьте высоту вручную. Начальные значения приведены для примера Voron.','left right front back margin wz pattern cycles speed'],
- ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверьте отсутствие второго ретракта в слайсере.','warm_pct clean_pct clean2_pct first second double hotwipe retract recover',true],
+ ['Температуры и ретракт','Проценты берутся от температуры первого слоя. Профиль материала может заменить вторую температуру. Проверьте отсутствие второго ретракта в слайсере.','warm_pct clean_pct clean2_pct second end_hot first end_second double hotwipe retract recover',true],
  ['Касание соплом','Нужны откалиброванный датчик и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставьте Tap выключенным.','tap eddy_temp ref_x ref_y tolerance retries trim',true],
  ['Сканирование','Для первого запуска проверьте полную карту. Локальный Tap включайте после проверки штатной точки.','rapid adaptive border pitch grid_min grid_max local_tap guard',true],
  ['Голова и балка','Измерьте вылеты от оси сопла. Для включения очистки после печати сначала сохраните размеры, проверьте маршрут и проанализируйте файл.','head_l head_r head_f head_rear gap beam axis beam_lo beam_hi beam_z',true],
@@ -46,6 +46,7 @@ function setupKeys(at,p){
  return setupSteps[at].keys.filter(k=>{
   if(k==='waypoint_x')return [0,3].includes(p.approach);
   if(k==='waypoint_y')return [1,3].includes(p.approach);
+  if(k==='first')return !p.end_hot;
   if(at===5)return !p.sensor||p.sensor<=2&&!['eddy_temp','tolerance','retries'].includes(k);
   if(at===6)return p.sensor!==7&&(!p.sensor||!['rapid','local_tap'].includes(k));
   if(at===8)return !demo;
@@ -92,7 +93,7 @@ function setupField(k){
   if(risk)risk.hidden=!(input.valueAsNumber>180);
   p[k]=fan?input.value:opts?Number(input.value):input.type==='checkbox'?input.checked:input.valueAsNumber;
   $('setupError').textContent='';
-  if(k==='approach')showSetup()
+  if(k==='approach'||k==='end_hot')showSetup()
  };
  label.append(input);if(risk)label.append(risk);
  if(hints[k]!=null)label.append(node('small',(at===1?'XYZ · ':'Klipper · ')+setupDisplay(k,hints[k])));
@@ -159,7 +160,8 @@ function checkSetupStep(at,p,m,fans){
   if(p.bmin>=p.bmax||pos<p.bmin||pos>p.bmax)throw Error('Проверьте парковку и границы корзины.');
   if(at===3&&!station(p))throw Error('Проверьте геометрию станции.')
  }
- if(at===4&&(p.warm_pct>p.clean_pct||p.first<p.second+10))throw Error('Проверьте порядок температур и разницу не менее 10 °C.');
+ if(at===4&&p.warm_pct>p.clean_pct)throw Error('Преднагрев выше температуры предочистки.');
+ if(at===4&&!p.end_hot&&p.end_second>p.first)throw Error('Вторая температура завершения выше первой');
  if(at===5&&p.tap&&!p.sensor&&s&&(!s.threshold||!s.force||!m.lo||m.lo[2]>=0||!m.ref||m.ref[0]!==p.ref_x||m.ref[1]!==p.ref_y))
   throw Error('Для Tap проверьте порог, force_move, нижний предел Z и точку привязки.');
  if(at===6&&p.grid_min>p.grid_max)throw Error('Минимум точек больше максимума');

@@ -46,7 +46,9 @@ const tips={
  "cycles":"Один цикл — один зубец зигзага, один проход по прямой, один круг или одна волна. При линейном движении каждый проход меняет направление.",
  "fan": "Мощность обдува детали во время охлаждения сопла. 0 % оставляет естественное охлаждение. Перед проходом по щётке обдув выключается.",
  "timeout": "Сколько секунд KPM ждёт выхода сопла на заданную температуру на каждом этапе. При превышении времени цикл прерывается и нагрев отключается.",
- "first": "Температура первой очистки при завершении печати. Процент из стартового профиля здесь не применяется. Эта уставка также используется в ручном KPM_PREPARE без EXTRUDER.",
+ "end_hot": "Использовать уставку сопла на момент PRINT_END. Если нагрев уже отключён, KPM пропустит очистку.",
+ "first": "Выключите автоматический выбор, чтобы задать температуру первого прохода. Она не должна превышать уставку сопла в конце печати.",
+ "end_second": "Укажите температуру не выше первого прохода. Настройка не влияет на предочистку и Tap.",
  "retract": "Сколько миллиметров прутка втянуть после печати для снижения давления в сопле. 0 отключает ретракт KPM. Проверьте, не выполняет ли слайсер дополнительный ретракт.",
  "finish": "Перед спуском KPM проверяет проекцию головы и, если включено, высоту балки над каждым участком. При неопределённости спуск пропускается.",
  "gap": "Запас вокруг головы и балки в плане и под балкой по высоте. Учитывайте ширину экструзии, погрешность измерений и выступающие крепления.",
@@ -118,14 +120,16 @@ const blocks=[
 'Точка привязки из настроек. Положительная поправка поднимает сопло.'],
 ['Профиль очистки',[
 ['speed','Скорость по щётке',40,5,80,1,'мм/с'],
-['second','Температура второй очистки',150,110,160,1,'°C'],
+['second','Вторая предочистка',150,110,160,1,'°C'],
 ['pattern','Траектория',0,0,3,1,''],
 ['cycles','Циклов за очистку',4,1,8,1,''],
 ['fan','Обдув при охлаждении',0,0,100,1,'%'],
 ['timeout','Тайм-аут сопла',360,90,900,1,'с']],
 'Вторая температура общая для начала и конца. Скорость и число циклов действуют на все проходы.'],
 ['Завершение печати',[
-['first','Первая очистка в конце',180,150,210,1,'°C'],
+['end_hot','Первый проход при температуре печати',true],
+['first','Первый проход вручную',180,110,500,1,'°C'],
+['end_second','Второй проход после печати',150,110,500,1,'°C'],
 ['retract','Длина ретракта',2,0,3,.1,'мм'],
 ['finish','Очистка после печати',false],
 ['gap','Запас XY и Z балки',5,2,30,.1,'мм']],
@@ -164,10 +168,10 @@ const layout=[
  ['printFields','Фильтры и вытяжка',['air','base_nevermore','base_evenmore','base_exhaust'],'Обороты общего профиля для fan_generic. Значение −1 оставляет управление Klipper. Обороты PLA, PETG и ABS задаются в «Материалах».'],
  ['printFields','Способ продувки',['line_mode','line_bucket_e'],'Подача в корзину применяется только в режиме «В корзину». Для него нужна горячая протирка.'],
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist'],'Если места в пределах карты нет, линия пропускается.'],
- ['endFields','Ретракт и очистка',['retract','finish','first'],'Ретракт выполняется и при выключенной очистке. Температура второго прохода общая для всего цикла.'],
+ ['endFields','Ретракт и очистка',['retract','finish','end_hot','first','end_second'],'Ретракт и сброс временного Z выполняются и без очистки. Вызовите PRINT_END до отключения нагрева сопла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
  ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
- ['wipeFields','Охлаждение и второй проход',['second','fan','timeout'],'Для Eddy температура касания задаётся отдельно в разделе «Подготовка».'],
+ ['wipeFields','Охлаждение и предочистка',['second','fan','timeout'],'Для Eddy температура касания задаётся отдельно в разделе «Подготовка».'],
  ...blocks.slice(4).map(([title,rows,note])=>['measure',title,rows.map(r=>r[0]),note]),
  ['measure','Запас при спуске',['gap'],'Запас вокруг головы. Допуск действует по XY и при проверке высоты балки.'],
  ['advanced','Журнал и обслуживание',['history','brush_limit','filter_limit'],'Статистика доступна в журнале. Команды сброса счётчиков находятся в разделе «Сервис».']
@@ -307,7 +311,9 @@ function checkProfile(v){
  if(v.sensor>2&&v.tap)throw Error('Отключите касание для этого датчика.');
  if(v.tap&&v.sensor===1&&v.second>147)throw Error('Cartographer Touch · задайте до 147 °C.');
  if(typeof live!=='undefined'&&live?.machine?.lo&&[v.station_z,v.bz].some(z=>z<live.machine.lo[2]||z>live.machine.hi[2]))throw Error('Высота корзины или перехода вне хода Z.');
- if(v.first-v.second<10||v.tap&&!v.double)throw Error('Нужна разница температур от 10 °C и двойная очистка для Tap.');
+ if(v.tap&&!v.double)throw Error('Для Tap нужна двойная очистка.');
+ if(!v.end_hot&&v.end_second>v.first)throw Error('Вторая температура завершения выше первой');
+ if(typeof live!=='undefined'&&Math.max(v.end_second,v.end_hot?0:v.first)>=live?.machine?.setup?.max_temp)throw Error('Температура завершения должна быть ниже max_temp хотэнда.');
  return Object.fromEntries(Object.keys(defaults).map(k=>[k,v[k]]))
 }
 function values(){
@@ -320,7 +326,7 @@ function unpack(text,onLegacy=()=>{}){
  const d=JSON.parse(text.replace(/^\uFEFF/,''));
  if(!d||typeof d!=='object'||('format' in d&&(d.format!=='KPM'||d.schema!==1)))throw Error('Неизвестный формат или версия профиля.');
  const v=d.settings??d;
- if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0;v.eddy_temp??=v.second}
+ if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0;v.eddy_temp??=v.second;v.end_hot??=true;v.end_second??=v.second}
  if(v&&typeof v==='object'&&!deviceKeys.some(k=>k in v))for(const k of deviceKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!extraKeys.some(k=>k in v))for(const k of extraKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!['grid_min','grid_max','local_tap'].some(k=>k in v))Object.assign(v,{grid_min:5,grid_max:15,local_tap:false});
@@ -511,7 +517,7 @@ function preview(){
  $('pickNote').textContent='Пример для '+h+' °C · '+name+' · Z '+sel.mm.toFixed(3)+' мм';
  $('printSummary').textContent='Профиль · '+name+' · '+($('air').checked?'Управление фильтрами включено':'Фильтры под управлением принтера');
  $('lineSummary').textContent='Продувка · '+(choices.line_mode[n('line_mode')]||'Выключена');
- $('endSummary').textContent='Ретракт '+n('retract')+' мм · '+($('finish').checked?'Очистка '+n('first')+' °C → '+n('second')+' °C':'Очистка выключена');
+ $('endSummary').textContent='Ретракт '+n('retract')+' мм · '+($('finish').checked?'Очистка '+(n('end_hot')?'при температуре печати':n('first')+' °C')+' → '+n('end_second')+' °C':'Очистка выключена');
  $('lastTap').textContent=live?.samples?.length?'Последняя серия Tap, мм · '+live.samples.map(x=>x.toFixed(4)).join(' / '):'Нет измерений Tap';
  $('routeState').textContent=!$('finish').checked?'Очистка выключена':demo?'Очистка включена в профиле':live?.route?.reason||'Ожидание файла';
  const warm=Math.min(t,Math.max(100,w)),clean=Math.min(h,Math.max(t+10,c)),secondClean=Math.min(h,Math.max(t,Math.round(h*n('clean2_pct')/100)));
@@ -538,6 +544,7 @@ function markChanges(){
 function lock(){wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
  $('factory').disabled=$('fromJson').disabled=locked;
  for(const k in defaults)$(k).disabled=locked;
+ $('first').disabled=locked||$('end_hot').checked;
  for(const k of roles)$('fan_'+k).disabled=locked||demo;
  for(const x of document.querySelectorAll('#rangeNames input,#rangeNames button,#catalogRows input,#catalogRows button,#pick,#addMat,#addBand'))x.disabled=locked;
  $('useLimits').disabled=locked||!live?.machine?.lo;$('useRef').disabled=locked||!live?.machine?.ref;
@@ -553,8 +560,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.1');
- if(p.version!=='0.13.1'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.13.2');
+ if(p.version!=='0.13.2'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';

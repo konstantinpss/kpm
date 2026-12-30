@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.2 · Beta
+
+- The first end wipe now follows the final nozzle target by default, including upgrades. A fixed target remains selectable. The independent second target inherits the previous second wipe setting.
+- Paired KPM_END clears the live Z offset, including manual adjustments, even when wiping is skipped. Saved trims and XY offsets are preserved.
+- Check brush temperature limits before enabling end wiping. KPM skips wiping if the heater is off or a higher target would be required.
+
 ## 0.13.1 · Beta
 
 - Added a separate 110–260 °C Eddy Tap target with material overrides and warnings above 180 °C. Check surface compatibility and Z trim before using hot contact.

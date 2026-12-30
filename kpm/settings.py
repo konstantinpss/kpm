@@ -3,7 +3,7 @@ from . import features
 from . import geometry as pathcheck
 
 # Default, lower bound, upper bound. Integers also specify integral settings.
-OPTIONS = dict(double=(True,), first=(180,150,210),
+OPTIONS = dict(double=(True,), first=(180,110,500), end_hot=(True,), end_second=(150,110,500),
                second=(150,110,160), eddy_temp=(150,110,260), pattern=(0,0,3), cycles=(4,1,8), hotwipe=(True,),
                tap=(False,), tolerance=(0.010,0.003,0.030), retries=(2,0,2),
                trim=(0.0,-0.15,0.15), rapid=(True,), retract=(2.0,0,3),
@@ -62,6 +62,8 @@ def migrate(old):
     old=dict(old)
     old.setdefault('station_z',old.get('clearance',15.))
     old.setdefault('clean2_pct',0)
+    old.setdefault('end_hot',True)
+    old.setdefault('end_second',old.get('second',150))
     old.setdefault('eddy_temp',old.get('second',150))
     if not pathcheck.MACHINE.keys() & old.keys():
         old=dict(old,**{k:v[0] for k,v in pathcheck.MACHINE.items()})
@@ -111,8 +113,8 @@ def validate(data):
         raise ValueError('Проверьте границы корзины, щётки и высоту перехода')
     if data['warm_pct'] > data['clean_pct']:
         raise ValueError('Преднагрев выше предочистки')
-    if data['first'] < data['second'] + 10:
-        raise ValueError("Разница температур должна быть не менее 10 °C")
+    if not data['end_hot'] and data['end_second'] > data['first']:
+        raise ValueError('Вторая температура завершения выше первой')
     if data['finish'] and not pathcheck.measured(data):
         raise ValueError("Заполните габариты головы")
     if data['finish'] and not pathcheck.rear_route(data):

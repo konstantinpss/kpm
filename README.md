@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.13.1-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.13.2-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -55,6 +55,12 @@ PRINT_START BED={bed_temperature_initial_layer_single} EXTRUDER={first_layer_tem
 Use `PRINT_END` in the end script. The installer does not edit your printer or Moonraker configuration. KPM requires bed_mesh and uses virtual_sdcard for file-based planning. Keep a working native probe configuration. For non-Eddy probes use existing Klipper drivers and leveling commands. Optional contact supports Eddy Tap, Cartographer Touch and Beacon Contact. [Sensor and wipe setup](docs/SENSORS.md). Custom hooks belong in [print_manager] as home_macro, level_macro and mesh_macro.
 
 4. Restart Klipper when idle. Open **KPM → Help → Start setup**, review the actual travel, printable area and station, then save. Follow **Help → Step-by-step tests**. Start with `KPM_CHECK` and `KPM_STATUS`. Use a clear bed and verified homing before any motion. Verify travel height before testing brush contact. Leave end cleaning off until the complete route is verified.
+
+## End of print
+
+Upgrades keep end wiping enabled or disabled as before. When enabled, the first wipe now follows the final nozzle target by default. Check the brush temperature rating. Disable “First wipe at print temperature” to use the previous fixed value. The independent second target inherits the previous second wipe setting.
+
+Call `PRINT_END` before `M104 S0` or `TURN_OFF_HEATERS`. KPM skips wiping if heating is off or a target would have to increase. A paired end clears the temporary Z offset including manual adjustments even without wiping. Saved trim stays intact. Verify `gcode homing` shows `Z:0.000000` with `GET_POSITION`.
 
 ## Lighting
 

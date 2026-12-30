@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.13.1-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.13.2-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -52,6 +52,12 @@ bash install.sh --link
 4. Выполните KPM_CHECK и KPM_STATUS. Пройдите «Справка → Пошаговая проверка». До проверки маршрута оставьте очистку после печати выключенной. Локальный Tap экспериментальный. Сначала проверьте штатную точку.
 
 Анализатор не видит препятствий, отрыва детали и пропусков шагов. Файлы ANALYSIS_ONLY предназначены только для анализа. Для фильтров выбирайте только fan_generic. Обдув хотэнда и электроники не назначайте.
+
+## Завершение печати
+
+При обновлении KPM сохраняет переключатель очистки. Если она включена, первый проход по умолчанию использует уставку сопла на момент `PRINT_END`. Проверьте термостойкость щётки. Чтобы вернуть фиксированную температуру, отключите «Первый проход при температуре печати». Вторая температура задаётся отдельно и при обновлении наследует прежнюю температуру второго прохода.
+
+Вызовите `PRINT_END` до `M104 S0` или `TURN_OFF_HEATERS`. Если сопло уже выключено или задана температура выше предыдущей уставки, KPM пропустит очистку. После парного завершения KPM сбрасывает временный Z, включая ручную подстройку, даже без очистки. Сохранённая поправка профиля остаётся. Проверьте строку `gcode homing` командой `GET_POSITION` после завершения. Ожидается `Z:0.000000`.
 
 ## Индикация
 

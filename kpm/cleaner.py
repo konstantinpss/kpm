@@ -158,13 +158,18 @@ class Cleaner:
         self.g.respond_info('KPM: G-code %.1f C, preheat %d C, wipe %d C, Tap %d C'
                             % (hot,self.warm,self.clean,self.p['eddy_temp'] if self.p['tap'] and not self.p['sensor'] else self.p['second']))
 
-    def prepare(self, ending=False, eddy=False):
-        first = self.p['first'] if ending or self.clean is None else self.clean
-        second=self.p['second'] if ending else second_wipe(self.p,self.source if self.clean is not None else None)
+    def prepare(self, ending=None, eddy=False):
+        if ending:
+            first,second=ending
+        else:
+            first = 180 if self.clean is None else self.clean
+            second=second_wipe(self.p,self.source if self.clean is not None else None)
         for i,t in enumerate((first, second)):
             self.bucket(local=i>0)
             if ending:
                 self.run('G1 Z%.3f F300\nM400' % self.p['clearance'])
+                if not self.status('extruder')['target'] >= t:
+                    raise self.g.error('KPM: уставка сопла снижена во время завершения')
             self.note('Очистка · %s °C' % t)
             self.wait(t)
             self.wipe(parked=True)

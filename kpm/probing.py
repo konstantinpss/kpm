@@ -112,7 +112,18 @@ class Probing:
             raise self.g.error('KPM: неожиданное смещение после Tap, повторите G28')
         self.g.respond_info('KPM: Tap %.6f -> Z0, текущий Z %.6f' % (contact,new_z))
 
-    def reset_offset(self):
+    def reset_offset(self, *, end_print=False):
+        if end_print:
+            # Clear live babystepping too. Decimal zero also works with Eddy
+            # wrappers that rewrite the literal Z=0 as a relative adjustment.
+            z=self.status('gcode_move')['homing_origin'][2]
+            if z != 0:
+                self.run('SET_GCODE_OFFSET Z=0.0000000 MOVE=0')
+                z=self.status('gcode_move')['homing_origin'][2]
+                if not math.isfinite(z) or abs(z)>1e-7:
+                    raise self.g.error('KPM: не удалось сбросить временное смещение Z')
+            self.offset=0.
+            return
         if self.offset:
             if abs(self.status('gcode_move')['homing_origin'][2]) > 1e-7:
                 self.run('SET_GCODE_OFFSET Z_ADJUST=%.7f MOVE=0' % -self.offset)

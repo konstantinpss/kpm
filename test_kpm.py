@@ -526,7 +526,7 @@ class Tests(unittest.TestCase):
         for z,approved in [(5,False),(12,False),(298,True)]:
             m=self.m
             m.state['toolhead']['position'][2]=z
-            m.state['extruder']['temperature']=250
+            m.state['extruder'].update(temperature=250,target=250)
             m.review.verify=lambda sd:dict(ok=approved, reason='отказ')
             m.active=True
             m.cmd_END(m.command())
@@ -537,7 +537,7 @@ class Tests(unittest.TestCase):
         m=self.m
         m.state['toolhead']['position'][2]=230
         m.state['gcode_move']['gcode_position'][2]=230
-        m.state['extruder']['temperature']=250
+        m.state['extruder'].update(temperature=250,target=250)
         m.active=True
         m.cmd_END(m.command())
         park=m.log.index('G1 X50.000 F3000')
@@ -557,7 +557,7 @@ class Tests(unittest.TestCase):
         m.p.update(bx=44,by=354)
         m.state['toolhead']['position']=[300,110,45]
         m.state['gcode_move']['gcode_position']=[300,110,45]
-        m.state['extruder']['temperature']=250
+        m.state['extruder'].update(temperature=250,target=250)
         m.active=True
         m.cmd_END(m.command())
         first=m.log.index('G1 X0 F3000')
@@ -572,7 +572,7 @@ class Tests(unittest.TestCase):
     def test_no_x_zero(self):
         m=self.m
         m.state['toolhead']['axis_minimum'][0]=1
-        m.state['extruder']['temperature']=250
+        m.state['extruder'].update(temperature=250,target=250)
         m.active=True
         m.cmd_END(m.command())
         self.assertFalse(any(l.startswith(('G1 X','G1 Y')) for l in m.log))
@@ -670,7 +670,7 @@ class Tests(unittest.TestCase):
         self.assertFalse(m.active)
         self.assertFalse(any('CALIBRATE' in x for x in m.log))
     def test_invalid(self):
-        for patch in [dict(first=300),dict(finish=True,head_l=0),dict(trim=float('nan')),
+        for patch in [dict(first=501),dict(finish=True,head_l=0),dict(trim=float('nan')),
                       dict(tap=True,double=False),dict(cycles=9)]:
             with self.assertRaises(ValueError):validate(dict(self.m.p,**patch))
     def test_timeout(self):
@@ -764,7 +764,7 @@ class Tests(unittest.TestCase):
         m.log.clear()
         m.cmd_END(m.command())
         self.assertNotIn('M104 S260.00',m.log)
-        self.assertIn('M104 S180.00',m.log)
+        self.assertIn('M104 S255.00',m.log)
         self.assertIn('M104 S150.00',m.log)
 
     def test_hot_eddy_profile(self):
@@ -832,13 +832,74 @@ class Tests(unittest.TestCase):
         self.assertEqual(temperatures(p,205),(119,160))
         self.assertEqual(temperatures(p,255),(148,179))
         self.assertEqual(temperatures(p,320),(150,224))
+    def test_end_targets(self):
+        m=self.m
+        m.p.update(end_second=165)
+        m.cmd_START(m.command())
+        m.state['extruder'].update(target=240,temperature=239)
+        m.log.clear()
+        m.cmd_END(m.command())
+        self.assertEqual([x for x in m.log if x.startswith('M104')],['M104 S240.00','M104 S165.00'])
+        self.assertEqual(m.p['second'],150)
+
+    def test_fixed_end_targets(self):
+        m=self.m
+        m.p.update(end_hot=False,first=220,end_second=170)
+        m.cmd_START(m.command())
+        m.log.clear()
+        m.cmd_END(m.command())
+        self.assertEqual([x for x in m.log if x.startswith('M104')],['M104 S220.00','M104 S170.00'])
+        with self.assertRaises(ValueError):validate(dict(m.p,end_second=221))
+
+    def test_end_no_reheat(self):
+        m=self.m
+        for target in (0,140):
+            m.active=True
+            m.state['extruder'].update(target=target,temperature=240)
+            m.log.clear()
+            m.cmd_END(m.command())
+            self.assertFalse(any(x.startswith(('M104','G1 X','G1 Y')) for x in m.log))
+            self.assertIn('OFF',m.log)
+
+    def test_end_manual_z_and_restart(self):
+        m=self.m
+        m.p.update(finish=False,trim=.135)
+        m.cmd_START(m.command())
+        m.run('SET_GCODE_OFFSET Z_ADJUST=0.020 MOVE=0')
+        m.log.clear()
+        m.cmd_END(m.command())
+        self.assertEqual(m.state['gcode_move']['homing_origin'][2],0)
+        self.assertIn('SET_GCODE_OFFSET Z=0.0000000 MOVE=0',m.log)
+        self.assertFalse(any(x.startswith(('G1 X','G1 Y')) for x in m.log))
+        self.assertEqual(m.p['trim'],.135)
+        m.readings=iter([.042,.044,.043])
+        m.cmd_START(m.command())
+        self.assertAlmostEqual(m.state['gcode_move']['homing_origin'][2],.135)
+
+    def test_end_offset_scope(self):
+        m=self.m
+        origin=m.state['gcode_move']['homing_origin']
+        for paired,axes in [(False,'xyz'),(True,'xyz'),(True,'')]:
+            m.active=paired
+            m.state['toolhead']['homed_axes']=axes
+            origin[:]=[1,2,-.08]
+            m.cmd_END(m.command())
+            self.assertEqual(origin,[1,2,0 if paired else -.08])
+
+    def test_end_migration(self):
+        p=dict(self.m.p,second=145)
+        del p['end_second'],p['end_hot']
+        q=migrate(p)
+        self.assertEqual(q['end_second'],145)
+        self.assertTrue(q['end_hot'])
+
     def test_auto_temperatures(self):
         m=self.m
         m.cmd_START(m.command())
         self.assertIn('M104 S179.00',m.log)
         self.assertNotIn('M104 S180.00',m.log)
         m.cmd_END(m.command())
-        self.assertIn('M104 S180.00',m.log)
+        self.assertIn('M104 S255.00',m.log)
     def test_brush_patterns(self):
         import json,subprocess
         from pathlib import Path
@@ -938,7 +999,7 @@ class Tests(unittest.TestCase):
         self.assertEqual((report['top'],report['end_z']),(100,5))
         self.assertFalse(report['ok'])
         m.review.verify=lambda sd:report
-        m.state['extruder']['temperature']=260
+        m.state['extruder'].update(temperature=260,target=260)
         m.active=True
         m.cmd_END(m.command())
         self.assertFalse(any(l.startswith(('G1 X','G1 Y')) for l in m.log))
@@ -946,7 +1007,7 @@ class Tests(unittest.TestCase):
     def test_live_lower_than_file(self):
         m=self.m
         m.review.verify=lambda sd:dict(ok=True,top=100)
-        m.state['extruder']['temperature']=260
+        m.state['extruder'].update(temperature=260,target=260)
         m.active=True
         m.cmd_END(m.command())
         self.assertNotIn('G1 X0 F3000',m.log)
@@ -960,7 +1021,7 @@ class Tests(unittest.TestCase):
             m.state['toolhead']['position'][2]=5
         m.run=shim
         m.active=True
-        m.state['extruder']['temperature']=260
+        m.state['extruder'].update(temperature=260,target=260)
         m.cmd_END(m.command())
         self.assertNotIn('G1 X0 F3000',m.log)
         self.assertIn('зазор',m.stage)
@@ -1129,6 +1190,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.13.1')
+        self.assertEqual(state['version'],'0.13.2')
 
 if __name__=='__main__':unittest.main()
