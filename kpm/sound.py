@@ -55,7 +55,7 @@ def validate(c):
             require(150<=hz<=4000 and 100<=ms<=1500 and 0<=gap<=2000,'Hz 150–4000, ms 100–1500, gap 0–2000')
         require(sum(ms+gap for _,ms,gap in notes)<=15000,'15 s')
     ids=set(TONES)|set(c['custom'])
-    require(type(c['exceptions']) is list and set(c['exceptions'])<={'error','retry'})
+    require(type(c['exceptions']) is list and set(c['exceptions'])<=set(EVENTS))
     require(type(c['muted']) is list and set(c['muted'])<=ids)
     require(type(c['events']) is dict and c['events'].keys()==EVENTS.keys())
     require(all(v in ids or v=='' for v in c['events'].values()))

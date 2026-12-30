@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru" data-design="mainsail" data-theme="night"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KPM · Print Manager</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101419;color:#eef3f8;font:15px/1.45 system-ui,sans-serif;--accent:#69e0c3;--dim:#a1afbe;--line:#303944}main{max-width:1100px;margin:auto;padding:30px 26px 105px}header,.row,footer,aside,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:26px}b.logo{display:inline-block;background:var(--accent);color:#152423;letter-spacing:-1px;padding:4px 10px;border-radius:7px;margin-right:12px;font-size:19px}small,.hint,details{color:var(--dim);font-size:13px}h1{font-size:30px;letter-spacing:-1px;margin:12px 0 18px;font-weight:650}h2{font-size:18px;margin:0 0 9px}h2 span{color:var(--accent);font:13px monospace;margin-right:12px}section,aside{background:#1b222a;border:1px solid var(--line);border-radius:16px;padding:20px 22px}aside{margin-bottom:18px;background:linear-gradient(115deg,#183331,#1b252e);flex-wrap:wrap}aside strong{display:block;font-size:20px;font-weight:550;font-variant-numeric:tabular-nums}aside div:first-child{flex:1;min-width:170px}aside div{min-width:110px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{min-height:50px;border-bottom:1px solid var(--line);padding:7px 0}.row:last-child{border:0}.row small{display:block}.field{display:flex;align-items:center;gap:7px}.unit{width:28px;color:var(--dim);font-size:12px}input,button{font:inherit;color:inherit;background:#10161d;border:1px solid #40505e;border-radius:8px;padding:8px 10px}input[type=number]{width:89px;text-align:right;font-variant-numeric:tabular-nums;padding-right:3px}input[type=checkbox]{appearance:none;width:42px;height:24px;flex-shrink:0;border:0;border-radius:30px;background:#46525f;padding:3px;cursor:pointer}input[type=checkbox]:before{display:block;content:'';width:18px;height:18px;background:#fff;border-radius:50%}input:checked[type=checkbox]{background:var(--accent)}input:checked:before{transform:translateX(18px);background:#122621}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}#save{background:var(--accent);color:#11201e;padding:10px 18px}footer{position:fixed;bottom:0;left:0;right:0;background:#151b22f7;border-top:1px solid var(--line);padding:14px max(22px,calc(50vw - 524px));font-size:14px}#msg{overflow-wrap:anywhere;max-height:80px;overflow:auto}#net{color:var(--accent)}details{margin-top:16px}summary{cursor:pointer}.hint{margin:10px 0 0}.warn{color:#f3be7e}#error{color:#ffada2;overflow-wrap:anywhere}.auth{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}#key{max-width:100%}fieldset{margin:0;padding:0;border:0;min-width:0}fieldset:disabled{opacity:.74}@media(max-width:780px){main{padding:18px 12px 145px}.grid{grid-template-columns:1fr}section,aside{padding:15px}footer{flex-wrap:wrap;padding:10px 14px}h1{font-size:25px}aside div{min-width:85px}header{font-size:13px}.row{font-size:14px}.actions{margin-left:auto}#msg{max-height:56px}}
+*{box-sizing:border-box}body{margin:0;background:#101419;color:#eef3f8;font:15px/1.45 system-ui,sans-serif;--accent:#69e0c3;--dim:#a1afbe;--line:#303944}main{max-width:1100px;margin:auto;padding:30px 26px 105px}header,.row,footer,aside,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:26px}b.logo{display:inline-block;background:var(--accent);color:#152423;letter-spacing:-1px;padding:4px 10px;border-radius:7px;margin-right:12px;font-size:19px}small,.hint,details{color:var(--dim);font-size:13px}h1{font-size:30px;letter-spacing:-1px;margin:12px 0 18px;font-weight:650}h2{font-size:18px;margin:0 0 9px}h2 span{color:var(--accent);font:13px monospace;margin-right:12px}section,aside{background:#1b222a;border:1px solid var(--line);border-radius:16px;padding:20px 22px}aside{margin-bottom:18px;background:linear-gradient(115deg,#183331,#1b252e);flex-wrap:wrap}aside strong{display:block;font-size:20px;font-weight:550;font-variant-numeric:tabular-nums}aside div:first-child{flex:1;min-width:170px}aside div{min-width:110px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{min-height:50px;border-bottom:1px solid var(--line);padding:7px 0}.row:last-child{border:0}.row small{display:block}.field{display:flex;align-items:center;gap:7px}.unit{width:28px;color:var(--dim);font-size:12px}input,button{font:inherit;color:inherit;background:#10161d;border:1px solid #40505e;border-radius:8px;padding:8px 10px}input[type=number]{width:89px;text-align:right;font-variant-numeric:tabular-nums;padding-right:3px}input[type=checkbox]{-webkit-appearance:none;appearance:none;width:42px;height:24px;flex-shrink:0;border:0;border-radius:30px;background:#46525f;padding:3px;cursor:pointer}input[type=checkbox]:before{display:block;content:'';width:18px;height:18px;background:#fff;border-radius:50%}input:checked[type=checkbox]{background:var(--accent)}input:checked:before{transform:translateX(18px);background:#122621}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}#save{background:var(--accent);color:#11201e;padding:10px 18px}footer{position:fixed;bottom:0;left:0;right:0;background:#151b22f7;border-top:1px solid var(--line);padding:14px max(22px,calc(50vw - 524px));font-size:14px}#msg{overflow-wrap:anywhere;max-height:80px;overflow:auto}#net{color:var(--accent)}details{margin-top:16px}summary{cursor:pointer}.hint{margin:10px 0 0}.warn{color:#f3be7e}#error{color:#ffada2;overflow-wrap:anywhere}.auth{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}#key{max-width:100%}fieldset{margin:0;padding:0;border:0;min-width:0}fieldset:disabled{opacity:.74}@media(max-width:780px){main{padding:18px 12px 145px}.grid{grid-template-columns:1fr}section,aside{padding:15px}footer{flex-wrap:wrap;padding:10px 14px}h1{font-size:25px}aside div{min-width:85px}header{font-size:13px}.row{font-size:14px}.actions{margin-left:auto}#msg{max-height:56px}}
 
 .caption{display:flex;align-items:center;gap:3px;min-width:0}.caption label{cursor:pointer;overflow-wrap:anywhere}
 .help{display:grid;place-items:center;flex:none;width:30px;height:32px;padding:0;border:none;background:none;opacity:.62;color:#c3d6e5}
@@ -338,18 +338,35 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #health .labwarn{color:#d98a22}#health #labActions{margin-top:26px}
 #sound section{padding:18px;border:1px solid var(--line);border-radius:12px}
 #sound .sndRow,#sndTabs,#sndActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
-#sound .sndGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:0 18px}
-#sound .sndGrid .sndRow{align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:0}
-#sound .sndGrid label,#sound [data-tone] b{flex:1}
+#sound [data-tone] b{flex:1}
 #sound label{display:flex;align-items:center;gap:6px;max-width:100%;font-size:14px}
 #sound label:has(select),#sound label:has(input:not([type=checkbox])){align-items:flex-start;flex-direction:column}
-#sound input,#sound select{width:auto;min-width:0;max-width:100%;padding:8px}
-#sound select{width:100%}#sound input[type=number]{width:88px}#sound input[type=checkbox]{width:20px;height:20px}
+#sound input:not([type=checkbox]),#sound select{width:auto;min-width:0;max-width:100%;padding:8px}
+#sound select{width:100%}#sound input[type=number]{width:88px}
 #sound button[aria-pressed=true],#sndSave:not(:disabled){color:var(--accent);border-color:var(--accent)}
 #sound .sndStatus,#sndMsg{color:var(--accent);overflow-wrap:anywhere}
 #sndMute{border-color:#e57959}#sndHead h2{margin-right:auto}
 #sndBody p{color:var(--dim);line-height:1.55}#sndActions{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 #sndBody [draggable=true]{cursor:grab}
+
+#sound .sndEvent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 106px 150px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+#sound .sndHeadings{color:var(--dim);font-size:13px;font-weight:600}
+#sound .sndEvent .sndRow{gap:6px;margin:0;flex-wrap:nowrap}
+#sound .sndEvent button{width:46px;padding:7px 0}
+#sound .sndEvent .sndNight{justify-content:center;min-height:36px;cursor:pointer}
+#sound .sndEvent label{min-width:0}
+#sound .sndEvent label span{display:none}
+#sound .sndEvent .sndSelect{gap:0;align-items:stretch}
+#sound .sndEvent select{min-width:0;text-overflow:ellipsis}
+#sound .sndEvent input[type=checkbox]{margin:0}
+#sound input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:980px){
+ #sound .sndHeadings{display:none}
+ #sound .sndEvent{grid-template-columns:minmax(0,1fr) 100px;gap:8px}
+ #sound .sndEvent strong,#sound .sndEvent .sndNight{grid-column:1/-1}
+ #sound .sndEvent .sndNight{justify-content:space-between}
+ #sound .sndEvent .sndNight span{display:inline}
+}
 </style>
 <body><main>
 <header>
@@ -1319,7 +1336,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.16.0": "Update the KPM Python module to 0.16.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.16.1": "Update the KPM Python module to 0.16.1 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -2618,8 +2635,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.0');
- if(!['0.15.0','0.16.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.1');
+ if(!['0.15.0','0.16.0','0.16.1'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
@@ -2926,7 +2943,7 @@ function makeSound(){
  const head=$('sndHead'),tabs=$('sndTabs'),body=$('sndBody'),actions=$('sndActions'),storage='kpm.sound.demo';
  let c,rev=-1,tab=0,dirtySound=false,writing=false,ctx,selected='BEEP',draft='MY_SOUND',dragIndex=-1;
  const msg=t=>$('sndMsg').textContent=t;
- const names=()=>tr(['Готовность Klipper','Начало подготовки','Нагрев стола','Стол прогрет','Выравнивание завершено','Очистка сопла','Успешное касание','Повтор Tap','Карта готова','Начало печати','Первый слой завершён','25 %','50 %','75 %','Пауза','Продолжение','Отмена','Печать завершена','Остывание до 45 °C','Ошибка','Запрос выключения'],['Klipper ready','Preparation started','Bed heating','Bed ready','Leveling complete','Wiping','Contact successful','Tap retry','Mesh ready','Print started','First layer complete','25 %','50 %','75 %','Pause','Resume','Cancel','Print complete','Cooled to 45 °C','Error','Shutdown requested']);
+ const names=()=>tr(['Готовность Klipper','Начало подготовки','Нагрев стола','Стол прогрет','Выравнивание завершено','Очистка сопла','Успешное касание','Повторная попытка Tap','Карта готова','Начало печати','Первый слой завершён','25 %','50 %','75 %','Пауза','Продолжение','Отмена','Печать завершена','Остывание до 45 °C','Ошибка','Запрос выключения'],['Klipper ready','Preparation started','Bed heating','Bed ready','Leveling complete','Wiping','Contact successful','Tap retry','Mesh ready','Print started','First layer complete','25 %','50 %','75 %','Pause','Resume','Cancel','Print complete','Cooled to 45 °C','Error','Shutdown requested']);
  const title=k=>Object.hasOwn(tones,k)?tr(['Одиночный','Двойной','Тройной','Вверх','Вниз','Успех','Внимание','Ошибка','Отсчёт','Приветствие','Старт','Финал','Трель'],['Beep','Double','Triple','Up','Down','Success','Warning','Error','Count','Hello','Start','Finish','Trill'])[Object.keys(tones).indexOf(k)]:k;
  const all=()=>({...tones,...c.custom}),devices=()=>demo?{'pwm_cycle_time beeper':'tone','output_pin buzzer':'pulse'}:live?.sound?.devices||{};
  const el=(p,tag,t='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=t;p.append(e);return e};
@@ -2942,7 +2959,7 @@ function makeSound(){
   return e
  }
  function membership(r,t,a,k){
-  let obj={v:a.includes(k)};input(r,t,obj,'v','checkbox',[],()=>{if(obj.v)a.push(k);else a.splice(a.indexOf(k),1);edit();draw()})
+  let obj={v:a.includes(k)};return input(r,t,obj,'v','checkbox',[],()=>{if(obj.v)a.push(k);else a.splice(a.indexOf(k),1);edit()})
  }
  function clockText(v){return [Math.floor(v/60),v%60].map(x=>String(x).padStart(2,'0')).join(':')}
  function silence(){if(ctx){ctx.close().catch(()=>{});ctx=null}}
@@ -3015,12 +3032,29 @@ function makeSound(){
   input(r,tr('Ночное расписание','Night schedule'),c,'night');
   input(r,tr('С','From'),c,'start','time');input(r,tr('До','Until'),c,'end','time');
   hint(tr('По часам сервера Klipper. Сейчас ','Klipper host time now ')+(demo?'—':clockText(live?.sound?.minute??0)));
-  r=row();membership(r,tr('Ночью разрешить ошибки','Allow errors at night'),c.exceptions,'error');membership(r,tr('Ночью разрешить повтор Tap','Allow Tap retry at night'),c.exceptions,'retry');
-  hint(tr('Ночные исключения не включают отключённое событие или мелодию. Кнопка «Отключить всё» сохраняет выключение сразу и сбрасывает несохранённые изменения.','Night exceptions cannot enable disabled events or muted tones. Mute all immediately persists the master switch and discards unsaved edits.'))
+  hint(tr('Выберите звуки для ночного режима на вкладке «События». Кнопка «Отключить всё» сохраняет выключение сразу и сбрасывает несохранённые изменения.','Choose night permissions under Events. Mute all immediately persists the master switch and discards unsaved edits.'))
  }
  function assignments(){
   hint(tr('Выберите «Выключено» у любого события. Кнопка ▶ воспроизводит пример на этом устройстве.','Choose Off for any event. ▶ previews audio on this device.'));
-  let g=el(body,'div','','sndGrid');Object.keys(events).forEach((k,i)=>{let r=row(g);r.dataset.event=k;assign(r,names()[i],c.events,k,events[k])});
+  const night=tr('Разрешить ночью','Allow at night'),sound=tr('Звук','Sound');
+  hint(tr('Ночью звучат только отмеченные события. Тихий режим, отключение события и заглушение мелодии всегда имеют приоритет.','Only selected events can sound at night. Silent mode, disabled events and muted tones always take priority.'));
+  const header=el(body,'div','','sndEvent sndHeadings');
+  for(const name of [tr('Событие','Event'),sound,'',night])el(header,'span',name);
+  header.lastChild.style.textAlign='center';
+  const legacy=!demo&&live?.version==='0.16.0';
+  if(legacy)hint(tr('Обновите модуль KPM до 0.16.1 для всех ночных переключателей.','Update the KPM module to 0.16.1 for all night switches.'));
+  Object.keys(events).forEach((k,i)=>{
+   const line=el(body,'div','','sndEvent'),name=names()[i];line.dataset.event=k;
+   el(line,'strong',name);
+   const select=input(line,sound,c.events,k,'select',[['',tr('Выключено','Off')],...choices()],()=>{edit();draw()});
+   select.setAttribute('aria-label',name+' · '+sound);select.parentElement.className='sndSelect';
+   const controls=row(line);listen(controls,c.events[k]);
+   const toggle=btn(controls,c.events[k]?'×':'↺',()=>{c.events[k]=c.events[k]?'':events[k];edit();draw()});
+   toggle.title=tr('Отключить / вернуть','Disable / restore');
+   const box=membership(line,night,c.exceptions,k);
+   box.parentElement.className='sndNight';box.setAttribute('aria-label',name+' · '+night);
+   box.disabled=legacy&&!['error','retry'].includes(k)
+  });
   hint(tr('«Ошибка» работает при доступном Klipper. Выключение отслеживается по переменной mode макроса QUIET_SHUTDOWN.','Errors require a running Klipper. Shutdown observes the mode variable of QUIET_SHUTDOWN.'))
  }
  function rules(){

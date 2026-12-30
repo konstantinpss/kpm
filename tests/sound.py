@@ -77,6 +77,26 @@ class Tests(unittest.TestCase):
             self.assertFalse(allows(dict(c,quiet=True),'ERROR','error',t))
             self.assertFalse(allows(dict(c,muted=['ERROR']),'ERROR','error',t))
         self.assertTrue(allows(c,'BEEP','pause',480))
+    def test_night_permissions(self):
+        for event,key in EVENTS.items():
+            c=validate(dict(self.cfg,night=True,exceptions=[event]))
+            self.assertTrue(allows(c,key,event,1380))
+            self.assertFalse(allows(c,'BEEP','manual',1380))
+            self.assertFalse(allows(c,'',event,1380))
+            self.assertFalse(allows(dict(c,muted=[key]),key,event,1380))
+            self.assertFalse(allows(dict(c,quiet=True),key,event,1380))
+            self.assertFalse(allows(dict(c,enabled=False),key,event,1380))
+            self.assertFalse(allows(dict(c,exceptions=[]),key,event,1380))
+            self.assertTrue(allows(dict(c,exceptions=[]),key,event,900))
+        with self.assertRaises(ValueError):
+            validate(dict(self.cfg,exceptions=['unknown']))
+    def test_existing_night_config(self):
+        self.cfg.update(night=True,exceptions=['error','retry'])
+        self.set_config()
+        self.assertEqual(Sound(self.m).cfg,self.cfg)
+        self.cfg['exceptions'].append('done')
+        self.set_config()
+        self.assertEqual(Sound(self.m).cfg['exceptions'],['error','retry','done'])
     def test_timing(self):
         self.s.event('start')
         self.run_ticks()

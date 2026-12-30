@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1 · Beta
+
+- Restore standard KPM switch styling in Sound Manager and add per-event night permissions. Existing error and Tap retry choices are preserved.
+
 ## 0.16.0 · Beta
 
 - Add opt-in sound alerts, 21 configurable events, user rules, a note editor and browser preview.

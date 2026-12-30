@@ -28,7 +28,7 @@ with sync_playwright() as pw:
  p.locator('[data-listen]').first.click()
  assert not errors,errors
  dev='pwm_cycle_time beeper'
- sound=dict(config=DEFAULT,revision=0,devices={dev:'tone'},minute=100)
+ sound=dict(config=dict(DEFAULT,exceptions=["error","retry"]),revision=0,devices={dev:'tone'},minute=100)
  api=dict(settings=settings,version=(root/'VERSION').read_text().strip(),stage='idle',samples=[],revision=0,sound=sound)
  state=dict(print_manager=api,print_stats={'state':'printing'})
  def route(r):
@@ -48,6 +48,11 @@ with sync_playwright() as pw:
  p.check('#sndEnable')
  tab(1)
  assert p.locator('#sndBody [data-event]').count()==21
+ assert p.is_checked('[data-event=retry] input')
+ assert p.is_checked('[data-event=error] input')
+ assert not p.is_checked('[data-event=done] input')
+ p.check('[data-event=done] input')
+ p.uncheck('[data-event=retry] input')
  p.select_option('[data-event=error] select','')
  tab(2)
  p.click('#sndAddRule')
@@ -57,6 +62,7 @@ with sync_playwright() as pw:
  p.click('#sndSave')
  p.wait_for_function('live.sound.revision===1')
  assert sound['config']['events']['error']=='' and sound['config']['muted']==['START']
+ assert sound['config']['exceptions']==['error','done']
  assert sound['config']['rules']==[['percent',30,'TRILL']]
  assert p.is_disabled('[data-beep=START]')
  p.click('[data-beep=BEEP]')
@@ -68,6 +74,16 @@ with sync_playwright() as pw:
  p.click('[data-tab=sound]')
  assert not p.is_checked('#sndEnable')
  p.select_option('#lang','en')
+ tab(1)
+ assert p.is_checked('[data-event=done] input')
+ for width in (360,390,1360):
+  p.set_viewport_size(dict(width=width,height=844))
+  for i in (0,1,3):
+   tab(i)
+   assert p.eval_on_selector_all('#sound input[type=checkbox]', '''boxes => boxes.length>0 && boxes.every(e=>{
+     let r=e.getBoundingClientRect(),s=getComputedStyle(e),b=getComputedStyle(e,'::before');
+     return r.width===42 && r.height===24 && r.right<=innerWidth && s.paddingLeft==='3px' && b.width==='18px'
+   })''')
  p.set_viewport_size(dict(width=390,height=844))
  for i in range(5):
   tab(i)

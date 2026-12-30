@@ -4,7 +4,7 @@ function makeSound(){
  const head=$('sndHead'),tabs=$('sndTabs'),body=$('sndBody'),actions=$('sndActions'),storage='kpm.sound.demo';
  let c,rev=-1,tab=0,dirtySound=false,writing=false,ctx,selected='BEEP',draft='MY_SOUND',dragIndex=-1;
  const msg=t=>$('sndMsg').textContent=t;
- const names=()=>tr(['Готовность Klipper','Начало подготовки','Нагрев стола','Стол прогрет','Выравнивание завершено','Очистка сопла','Успешное касание','Повтор Tap','Карта готова','Начало печати','Первый слой завершён','25 %','50 %','75 %','Пауза','Продолжение','Отмена','Печать завершена','Остывание до 45 °C','Ошибка','Запрос выключения'],['Klipper ready','Preparation started','Bed heating','Bed ready','Leveling complete','Wiping','Contact successful','Tap retry','Mesh ready','Print started','First layer complete','25 %','50 %','75 %','Pause','Resume','Cancel','Print complete','Cooled to 45 °C','Error','Shutdown requested']);
+ const names=()=>tr(['Готовность Klipper','Начало подготовки','Нагрев стола','Стол прогрет','Выравнивание завершено','Очистка сопла','Успешное касание','Повторная попытка Tap','Карта готова','Начало печати','Первый слой завершён','25 %','50 %','75 %','Пауза','Продолжение','Отмена','Печать завершена','Остывание до 45 °C','Ошибка','Запрос выключения'],['Klipper ready','Preparation started','Bed heating','Bed ready','Leveling complete','Wiping','Contact successful','Tap retry','Mesh ready','Print started','First layer complete','25 %','50 %','75 %','Pause','Resume','Cancel','Print complete','Cooled to 45 °C','Error','Shutdown requested']);
  const title=k=>Object.hasOwn(tones,k)?tr(['Одиночный','Двойной','Тройной','Вверх','Вниз','Успех','Внимание','Ошибка','Отсчёт','Приветствие','Старт','Финал','Трель'],['Beep','Double','Triple','Up','Down','Success','Warning','Error','Count','Hello','Start','Finish','Trill'])[Object.keys(tones).indexOf(k)]:k;
  const all=()=>({...tones,...c.custom}),devices=()=>demo?{'pwm_cycle_time beeper':'tone','output_pin buzzer':'pulse'}:live?.sound?.devices||{};
  const el=(p,tag,t='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=t;p.append(e);return e};
@@ -20,7 +20,7 @@ function makeSound(){
   return e
  }
  function membership(r,t,a,k){
-  let obj={v:a.includes(k)};input(r,t,obj,'v','checkbox',[],()=>{if(obj.v)a.push(k);else a.splice(a.indexOf(k),1);edit();draw()})
+  let obj={v:a.includes(k)};return input(r,t,obj,'v','checkbox',[],()=>{if(obj.v)a.push(k);else a.splice(a.indexOf(k),1);edit()})
  }
  function clockText(v){return [Math.floor(v/60),v%60].map(x=>String(x).padStart(2,'0')).join(':')}
  function silence(){if(ctx){ctx.close().catch(()=>{});ctx=null}}
@@ -93,12 +93,29 @@ function makeSound(){
   input(r,tr('Ночное расписание','Night schedule'),c,'night');
   input(r,tr('С','From'),c,'start','time');input(r,tr('До','Until'),c,'end','time');
   hint(tr('По часам сервера Klipper. Сейчас ','Klipper host time now ')+(demo?'—':clockText(live?.sound?.minute??0)));
-  r=row();membership(r,tr('Ночью разрешить ошибки','Allow errors at night'),c.exceptions,'error');membership(r,tr('Ночью разрешить повтор Tap','Allow Tap retry at night'),c.exceptions,'retry');
-  hint(tr('Ночные исключения не включают отключённое событие или мелодию. Кнопка «Отключить всё» сохраняет выключение сразу и сбрасывает несохранённые изменения.','Night exceptions cannot enable disabled events or muted tones. Mute all immediately persists the master switch and discards unsaved edits.'))
+  hint(tr('Выберите звуки для ночного режима на вкладке «События». Кнопка «Отключить всё» сохраняет выключение сразу и сбрасывает несохранённые изменения.','Choose night permissions under Events. Mute all immediately persists the master switch and discards unsaved edits.'))
  }
  function assignments(){
   hint(tr('Выберите «Выключено» у любого события. Кнопка ▶ воспроизводит пример на этом устройстве.','Choose Off for any event. ▶ previews audio on this device.'));
-  let g=el(body,'div','','sndGrid');Object.keys(events).forEach((k,i)=>{let r=row(g);r.dataset.event=k;assign(r,names()[i],c.events,k,events[k])});
+  const night=tr('Разрешить ночью','Allow at night'),sound=tr('Звук','Sound');
+  hint(tr('Ночью звучат только отмеченные события. Тихий режим, отключение события и заглушение мелодии всегда имеют приоритет.','Only selected events can sound at night. Silent mode, disabled events and muted tones always take priority.'));
+  const header=el(body,'div','','sndEvent sndHeadings');
+  for(const name of [tr('Событие','Event'),sound,'',night])el(header,'span',name);
+  header.lastChild.style.textAlign='center';
+  const legacy=!demo&&live?.version==='0.16.0';
+  if(legacy)hint(tr('Обновите модуль KPM до 0.16.1 для всех ночных переключателей.','Update the KPM module to 0.16.1 for all night switches.'));
+  Object.keys(events).forEach((k,i)=>{
+   const line=el(body,'div','','sndEvent'),name=names()[i];line.dataset.event=k;
+   el(line,'strong',name);
+   const select=input(line,sound,c.events,k,'select',[['',tr('Выключено','Off')],...choices()],()=>{edit();draw()});
+   select.setAttribute('aria-label',name+' · '+sound);select.parentElement.className='sndSelect';
+   const controls=row(line);listen(controls,c.events[k]);
+   const toggle=btn(controls,c.events[k]?'×':'↺',()=>{c.events[k]=c.events[k]?'':events[k];edit();draw()});
+   toggle.title=tr('Отключить / вернуть','Disable / restore');
+   const box=membership(line,night,c.exceptions,k);
+   box.parentElement.className='sndNight';box.setAttribute('aria-label',name+' · '+night);
+   box.disabled=legacy&&!['error','retry'].includes(k)
+  });
   hint(tr('«Ошибка» работает при доступном Klipper. Выключение отслеживается по переменной mode макроса QUIET_SHUTDOWN.','Errors require a running Klipper. Shutdown observes the mode variable of QUIET_SHUTDOWN.'))
  }
  function rules(){

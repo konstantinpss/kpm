@@ -1235,6 +1235,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.16.0')
+        self.assertEqual(state['version'],'0.16.1')
 
 if __name__=='__main__':unittest.main()
