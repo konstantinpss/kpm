@@ -205,6 +205,12 @@ class Lighting:
                 self.send(role,val,now)
         self.clear()
 
+    def pending_cycle(self):
+        # A cancelled job or a file without PRINT_END can leave a paired start.
+        # Only relax the lighting lock. Never consume the manager's pairing.
+        return self.m.active and self.m.status('print_stats')['state'] not in (
+            'complete', 'cancelled', 'error')
+
     def command(self,action,cmd):
         now=self.m.clock.monotonic()
         if action=='SUSPEND':
@@ -220,12 +226,13 @@ class Lighting:
             self.last.clear()
             return
         self.m.idle()
-        if self.test or self.shutdown_mode() or (self.m.active and self.m.status('print_stats')['state'] not in ('cancelled','error')):
+        if self.test or self.suspended or self.shutdown_mode() or self.pending_cycle():
             raise cmd.error('KPM lighting: busy')
         if cmd.get_int('REV')!=self.rev:
             raise cmd.error('KPM lighting: reload page')
         try:
             if action=='TEST':
+                check(self.m.status('print_stats')['state']!='error')
                 state=cmd.get('STATE').lower()
                 check(not self.fault and self.cfg and self.cfg['enabled'] and not self.suspended
                       and not self.off and state in (*STATES,*DETAIL))
@@ -294,14 +301,14 @@ class Lighting:
         self.state=state
         if self.test:
             trial,deadline,snapshot,held,original=self.test
-            if now>=deadline or self.m.busy or self.m.active or self.m.status('print_stats')['state'] in ('printing','paused','error'):
+            if now>=deadline or self.m.busy or self.pending_cycle() or self.m.status('print_stats')['state'] in ('printing','paused','error'):
                 self.test=None
                 for role,old in snapshot.items():
                     if role in self.last and self.read(role)==self.last[role] and role not in self.manual:
                         self.send(role,old,now)
                     elif role not in self.last and role not in self.manual and self.read(role)==self.before.get(role):
                         self.send(role,old,now)
-                if main==original and not self.m.busy and not self.m.active:
+                if main==original and not self.m.busy and not self.pending_cycle():
                     self.manual.update(held)
                 elif main!=original:
                     self.manual.clear()

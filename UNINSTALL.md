@@ -1,5 +1,7 @@
 # Removing KPM
 
+Before removing files, [remove the optional nginx route](docs/WEB.md).
+
 [Русский](UNINSTALL_RU.md) · [Home](README.md)
 
 1. Finish printing and post-filtration. Turn off heaters, let the printer cool and export your profile. Record pending retraction from KPM_STATUS before changing the filament workflow. Removal does not move the extruder.

@@ -1,5 +1,7 @@
 # Обновление через Mainsail · Mainsail updates
 
+[Независимая панель после обновлений Mainsail · Independent panel](WEB.md)
+
 [Удаление](../UNINSTALL_RU.md) · [Uninstall](../UNINSTALL.md) · [Moonraker configuration](https://moonraker.readthedocs.io/en/latest/configuration/#update_manager-extension_name)
 
 ## Русский
@@ -38,7 +40,7 @@ sudo systemctl restart klipper
 sudo systemctl restart moonraker
 ```
 
-Проверьте Ready и KPM_CHECK. Откройте раздел обновлений Mainsail и обновите список. Кнопка KPM обновляет клон и перезапускает Klipper. Сам установщик при этом не вызывается. Прочитайте CHANGELOG перед обновлением. При изменении состава ссылок или потере страницы после обновления Mainsail повторите установку с --link и обновите страницу через Ctrl+F5. Если прежний клон повреждён, сначала восстановите его в том же каталоге. При ручном обновлении чистого клона используйте `git pull --ff-only`, затем проверку и перезапуск Klipper.
+Проверьте Ready и KPM_CHECK. Откройте раздел обновлений Mainsail и обновите список. Кнопка KPM обновляет клон и перезапускает Klipper. Сам установщик при этом не вызывается. Прочитайте CHANGELOG перед обновлением. При изменении состава ссылок или потере страницы без отдельного маршрута Nginx повторите установку с --link и обновите страницу через Ctrl+F5. Если прежний клон повреждён, сначала восстановите его в том же каталоге. При ручном обновлении чистого клона используйте `git pull --ff-only`, затем проверку и перезапуск Klipper.
 
 ### Обновление из ZIP
 
@@ -52,6 +54,6 @@ Run the commands above on the printer host as the Klipper user. Mainsail updates
 
 Follow the commands above while idle and cool. Use UPDATE_KPM=1 for migration from a previous installation. The dry run only prints changes. Unknown or modified files stop deployment. Set MAINSAIL_ROOT for a nonstandard Mainsail path and KPM_NAV=0 to skip menu registration. The installer backs up changes, creates links and never edits active CFG files.
 
-Keep the checkout in place. Add [the example section](../moonraker-kpm.conf.example) to moonraker.conf once, with an existing [update_manager]. Match the path, origin and primary branch to your clone. The dev channel follows main, including unreleased commits. For manually reviewed releases use standalone ZIPs instead. Restart Klipper and Moonraker when idle, verify Ready and KPM_CHECK, then refresh Mainsail's update list. Moonraker updates the linked checkout and restarts Klipper. It does not execute install.sh. Re-run the linked installation if a Mainsail upgrade removes kpm.html or link targets change.
+Keep the checkout in place. Add [the example section](../moonraker-kpm.conf.example) to moonraker.conf once, with an existing [update_manager]. Match the path, origin and primary branch to your clone. The dev channel follows main, including unreleased commits. For manually reviewed releases use standalone ZIPs instead. Restart Klipper and Moonraker when idle, verify Ready and KPM_CHECK, then refresh Mainsail's update list. Moonraker updates the linked checkout and restarts Klipper. It does not execute install.sh. Re-run the linked installation if link targets change or Mainsail removes kpm.html without a separate nginx route.
 
 For a ZIP update use `UPDATE_KPM=1 bash install.sh --dry-run` followed by `UPDATE_KPM=1 bash install.sh` in the new release folder. Remove the KPM update manager section if switching back to copies. Restart Klipper and refresh the browser.

@@ -146,7 +146,7 @@ const blocks=[
 ['back','Задняя линия Y',355,0,400,.1,'мм'],
 ['wz','Рабочая высота Z',.5,.1,20,.05,'мм']],
 'После изменения проверьте маршрут на пустом столе. Сохранение не двигает головку.']];
-let orig=null,live=null,dirty=false,online=false,busy=false,key='',saving=false;
+let printState=null,orig=null,live=null,dirty=false,online=false,busy=false,key='',saving=false;
 const layout=[
  ['grid','Нагрев сопла',['warm_pct','clean_pct','recover'],'Проценты считаются от температуры первого слоя. Пластик возвращается над корзиной перед горячей протиркой.'],
  ['grid','Стабилизация принтера',['soak','chamber','window_s','swing','soak_min'],'Общие параметры. Выбранный профиль материала может менять выдержку и цель камеры.'],
@@ -531,8 +531,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.12.0');
- live=p;online=true;busy=p.busy||['printing','paused'].includes(s.print_stats?.state);
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.12.1');
+ live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
  $('stage').textContent=p.stage;

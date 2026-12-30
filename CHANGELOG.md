@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.1 · Beta
+
+- Added an independent web panel with an optional exact nginx route. [One-time setup](docs/WEB.md) is required to survive Mainsail directory replacement.
+- Added manual beta publication from the main branch in GitHub Actions. Existing tag-based publication remains available.
+- Allow lighting settings to be saved after completion, cancellation or error even if PRINT_END was skipped. Keep print pairing and movement logic unchanged.
+- Explain lighting locks in the panel. Keep LED tests disabled during print errors.
+
 ## 0.12.0 · Beta
 
 - Added optional state lighting with a clickable Mini12864 preview, per-zone caps and an idle-only ten-second test.

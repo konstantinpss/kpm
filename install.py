@@ -15,10 +15,11 @@ data=home/'printer_data'
 cfg=data/'config'
 extras=home/'klipper/klippy/extras'
 web=Path(os.environ.get('MAINSAIL_ROOT',home/'mainsail')).expanduser().absolute()
+panel=home/'kpm-web'/'kpm.html'
 nav=cfg/'.theme/navi.json'
 record=data/'.kpm-install.json'
 targets={extras/'kpm':'kpm',extras/'print_manager.py':'print_manager.py',
-         web/'kpm.html':'kpm.html',data/'kpm_print.cfg.example':'kpm_print.cfg'}
+         web/'kpm.html':'kpm.html',panel:'kpm.html',data/'kpm_print.cfg.example':'kpm_print.cfg'}
 entry=dict(title='KPM',href='/kpm.html',target='_blank',position=85,
            icon='M4 3H20V6H4ZM6 8H18V14L14 18H10L6 14ZM11 19H13V22H11Z')
 legacy=json.loads((root/'scripts/legacy.json').read_text())
@@ -83,6 +84,8 @@ def main():
     require(not (a.link and a.uninstall),'Choose one mode')
     require((cfg/'printer.cfg').is_file() and extras.is_dir() and
             (a.uninstall or (web/'index.html').is_file()),'Check printer_data, Klipper and MAINSAIL_ROOT')
+    require(not panel.parent.is_symlink() and (not panel.parent.exists() or panel.parent.is_dir()),
+            'Check ~/kpm-web directory')
     if a.link:
         git=lambda *args:subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
         require(git('rev-parse','--show-toplevel')==str(root) and not git('status','--porcelain'),
@@ -100,6 +103,8 @@ def main():
         desired=inventory(src,key)
         source.update(desired)
         if present(path):
+            if path==panel:
+                require(old.get('independent_panel'), 'Unmanaged file: '+str(path))
             if path.is_symlink():
                 require(old.get('linked') and os.readlink(path)==str(Path(old['root'])/key),
                         'Unmanaged link, inspect manually: '+str(path))
@@ -138,7 +143,7 @@ def main():
         if old:
             plans[record]=None
     else:
-        info=dict(web=str(web),linked=a.link,root=str(root),hashes=source,nav=own_nav)
+        info=dict(independent_panel=True,web=str(web),linked=a.link,root=str(root),hashes=source,nav=own_nav)
         if info!=old:
             plans[record]=json.dumps(info,indent=2).encode()
     if not plans:
@@ -172,6 +177,8 @@ def main():
                 continue
             remove(p)
             if item is not None:
+                if p==panel:
+                    panel.parent.mkdir(mode=0o755,exist_ok=True)
                 if a.link:
                     p.symlink_to(item)
                 elif item.is_dir():

@@ -31,13 +31,18 @@ function makeLights(){
  function mark(){changed=true;message='';buttons()}
  function buttons(){
   if(!$('lampSave'))return;
-  const blocked=savingLight||!online||busy||(!demo&&(!remote||remote.suspended||remote.testing||live.active));
+  const pending=!demo&&live?.active&&!['complete','cancelled','error'].includes(printState);
+  const oldModule=!demo&&live?.active&&printState==='complete'&&live.version==='0.12.0';
+  const blocked=savingLight||!online||busy||pending||oldModule||(!demo&&(!remote||remote.suspended||remote.testing));
   $('lampSave').disabled=blocked||!changed||(!demo&&rev!==remote?.revision);
-  $('lampTest').disabled=blocked||demo||changed||!model.enabled||!!remote?.off||!!remote?.error;
+  $('lampTest').disabled=blocked||printState==='error'||demo||changed||!model.enabled||!!remote?.off||!!remote?.error;
   $('lampReset').disabled=savingLight;
   $('lampStatus').textContent=message||(!online?tr('Нет связи','Offline'):!demo&&!remote?tr('Требуется KPM 0.12.0','Requires KPM 0.12.0'):
    remote?.error|| (remote?.suspended?tr('Управление приостановлено','Suspended'):remote?.testing?tr('Идёт тест · 10 с','Testing · 10 s'):
     !demo&&rev!==remote?.revision?tr('Данные изменились. Нажмите «Отменить».','Settings changed. Click Revert.'):
+    busy?tr('Печать, пауза или операция KPM. Дождитесь окончания.','Printing, paused or KPM busy. Wait until idle.'):
+    pending?tr('KPM ожидает завершения цикла печати','KPM is waiting for the print cycle to finish'):
+    oldModule?tr('Для сохранения после печати обновите модуль KPM до 0.12.1','Update KPM to 0.12.1 to save after printing'):
     changed?tr('Изменения не сохранены','Unsaved lighting settings'):demo?tr('Локальный режим','Local preview'):
     !model.enabled?tr('Управление отключено','Disabled'):remote?.off?tr('Свет выключен командой','Forced off'):tr('Активно','Active')));
  }

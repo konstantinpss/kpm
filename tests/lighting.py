@@ -63,6 +63,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.rgb,[WHITE]*3)
         self.assertEqual(self.pin['value'],.1)
 
+    def test_save_after_print(self):
+        self.m.active=True
+        for state in ('standby','printing','paused'):
+            self.data['print_stats']['state']=state
+            self.assertRaises(ValueError,self.cmd)
+        for i,state in enumerate(('complete','cancelled','error')):
+            self.data['print_stats']['state']=state
+            self.cmd(rev=i)
+            self.assertTrue(self.m.active)
+            self.assertEqual(self.l.rev,i+1)
+        self.assertRaises(ValueError,self.cmd,'TEST',3)
+
+    def test_completed_trial(self):
+        self.m.active=True
+        self.data['print_stats']['state']='complete'
+        self.cmd()
+        self.l.tick(0)
+        self.cmd('TEST',1)
+        self.l.tick(1)
+        self.assertEqual(self.rgb[2],BLACK)
+        self.l.tick(11)
+        self.assertEqual(self.rgb[2],(.5,0,0,0))
+
     def test_limits(self):
         self.assertNotIn('output_pin beeper',self.l.devices)
         for role,zone in [('camera',['beeper',1,100]),('nozzle',['lcd',3,100]),

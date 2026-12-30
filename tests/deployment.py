@@ -27,11 +27,27 @@ with tempfile.TemporaryDirectory() as tmp:
     originals={base/'printer.cfg':'[printer]',base/'kpm.json':'{"pending":2}',base/'kpm.json.stats':'{}',
                base/'moonraker.conf':'[server]',extras/'unrelated.py':'# OK'}
     for p,s in originals.items():p.write_text(s)
+    independent=home/'kpm-web/kpm.html'
+    independent.parent.mkdir()
+    independent.write_text('unmanaged')
+    install(fail=True)
+    assert independent.read_text()=='unmanaged'
+    independent.unlink()
     install('--dry-run')
+    assert not independent.exists()
     assert not panel.exists()
     install()
     install()
     assert len(json.loads(nav.read_text()))==2
+    assert independent.read_bytes()==panel.read_bytes() and not independent.is_symlink()
+    # Upgrade an installation recorded before independent pages were introduced.
+    manifest=home/'printer_data/.kpm-install.json'
+    old=json.loads(manifest.read_text())
+    old.pop('independent_panel')
+    manifest.write_text(json.dumps(old))
+    independent.unlink()
+    install()
+    assert independent.read_bytes()==panel.read_bytes()
     panel.write_text('custom')
     install('--uninstall','--apply',fail=True)
     assert panel.read_text()=='custom' and (extras/'kpm').is_dir()
@@ -43,11 +59,16 @@ with tempfile.TemporaryDirectory() as tmp:
     assert panel.resolve()==repo/'kpm.html'
     (repo/'kpm.html').write_text('new panel')
     assert panel.read_text()=='new panel'
+    assert independent.resolve()==repo/'kpm.html'
+    panel.unlink()
+    assert independent.read_text()=='new panel'
     run('git','restore','kpm.html')
+    install('--link')
     install('--uninstall')
     assert panel.exists()
     run('bash','uninstall.sh','--apply')
     assert not os.path.lexists(panel) and not os.path.lexists(extras/'kpm')
+    assert not os.path.lexists(independent)
     assert json.loads(nav.read_text())==other
     assert (repo/'kpm/manager.py').exists()
     assert 'No changes' in install('--uninstall','--apply')

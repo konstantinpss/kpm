@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.12.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.12.1-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -28,6 +28,8 @@ KPM управляет началом и завершением печати в 
 | Завершение | Ретракт, подъём, проверка маршрута и два прохода по щётке при охлаждении |
 | Анализ | Просмотр траектории, габаритов головы и балки, оценка времени сканирования, журнал |
 | Справка | Мастер первоначальной настройки и десять последовательных проверок |
+
+[Независимая веб-панель и настройка Nginx](docs/WEB.md)
 
 ## Первая установка
 
