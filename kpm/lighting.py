@@ -10,7 +10,7 @@ ROLES = ('screen', 'left', 'right', 'nozzle', 'camera')
 STATES = ('idle', 'heat', 'prep', 'print', 'pause', 'cool', 'done', 'cancel', 'error')
 DETAIL = {'bed':'heat', 'hot':'heat', 'soak':'prep', 'level':'prep',
           'wipe':'prep', 'tap':'prep', 'mesh':'prep'}
-STAGES = {'Прогрев стола':'bed', 'Рабочая температура':'hot',
+STAGES = {'Охлаждение перед измерением Z':'cool','Cartographer Touch':'tap', 'Beacon Contact':'tap','Прогрев стола':'bed', 'Рабочая температура':'hot',
           'Стабилизация температур':'soak', 'Хоуминг и выравнивание':'level',
           'Очистка':'wipe', 'Eddy Tap':'tap', 'Карта стола':'mesh',
           'Проверка карты':'mesh'}

@@ -1,13 +1,13 @@
 from . import geometry as geo
 import math
 from .patterns import brush_path
-from .settings import temperatures
+from .settings import temperatures, second_wipe
 
 
 class Cleaner:
     def geometry(self, p):
         th = self.status('toolhead')
-        rules=[['bx','left','right'],['by','front','back'],['bz','wz','clearance']]
+        rules=[['bx','left','right'],['by','front','back'],['bz','wz','clearance','station_z']]
         rules[int(p['side']>=2)]+=['bmin','bmax']
         if p['approach'] in (0,3):
             rules[0].append('waypoint_x')
@@ -108,9 +108,18 @@ class Cleaner:
                         self.run('G1 E-%.4f F1500' % retract)
                     self.run('G4 P200\nM400')
                     self.lift()
-            self.xy(*points[0])
-            if contact or testing:
-                self.lower(test if testing else p['wz'])
+            transfer=contact and not testing and p['station_z']<p['clearance']
+            if transfer:
+                self.run('G1 Z%.3f F300\nG1 Z%.3f F60' %
+                         (min(p['clearance'],p['station_z']+2),p['station_z']))
+                self.run('M400')
+                self.xy(*points[0],min(rate,20))
+                self.run('M400')
+                self.run('G1 Z%.3f F60' % p['wz'])
+            else:
+                self.xy(*points[0])
+                if contact or testing:
+                    self.lower(test if testing else p['wz'])
             for x,y in points[1:]:
                 self.xy(x,y,rate)
             if contact or testing:
@@ -151,11 +160,16 @@ class Cleaner:
 
     def prepare(self, ending=False):
         first = self.p['first'] if ending or self.clean is None else self.clean
-        for i,t in enumerate((first, self.p['second'])):
+        second=self.p['second'] if ending else second_wipe(self.p,self.source if self.clean is not None else None)
+        for i,t in enumerate((first, second)):
             self.bucket(local=i>0)
             if ending:
                 self.run('G1 Z%.3f F300\nM400' % self.p['clearance'])
             self.note('Очистка · %s °C' % t)
             self.wait(t)
             self.wipe(parked=True)
+        if not ending and second!=self.p['second']:
+            self.bucket(local=True)
+            self.note('Охлаждение перед измерением Z')
+            self.wait(self.p['second'])
 

@@ -1,6 +1,8 @@
 """Klipper owns the hardware limits and all non-Eddy probing macros."""
 import re
 
+from .sensors import driver
+
 class Hardware:
     def init_hardware(self,config):
         self.macros={}
@@ -93,16 +95,17 @@ class Hardware:
     def home_and_level(self):
         opt=self.p['level']
         custom=self.p['sensor']==7
-        first=self.hook('home') if custom else 'G28'
+        sensor=driver(self.p)
+        first=self.hook('home') if custom else sensor.home
         if opt==3:
             leveling=self.hook('level')
         else:
             leveling=('QUAD_GANTRY_LEVEL','Z_TILT_ADJUST','')[opt]
         script=[first]
         if leveling:
-            script.append(leveling)
+            script.append(leveling+(sensor.level_args if opt!=3 else ''))
             if opt!=3:
-                script.append(first if custom else 'G28 Z')
+                script.append(first if custom else sensor.rehome)
         self.run('\n'.join(script+['G90','M400']))
         self.homed()
         if not self.levelled():
@@ -115,6 +118,4 @@ class Hardware:
         sensor=self.p['sensor']
         if sensor==7:
             return self.hook('mesh')
-        if sensor==0:
-            return 'BED_MESH_CALIBRATE METHOD='+('rapid_scan' if self.p['rapid'] else 'scan')
-        return 'BED_MESH_CALIBRATE'
+        return driver(self.p).mesh

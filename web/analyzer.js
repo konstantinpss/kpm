@@ -6,13 +6,13 @@ function outside(p){
 }
 function station(p){
  const [a,b,pos]=p.side>=2?[p.front,p.back,p.by]:[p.left,p.right,p.bx];
- return p.bmin<=pos&&pos<=p.bmax&&p.bmin<p.bmax&&(p.bmax<a||p.bmin>b)&&b-a>2*p.margin&&p.front<p.back&&p.left<p.right&&Math.max(p.bz,p.wz)+2<p.clearance
+ return p.bmin<=pos&&pos<=p.bmax&&p.bmin<p.bmax&&(p.bmax<a||p.bmin>b)&&b-a>2*p.margin&&p.front<p.back&&p.left<p.right&&p.station_z<=p.clearance&&((p.station_z===p.clearance&&p.bz>0)||outside(p))&&Math.max(p.bz,p.wz)+2<p.clearance
 }
 function sweep(p){
  const g=p.gap+.01,dx=p.side>=2?0:p.margin,dy=p.side>=2?p.margin:0;
  const x=Math.min(p.bx,p.left+dx),y=Math.min(p.by,p.front+dy),u=Math.max(p.bx,p.right-dx),v=Math.max(p.by,p.back-dy);
  return {head:[x-p.head_l-g,y-p.head_f-g,u+p.head_r+g,v+p.head_rear+g],
- beam:[(p.axis?x:y)-p.beam_lo-g,(p.axis?u:v)+p.beam_hi+g],enabled:p.beam,axis:p.axis,floor:p.wz+p.beam_z-g}
+ beam:[(p.axis?x:y)-p.beam_lo-g,(p.axis?u:v)+p.beam_hi+g],enabled:p.beam,axis:p.axis,floor:Math.min(p.station_z,p.wz)+p.beam_z-g}
 }
 function clash(zone,a,b,c,d,z){
  const {head:[x,y,u,v],beam:[lo,hi],enabled,axis,floor}=zone;

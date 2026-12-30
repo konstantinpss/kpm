@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.12.1-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.13.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -23,13 +23,15 @@ KPM управляет началом и завершением печати в 
 
 | Раздел | Возможности |
 |---|---|
-| Подготовка | Стабилизация температуры, хоуминг, QGL или Z Tilt, двойная очистка, Eddy Tap, адаптивная карта |
+| Подготовка | Стабилизация температуры, хоуминг, QGL или Z Tilt, двойная очистка, Eddy Tap, Cartographer Touch или Beacon Contact, адаптивная карта |
 | Печать | Профили материалов, коррекция Z по температуре, линия продувки и управление фильтрами |
 | Завершение | Ретракт, подъём, проверка маршрута и два прохода по щётке при охлаждении |
 | Анализ | Просмотр траектории, габаритов головы и балки, оценка времени сканирования, журнал |
 | Справка | Мастер первоначальной настройки и десять последовательных проверок |
 
 [Независимая веб-панель и настройка Nginx](docs/WEB.md)
+
+[Датчики, температуры и высота перехода](docs/SENSORS.md)
 
 ## Первая установка
 

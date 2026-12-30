@@ -13,6 +13,7 @@ from .probing import Probing
 from .cycle import Cycle
 from . import features, catalog
 from .hardware import Hardware
+from .sensors import driver
 from .lighting import Lighting
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
@@ -64,7 +65,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.12.1',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.13.0',lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -141,7 +142,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if p['finish'] and any(self.p[k]!=p[k] for k in GEOMETRY):
             raise cmd.error('KPM: отключите очистку после печати перед изменением координат')
         if p['tap']:
-            self.check_tap(p)
+            driver(p).check(self,p)
         if any(self.p[k]!=p[k] for k in GEOMETRY):
             self.review.stop()
             self.review.report=pathcheck.blocked('Геометрия изменена · нужен новый файл печати')
@@ -172,7 +173,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if self.p['sensor']==0 and not any(k.startswith('probe_eddy_current ') for k in cfg):
             raise self.g.error('KPM: нет штатного Eddy')
         if self.p['tap']:
-            self.check_tap()
+            driver(self.p).check(self,self.p)
 
     def cmd_Z_PREVIEW(self, cmd):
         hot = cmd.get_float('EXTRUDER')
@@ -291,9 +292,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.info.update(self.readings_now())
         self.info['nozzle']=round(self.status('extruder')['temperature'],2)
         if self.p['tap']:
-            z=self.tap()
-            self.tap_record(z)
-            self.set_contact_zero(z)
+            driver(self.p).zero(self)
         self.note('Карта стола')
         self.scan_bed()
         self.bucket()

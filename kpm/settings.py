@@ -12,14 +12,14 @@ OPTIONS = dict(double=(True,), first=(180,150,210),
 
 
 GEOMETRY = dict(bmin=(20.,0,400), bmax=(50.,0,400), bx=(50.,0,400),
-                by=(355.,0,400), bz=(.5,.1,20), left=(80.,0,400),
+                by=(355.,0,400), bz=(.5,-1000,20), station_z=(15.,-1000,50), left=(80.,0,400),
                 right=(118.,0,400), front=(352.,0,400), back=(355.,0,400),
                 wz=(.5,.1,20), margin=(2.,0,20), clearance=(15.,5,50))
 GEOMETRY.update(pathcheck.DIMS)
 for k in pathcheck.XY:
     GEOMETRY[k]=(GEOMETRY[k][0],-1000,2000)
 GEOMETRY.update(pathcheck.MACHINE)
-OPTIONS.update(GEOMETRY, warm_pct=(58,30,85), clean_pct=(70,40,95), speed=(40,5,80))
+OPTIONS.update(GEOMETRY, warm_pct=(58,30,85), clean_pct=(70,40,100), clean2_pct=(0,0,100), speed=(40,5,80))
 
 
 BANDS = {}
@@ -48,11 +48,20 @@ def temperatures(p, hot):
     if not math.isfinite(hot) or hot < 180:
         raise ValueError('EXTRUDER должен быть не ниже 180 °C')
     warm = min(p['second'], max(100,int(hot*p['warm_pct']/100+.5)))
-    clean = min(210, int(hot), max(p['second']+10, int(hot*p['clean_pct']/100+.5)))
+    clean = min(hot, max(p['second']+10, int(hot*p['clean_pct']/100+.5)))
     return warm,clean
 
 
+def second_wipe(p,hot):
+    if not hot or not p['clean2_pct']:
+        return p['second']
+    return min(hot,max(p['second'],int(hot*p['clean2_pct']/100+.5)))
+
+
 def migrate(old):
+    old=dict(old)
+    old.setdefault('station_z',old.get('clearance',15.))
+    old.setdefault('clean2_pct',0)
     if not pathcheck.MACHINE.keys() & old.keys():
         old=dict(old,**{k:v[0] for k,v in pathcheck.MACHINE.items()})
     if not features.SPECS.keys() & old.keys():
@@ -95,8 +104,8 @@ def validate(data):
                   and (type(spec[0]) != int or int(v) == v))
         if not ok:
             raise ValueError("Недопустимое значение " + k)
-    if data['sensor'] and data['tap']:
-        raise ValueError('Касание Eddy доступно только для Eddy')
+    if data['sensor']>2 and data['tap']:
+        raise ValueError('Касание поддерживают Eddy, Cartographer и Beacon')
     if not pathcheck.dimensions(data):
         raise ValueError('Проверьте границы корзины, щётки и высоту перехода')
     if data['warm_pct'] > data['clean_pct']:

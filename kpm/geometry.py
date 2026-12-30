@@ -28,6 +28,8 @@ def dimensions(p):
     return (p['bmin']<=pos<=p['bmax'] and p['bmin']<p['bmax']
             and (p['bmax']<a or p['bmin']>b)
             and b-a>2*p['margin'] and p['front']<p['back'] and p['left']<p['right']
+            and p['station_z']<=p['clearance']
+            and ((p['station_z']==p['clearance'] and p['bz']>0) or rear_route(p))
             and max(p['bz'],p['wz'])+2<p['clearance'])
 
 def zones(p):
@@ -40,7 +42,7 @@ def zones(p):
     v=max(p['by'],p['back']-dy)
     head=x-p['head_l']-g,y-p['head_f']-g,u+p['head_r']+g,v+p['head_rear']+g
     beam=(y if not p['axis'] else x)-p['beam_lo']-g,(v if not p['axis'] else u)+p['beam_hi']+g
-    return head,beam,p['beam'],p['axis'],p['wz']+p['beam_z']-g
+    return head,beam,p['beam'],p['axis'],min(p['station_z'],p['wz'])+p['beam_z']-g
 
 def collision(zone,a,b,c,d,z):
     (x,y,u,v),(lo,hi),beam,axis,floor=zone

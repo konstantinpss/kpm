@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 · Beta
+
+- Added optional native Cartographer Touch and Beacon Contact. Hardware testing is pending.
+- Added a separate off-bed transfer height down to printer Z minimum. Older profiles inherit their safe travel height.
+- Both pre-print wipes can use 100% of the first layer target. The previous 210 °C ceiling for wipe one was removed. Review existing high-temperature profiles before printing.
+- [Sensor setup and checks](docs/SENSORS.md).
+
 ## 0.12.1 · Beta
 
 - Added an independent web panel with an optional exact nginx route. [One-time setup](docs/WEB.md) is required to survive Mainsail directory replacement.

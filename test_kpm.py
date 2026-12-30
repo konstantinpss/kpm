@@ -681,13 +681,103 @@ class Tests(unittest.TestCase):
     def test_reference(self):
         self.m.state['configfile']['settings']['bed_mesh'].clear()
         with self.assertRaises(ValueError): self.m.check_tap()
+    def native_sensor(self,sensor):
+        m=self.m
+        m.p.update(sensor=sensor,second=145,trim=.025,tap=True)
+        cfg=m.state['configfile']['settings']
+        del cfg['probe_eddy_current btt_eddy'],cfg['force_move']
+        cfg['cartographer' if sensor==1 else 'beacon']=dict(home_xy_position=[175,175])
+        m.g.get_status=lambda t:dict(commands={'CARTOGRAPHER_TOUCH_HOME':{},'BEACON_AUTO_CALIBRATE':{}})
+        return m
+
+    def test_cartographer_start(self):
+        m=self.native_sensor(1)
+        m.cmd_START(m.command())
+        touch=m.log.index('CARTOGRAPHER_TOUCH_HOME EXPERIMENTAL_RANDOM_RADIUS=0')
+        self.assertLess(m.log.index('QUAD_GANTRY_LEVEL'),touch)
+        self.assertLess(touch,m.log.index('BED_MESH_CALIBRATE'))
+        self.assertFalse(any(x.startswith(('SET_KINEMATIC_POSITION','PROBE METHOD')) for x in m.log))
+        self.assertEqual(m.offset,.025)
+        self.assertEqual(m.samples,[])
+
+    def test_beacon_start(self):
+        m=self.native_sensor(2)
+        m.cmd_START(m.command())
+        contact=m.log.index('G28 Z METHOD=CONTACT CALIBRATE=0')
+        self.assertLess(m.log.index('QUAD_GANTRY_LEVEL PROBE_METHOD=proximity'),contact)
+        self.assertEqual(m.log.count('G28 Z METHOD=PROXIMITY CALIBRATE=0'),2)
+        self.assertLess(contact,m.log.index('BED_MESH_CALIBRATE METHOD=beacon PROBE_METHOD=proximity'))
+        self.assertFalse(any(x.startswith('SET_KINEMATIC_POSITION') for x in m.log))
+        self.assertEqual(m.offset,.025)
+
+    def test_cartographer_reject(self):
+        m=self.native_sensor(1)
+        m.p['second']=150
+        with self.assertRaises(ValueError): m.check()
+        m.p['second']=145
+        m.g.get_status=lambda t:dict(commands={})
+        with self.assertRaises(ValueError): m.check()
+        self.assertFalse(m.log)
+
+    def test_beacon_reject(self):
+        m=self.native_sensor(2)
+        cfg=m.state['configfile']['settings']['beacon']
+        cfg.update(home_xy_position=[150,150])
+        with self.assertRaises(ValueError):m.check()
+        cfg.update(home_xy_position=[175,175],contact_max_hotend_temperature=145)
+        with self.assertRaises(ValueError):m.check()
+        self.assertFalse(m.log)
+
+    def test_native_disabled(self):
+        m=self.native_sensor(2)
+        m.p['tap']=False
+        m.cmd_START(m.command())
+        self.assertIn('BED_MESH_CALIBRATE',m.log)
+        self.assertFalse(any('CONTACT' in x or 'TOUCH_HOME' in x for x in m.log))
+
+    def test_hot_clean(self):
+        m=self.m
+        m.p.update(clean_pct=100,clean2_pct=100)
+        m.cmd_START(m.command())
+        before=m.log[:m.log.index('PROBE METHOD=tap SAMPLES=1')]
+        self.assertEqual(before.count('M104 S255.00'),2)
+        self.assertGreater(before.index('M104 S150.00'),max(i for i,v in enumerate(before) if v=='M104 S255.00'))
+        self.assertEqual(temperatures(m.p,262)[1],262)
+        self.assertEqual(temperatures(m.p,240)[1],240)
+
+    def test_transfer_bounds(self):
+        m=self.m
+        for z in (0,-1):
+            m.p.update(station_z=z,bz=z)
+            validate(m.p)
+            m.log.clear()
+            m.wipe()
+            move=m.log.index('G1 Z%.3f F60'%z)
+            self.assertLess(m.log.index('G1 X50.000 F3000'),move)
+            self.assertLess(move,m.log.index('G1 X82.000 Y355.000 F1200'))
+            self.assertIn('G1 Z15.000 F300',m.log)
+            m.log.clear()
+            m.wipe(contact=False)
+            self.assertFalse(any(x.endswith('F60') for x in m.log))
+        m.p.update(station_z=-1.001)
+        with self.assertRaises(ValueError):m.geometry(m.p)
+        with self.assertRaises(ValueError):validate(dict(m.p,station_z=0,by=349,finish=False))
+
+    def test_migrate_transfer(self):
+        old=dict(self.m.p,clearance=18)
+        del old['station_z'],old['clean2_pct']
+        new=migrate(old)
+        validate(new)
+        self.assertEqual(new['station_z'],18)
+        self.assertEqual(new['clean2_pct'],0)
+
     def test_profile(self):
         p=self.m.p
         self.assertEqual(temperatures(p,260),(150,182))
         self.assertEqual(temperatures(p,240),(139,168))
         self.assertEqual(temperatures(p,205),(119,160))
         self.assertEqual(temperatures(p,255),(148,179))
-        self.assertEqual(temperatures(p,320),(150,210))
+        self.assertEqual(temperatures(p,320),(150,224))
     def test_auto_temperatures(self):
         m=self.m
         m.cmd_START(m.command())
@@ -980,6 +1070,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.12.1')
+        self.assertEqual(state['version'],'0.13.0')
 
 if __name__=='__main__':unittest.main()

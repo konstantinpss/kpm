@@ -54,14 +54,15 @@ function eddyRegion(p,m){
 }
 function drawMachine(){
  const p=draftGeometry(),m=live?.machine;
+ for(const k of ['bz','station_z'])$(k).min=m?.lo?.[2]??-1000;
  const range=eddyRegion(p,m);
  $('eddyRange').textContent=!p.sensor&&range&&range[0]<range[2]&&range[1]<range[3]?
  'Расчётная область Eddy · '+range.join(' / ')+' мм · '+(m.local_capable?'Локальный Tap доступен':'Только штатная точка')+' · Проверьте края, зажимы и развороты. Настройки Klipper не меняются.':'';
  $('limits').textContent=m?.lo?['X','Y','Z'].map((k,i)=>k+' '+m.lo[i]+' … '+m.hi[i]).join(' · ')+' мм · Карта '+(m.region?.join(' / ')||'—')+' · Привязка '+(m.ref?.join(' / ')||'—'):'Нет данных Klipper. Используются введённые размеры.';
- for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','rapid','tolerance','retries','ref_x','ref_y','trim','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
+ for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','ref_x','ref_y','trim'],p.sensor<=2],[['rapid','tolerance','retries','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
- const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=!!p.sensor;
+ const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=p.sensor>2;
  if(!Object.values(p).every(v=>typeof v==='boolean'||Number.isFinite(v))||p.bed_w<=0||p.bed_d<=0){
   $('geoWarning').textContent='Проверьте размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
  }
@@ -79,16 +80,16 @@ function drawMachine(){
  $('slice').innerHTML=rectangle([origin,-size*.7,origin+(horizontal?p.bed_w:p.bed_d),0],ink[0],.42)+
  rectangle([q-l-p.gap,h,q+r+p.gap,h+size*2],ink[1],.18,'4 3')+
  (p.beam?rectangle([q-p.beam_lo,bar,q+p.beam_hi,bar+size*1.2],ink[2],.5):'')+
- pathXY([[from,p.clearance],[to,p.clearance]],ink[3],'4 4')+
+ pathXY([[from,p.station_z],[to,p.station_z]],ink[3],'4 4')+
  pathXY([[q-size*.6,h+size],[q,h],[q+size*.6,h+size]],ink[1])+
- '<text x="'+origin+'" y="'+size*2+'" font-size="'+size+'" fill="var(--dim)">Z0 · переход '+p.clearance+' мм'+(p.beam?' · низ балки '+bar.toFixed(2)+' мм':'')+'</text>';
+ '<text x="'+origin+'" y="'+size*2+'" font-size="'+size+'" fill="var(--dim)">Z0 · переход '+p.station_z+' мм'+(p.beam?' · низ балки '+bar.toFixed(2)+' мм':'')+'</text>';
  const errors=[];
  if(!station(p)||!outside(p))errors.push('Проверьте границы станции и сторону стола.');
  if(!measured(p))errors.push('Не все вылеты измерены. Спуск заблокирован.');
  if(m?.lo){
   const wide=p.side>=2;
   const points=[...leg(p,cursor),[p.left,p.front],[p.right,p.back],...[p.bmin,p.bmax].map(v=>wide?[p.bx,v]:[v,p.by])];
-  if(points.some(pt=>pt.some((v,i)=>v<m.lo[i]||v>m.hi[i]))||[p.clearance,p.wz,p.bz].some(v=>v<m.lo[2]||v>m.hi[2]))errors.push('Координаты вне хода принтера.')
+  if(points.some(pt=>pt.some((v,i)=>v<m.lo[i]||v>m.hi[i]))||[p.clearance,p.station_z,p.wz,p.bz].some(v=>v<m.lo[2]||v>m.hi[2]))errors.push('Координаты вне хода принтера.')
  }
  $('geoWarning').textContent=errors.join(' ')||'Пунктирные области у станции показывают запас при спуске. Для проверки детали откройте анализ G-кода.';
  $('geoWarning').style.color=errors.length?'var(--warning)':'var(--dim)'
@@ -170,7 +171,7 @@ function drawPlan(n){
   const {mesh,stripe,ref,local,wanted}=estimate(r.bounds,r.first||r.bounds,n);
   if(mesh)img+=rectangle(mesh.slice(0,4),'#569cf9',0,'5 3');
   if(mesh){
-   const tap=n('tap')&&!n('sensor')&&live.machine.ref;
+   const tap=n('tap')&&n('sensor')<=2&&live.machine.ref;
    $('meshPlan').textContent='XY · '+mesh.slice(0,4).join(' / ')+' мм'+(tap?' · '+(local?'Локальный Tap':wanted?'Tap · возврат к штатной точке':'Tap')+' X'+ref[0]+' Y'+ref[1]:'');
    if(tap)img+='<circle cx="'+ref[0]+'" cy="'+(-ref[1])+'" r="'+f.span/80+'" stroke="var(--text)" fill="#f29938"/>';
    if(!n('sensor'))$('scanTime').textContent=scanEstimate(mesh,live.machine,n('rapid'))
