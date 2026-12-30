@@ -20,13 +20,18 @@
 <div class="ecstep" hidden><p>Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.</p>
 <div class="ecactions"><button data-ec="PAPER">Бумажный метод</button><button data-ec="CONTACT">Измерить через Tap</button></div></div>
 <div class="ecstep" hidden>
-<p>Начните на холодном принтере. Klipper сам запросит следующие ручные замеры. Подтверждайте каждый после настройки зазора.</p>
-<div class="ecinputs"><label>Цель датчика, °C<input id="ecTarget" type="number" value="56" step="0.5"></label><label>Шаг, °C<input id="ecDelta" type="number" min="1" max="20" value="2" step="0.5"></label></div>
+<div class="ecinputs"><label>Метод калибровки<select id="ecDriftMode"><option value="0">Вручную</option><option value="1">Eddy Tap</option></select></label></div>
+<p id="ecDriftHint"></p>
+<label><input type="checkbox" id="ecDriftWipe"> Протереть сопло перед первым замером</label>
+<div class="ecinputs"><label>Цель датчика, °C<input id="ecTarget" type="number" value="70" step="0.5"></label><label>Шаг, °C<input id="ecDelta" type="number" min="1" max="20" value="2" step="0.5"></label></div>
 <p id="ecConfig"></p><p class="warn" id="ecThermalHelp"></p>
 <details><summary>Подготовить настройки CFG</summary><p>Скопируйте параметры в существующую секцию temperature_probe и перезапустите Klipper. Кнопка запуска использует только действующие значения выше.</p>
 <div class="ecinputs" id="ecEdit"></div><pre id="ecSnippet"></pre></details>
 <div class="ecactions"><button data-ec="DRIFT">Начать калибровку дрейфа</button><button data-ec="COMPLETE">Завершить досрочно</button></div>
-<canvas id="ecTemps" height="130"></canvas><small id="ecExpansion"></small></div>
+<p id="ecProgress" role="status"></p><small id="ecExpansion"></small>
+<canvas id="ecDriftPlot" height="160" hidden></canvas>
+<small id="ecRange"></small>
+<details><summary>Температура катушки, °C</summary><canvas id="ecTemps" height="130"></canvas></details></div>
 <div class="ecstep" hidden><p>Подготовьте пустой стол, выполните хоуминг и выравнивание, стабилизируйте нагрев и очистите сопло. Перед каждым этапом KPM возвращает сопло в точку измерения на Z5. Verify выполняет пять касаний.</p>
 <div class="ecactions"><button data-ec="GUESS">1 · Guess</button><button data-ec="REFINE">2 · Refine</button><button data-ec="VERIFY">3 · Verify</button></div><p id="ecPhase"></p></div>
 <div class="ecstep" hidden>

@@ -19,7 +19,7 @@ with sync_playwright() as pw:
  p.select_option('#sensor','0')
  assert p.is_visible('[data-tab=eddy]')
  e=dict(chip='btt_eddy',temp=42.3,axes='xyz',pos=[175,175,5],current=15,threshold=3419.788,offsets=[0,28.06],height=True,
-        session='876',seq=0,rows=[],cfg=dict(calibration_position=[175,175,1],calibration_bed_temp=107,calibration_extruder_temp=180),
+        session='876',seq=0,rows=[],drift_info={},cfg=dict(max_validation_temp=110,calibration_position=[175,175,1],calibration_bed_temp=107,calibration_extruder_temp=180),
         allowed='HOME LEVEL WIPE TEST GUESS REFINE VERIFY SAVE STEP ACCEPT ABORT DRIFT CONTACT HEAT OFF PAPER'.split())
  api=dict(settings=settings,version=(root/'VERSION').read_text().strip(),stage='idle',samples=[],revision=0,eddy=e)
  state=dict(print_manager=api,print_stats={'state':'printing'},extruder=dict(target=150,temperature=150),heater_bed=dict(target=90,temperature=90))
@@ -65,6 +65,28 @@ with sync_playwright() as pw:
  p.click('#ecSteps button:nth-child(3)')
  p.click('#eddy summary')
  assert 'calibration_position: 175, 175, 1' in p.inner_text('#ecSnippet')
+ assert p.input_value('#ecDriftMode')=='1'
+ assert p.input_value('#ecTarget')=='70'
+ state['extruder']['target']=state['heater_bed']['target']=0
+ p.evaluate('sync()')
+ p.check('#ecDriftWipe')
+ p.click('[data-ec=DRIFT]')
+ p.wait_for_function('live.eddy.seq===4')
+ assert 'TARGET=70 STEP=2 TAP=1 WIPE=1' in calls[-1]
+ e.update(owner='DRIFT',drift=True,drift_info=dict(tap=True,wipe=True,sensor='temperature_probe btt_eddy',points=[[42,0],[44,.02]],count=2,target=70,step=2))
+ e['allowed'].append('COMPLETE')
+ p.evaluate('sync()')
+ assert p.is_visible('#ecDriftPlot') and p.is_disabled('[data-ec=COMPLETE]')
+ e['drift_info']['count']=3
+ p.evaluate('sync()')
+ assert p.is_enabled('[data-ec=COMPLETE]')
+ e.update(threshold=0,drift=False,owner='',drift_info={})
+ p.evaluate('sync()')
+ assert p.input_value('#ecDriftMode')=='0'
+ p.uncheck('#ecDriftWipe')
+ p.click('[data-ec=DRIFT]')
+ p.wait_for_function('live.eddy.seq===5')
+ assert 'TAP=0 WIPE=0' in calls[-1]
  e.update(manual=True,owner='DRIFT',drift=True,z=.1)
  p.evaluate('sync()')
  assert p.is_visible('#ecManual') and p.is_disabled('[data-ec=HOME]')

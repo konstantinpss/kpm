@@ -105,8 +105,90 @@ class Cases(unittest.TestCase):
         self.send('DRIFT',TARGET=56,STEP=2)
         self.assertIn('TEMPERATURE_PROBE_CALIBRATE PROBE=btt_eddy TARGET=56 STEP=2',self.m.log)
         self.s[self.temp]['in_calibration']=True
+        with self.assertRaises(ValueError):self.send('COMPLETE')
+        self.collect(3)
         self.send('COMPLETE')
         self.assertIn('TEMPERATURE_PROBE_COMPLETE',self.m.log)
+    def collect(self,n):
+        self.s[self.temp]['in_calibration']=True
+        for i in range(1,n+1):
+            self.s[self.temp]['estimated_expansion']=.01*(i-1)
+            self.e.capture('// temperature_probe btt_eddy: collected sample %d/20 at temp %.2fC, next sample scheduled at temp %.2fC'%(i,29+2*i,31+2*i))
+
+    def test_tap_drift(self):
+        self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.assertIn('TEMPERATURE_PROBE_CALIBRATE PROBE=btt_eddy TARGET=70 STEP=2 MANUAL_METHOD=tap',self.m.log)
+        self.collect(3)
+        r=self.e.status()['drift_info']
+        self.assertEqual((r['count'],r['next'],r['points'][-1]),(3,37.,[35.,.02]))
+        self.e.capture('// temperature_probe btt_eddy: generated 9 2D polynomials')
+        self.assertEqual(self.e.drift_run['count'],4)
+        self.assertEqual(r['count'],3)
+        self.assertTrue(self.e.drift_run['done'])
+
+    def test_drift_early_result(self):
+        self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.collect(3)
+        run=self.m.run
+        def finish(script):
+            run(script)
+            if script=='TEMPERATURE_PROBE_COMPLETE':
+                self.e.capture('// temperature_probe btt_eddy: generated 9 2D polynomials')
+        self.m.run=finish
+        self.send('COMPLETE')
+        self.assertTrue(self.e.drift_run['done'])
+        self.assertEqual(self.e.drift_run['count'],3)
+
+    def test_drift_final_telemetry(self):
+        self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.collect(3)
+        self.s[self.temp].update(temperature=70.1,estimated_expansion=.031)
+        cb=[]
+        self.m.clock.register_callback=lambda f,t:cb.append(f)
+        self.e.watch_drift(self.e.drift_run,1)
+        self.e.capture('// temperature_probe btt_eddy: generated 9 2D polynomials')
+        self.s[self.temp]['estimated_expansion']=0
+        cb[0](1.25)
+        self.assertEqual(self.e.drift_run['points'][-1],[70.1,.031])
+        self.assertEqual(len(cb),1)
+
+    def test_drift_warmed_during_wipe(self):
+        self.cfg[self.temp]['calibration_extruder_temp']=180
+        def wipe(**kw):
+            self.s[self.temp]['temperature']=66
+        self.m.wipe=wipe
+        with self.assertRaises(ValueError):self.send('DRIFT',TARGET=70,STEP=2,TAP=1,WIPE=1)
+        self.assertIn('OFF',self.m.log)
+        self.assertFalse(any(c.startswith('TEMPERATURE_PROBE_CALIBRATE') for c in self.m.log))
+
+    def test_tap_drift_preconditions(self):
+        self.sensor['tap_threshold']=0
+        with self.assertRaises(ValueError):self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.sensor['tap_threshold']=3419.788
+        self.s['quad_gantry_level']['applied']=False
+        with self.assertRaises(ValueError):self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.s['quad_gantry_level']['applied']=True
+        self.commands.pop(TAP)
+        with self.assertRaises(ValueError):self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.assertFalse(any(c.startswith('G1') for c in self.m.log))
+
+    def test_drift_wipe(self):
+        self.cfg[self.temp]['calibration_extruder_temp']=180
+        self.send('DRIFT',TARGET=70,STEP=2,TAP=1,WIPE=1)
+        self.assertEqual(self.m.book['brush'],1)
+        self.assertLess(self.m.log.index('M104 S180.00'),self.m.log.index('RESTORE_GCODE_STATE NAME=kpm_brush MOVE=0'))
+        self.assertTrue(self.m.log[-1].endswith('MANUAL_METHOD=tap'))
+
+    def test_hot_drift(self):
+        self.cfg[self.temp]['calibration_extruder_temp']=200
+        with self.assertRaises(ValueError):self.send('DRIFT',TARGET=70,STEP=2,TAP=1)
+        self.send('DRIFT',TARGET=70,STEP=2,TAP=1,HOT_OK=1)
+        self.collect(2)
+        self.commands['ABORT']={}
+        self.send('ABORT')
+        self.assertTrue(self.e.drift_run['aborted'])
+        self.assertEqual(self.m.log[-1],'TURN_OFF_HEATERS')
+
     def test_manual(self):
         self.send('PAPER')
         self.assertIn(HEIGHT+' CHIP=btt_eddy',self.m.log)

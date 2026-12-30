@@ -23,6 +23,8 @@ class Eddy:
         self.session = str(time.time_ns())
         self.action = self.phase = self.owner = ''
         self.lines = []
+        self.drift_run = {}
+        self.last_drift = None
         self.measurements = []
         self.rows = []
         self.seq = 0
@@ -31,6 +33,12 @@ class Eddy:
     def capture(self, msg):
         if (self.action or self.owner) and not msg.startswith('// {'):
             for line in msg.splitlines():
+                if self.owner=='DRIFT' and self.drift_run:
+                    try:
+                        self.drift_message(line)
+                    except Exception:
+                        # Telemetry must never interrupt a Klipper output handler.
+                        self.drift_run['uncertain']=True
                 if self.action=='TEST':
                     # Older Klipper reports each bed_z only through gcode output.
                     match=re.fullmatch(r'(?:// )?probe: at [-.0-9]+,[-.0-9]+ bed will contact at z=(-?[0-9]+[.][0-9]+)',line.strip())
@@ -39,6 +47,51 @@ class Eddy:
                 if self.action or re.search(r'probe|calibrat|sample|error|^!!|^// Z ', line, re.I):
                     self.lines.append(line[:240])
             del self.lines[:-36]
+
+    def drift_message(self,line):
+        run=self.drift_run
+        body=line.removeprefix('// ').strip()
+        if not body.startswith(run['sensor']+': '):
+            return
+        msg=body.split(': ',1)[1]
+        match=re.match(r'collected sample (\d+)/(\d+) at temp ([-.\d]+)C, next sample scheduled at temp ([-.\d]+)C',msg)
+        if match:
+            count=int(match[1])
+            if count<=run['count']:
+                return
+            expansion=self.optional(run['sensor']).get('estimated_expansion')
+            run.update(count=count,next=float(match[4]))
+            if expansion is not None and math.isfinite(expansion):
+                run['points'].append([float(match[3]),expansion])
+            self.last_drift=None
+        elif msg.startswith('calibration aborted'):
+            run.update(aborted=True,next=None)
+        elif msg.startswith('generated ') and not run['done']:
+            # Klipper omits the "collected" line at target, and clears
+            # estimated_expansion before announcing the generated polynomials.
+            if self.action!='COMPLETE' and not run.get('early'):
+                run['count']+=1
+                if self.last_drift is not None:
+                    run['points'].append(self.last_drift)
+                    run['last_live']=True
+            run.update(done=True,next=None)
+
+    def watch_drift(self,run,now):
+        # Read only. No polling command or movement is sent to Klipper.
+        if run is not self.drift_run or self.owner!='DRIFT' or run['done']:
+            return
+        try:
+            t=self.optional(run['sensor'])
+            if not t.get('in_calibration'):
+                return
+            commands=self.m.status('gcode')['commands']
+            if 'ABORT' not in commands and 'ACCEPT' not in commands:
+                point=[t.get('temperature'),t.get('estimated_expansion')]
+                if all(isinstance(v,(int,float)) and math.isfinite(v) for v in point):
+                    self.last_drift=point
+        except Exception:
+            return
+        self.m.clock.register_callback(lambda tick:self.watch_drift(run,tick),now+.25)
 
     def require(self, ok, reason):
         if not ok:
@@ -88,6 +141,7 @@ class Eddy:
                     threshold=probe.get('tap_threshold'),thermal=bool(tc.get('drift_calibration')),
                     temp=temp.get('temperature'),mcu=mcu.get('temperature'),
                     enabled=temp.get('compensation_enabled'),expansion=temp.get('estimated_expansion'),
+                    drift_info=dict(self.drift_run,points=list(self.drift_run.get('points',[]))),
                     drift=temp.get('in_calibration',False),manual=manual.get('is_active',False),
                     auto='ACCEPT' in cmds and 'TESTZ' not in cmds,
                     z=manual.get('z_position'),cfg={k:tc.get(k) for k in (
@@ -162,6 +216,7 @@ class Eddy:
             self.require(self.owner and (s['manual'] or s['drift']),'No KPM calibration')
             if a=='COMPLETE':
                 self.require(s['drift'] and not s['manual'],'Finish the manual sample first')
+                self.require(self.drift_run.get('count',0)>=3,'Collect at least three samples')
             if a in ('STEP','ACCEPT'):
                 self.require(s['manual'],'No manual sample')
         elif a!='OFF':
@@ -205,8 +260,12 @@ class Eddy:
                 self.require(abs(d) in (.005,.01,.05,.1,1.),'Invalid TESTZ')
                 m.run('TESTZ Z=%.3f'%d)
             else:
+                if a=='COMPLETE':
+                    self.drift_run['early']=True
                 m.run({'ACCEPT':'ACCEPT','COMPLETE':'TEMPERATURE_PROBE_COMPLETE','ABORT':'ABORT'}[a])
                 if a=='ABORT':
+                    if self.owner=='DRIFT':
+                        self.drift_run.update(aborted=True,next=None)
                     self.owner=''
                     m.run('TURN_OFF_HEATERS')
                 elif self.owner=='PAPER' or a=='COMPLETE':
@@ -261,6 +320,17 @@ class Eddy:
             return
         if a=='DRIFT':
             thermal=s['cfg']
+            tap=cmd.get_int('TAP',0,minval=0,maxval=1)
+            wipe=cmd.get_int('WIPE',0,minval=0,maxval=1)
+            if tap:
+                threshold=s['threshold']
+                self.require('GUESS' in s['allowed'] and isinstance(threshold,(int,float))
+                             and math.isfinite(threshold) and threshold>0,'Check saved tap_threshold')
+                self.require(m.levelled(),'Run leveling before contact')
+                self.require(t['temperature']<=263,'Nozzle too hot')
+            if wipe:
+                self.require('WIPE' in s['allowed'] and thermal['calibration_extruder_temp'],
+                             'Check brush and calibration_extruder_temp')
             self.require((thermal['calibration_extruder_temp'] or 0)<=260 and
                          (thermal['calibration_extruder_temp'] or 0)<cfg['extruder']['max_temp']
                          and (thermal['calibration_bed_temp'] or 0)<cfg['heater_bed']['max_temp'],
@@ -279,9 +349,28 @@ class Eddy:
                 th=m.status('toolhead')
                 self.require(0<pt[2]<=th['axis_maximum'][2],'Check calibration_position')
             self.require(target<cfg['temperature_probe '+chip].get('max_temp',1e6),'Check probe max_temp')
+            self.check_point((m.p['ref_x'],m.p['ref_y']),s,True)
+            if wipe:
+                m.bucket()
+                m.wait(thermal['calibration_extruder_temp'])
+                m.wipe(parked=True)
+                current=self.optional('temperature_probe '+chip).get('temperature')
+                self.require(current is not None and current+3*step<=target,
+                             'Probe warmed up during wipe. Cool down or check TARGET')
+                self.guard_position()
             self.move(s,10)
             self.owner='DRIFT'
-            m.run(THERMAL+' PROBE=%s TARGET=%g STEP=%g'%(chip,target,step))
+            run=self.drift_run=dict(sensor='temperature_probe '+chip,tap=bool(tap),
+                                    wipe=bool(wipe),target=target,step=step,points=[],
+                                    count=0,next=None,done=False)
+            self.last_drift=None
+            script=THERMAL+' PROBE=%s TARGET=%g STEP=%g'%(chip,target,step)
+            if tap:
+                script+=' MANUAL_METHOD=tap'
+            self.capture(script)
+            m.run(script)
+            if hasattr(m.clock,'register_callback'):
+                m.clock.register_callback(lambda now:self.watch_drift(run,now))
             return
         tap=a!='TEST' or cmd.get_int('TAP',0,minval=0,maxval=1)
         if tap or a=='TEST':

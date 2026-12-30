@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 · Beta
+
+- Added native automatic Eddy Tap drift calibration and retained the manual paper method.
+- Added optional pre-wipe, live Z change versus coil temperature, sample count and early completion after three points.
+- The default target is 70 °C, limited by max_validation_temp. Review coil and heater settings and supervise the entire series.
+
 ## 0.14.0 · Beta
 
 - Added an Eddy-only calibration panel in Russian and English, including manual Z steps, drift monitoring, staged Tap calibration and guarded SAVE_CONFIG.

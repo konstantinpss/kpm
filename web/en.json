@@ -612,7 +612,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.14.0": "Update the KPM Python module to 0.14.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.14.1": "Update the KPM Python module to 0.14.1 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -887,5 +887,9 @@
   "Среднее": "Mean",
   "Медиана": "Median",
   "Значения Z в мм. История хранится в этом браузере для выбранного датчика.": "Z values in mm. History is kept in this browser for the selected sensor.",
-  "В разделе «Принтер» выберите Eddy и сохраните настройки. Во вкладке «Калибровка Eddy» проверьте данные датчика. Для уже откалиброванного принтера начните с проверки точности. Перед движением освободите стол. После испытаний выключите нагрев. Сохранение калибровки перезапускает Klipper.": "Select Eddy in Printer and save the settings. Review sensor data in Eddy calibration. On a calibrated printer start with accuracy testing. Clear the bed before motion. Turn off heaters after testing. Saving calibration restarts Klipper."
+  "В разделе «Принтер» выберите Eddy и сохраните настройки. Во вкладке «Калибровка Eddy» проверьте данные датчика. Для уже откалиброванного принтера начните с проверки точности. Перед движением освободите стол. После испытаний выключите нагрев. Сохранение калибровки перезапускает Klipper.": "Select Eddy in Printer and save the settings. Review sensor data in Eddy calibration. On a calibrated printer start with accuracy testing. Clear the bed before motion. Turn off heaters after testing. Saving calibration restarts Klipper.",
+  "Метод калибровки": "Calibration method",
+  "Вручную": "Manual",
+  "Протереть сопло перед первым замером": "Wipe nozzle before the first sample",
+  "Температура катушки, °C": "Coil temperature, °C"
 }

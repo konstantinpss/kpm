@@ -2,6 +2,7 @@ if(typeof document.createElementNS==='function')eddyPanel=makeEddyPanel();
 function makeEddyPanel(){
  const root=$('eddy'),tab=document.querySelector('[data-tab=eddy]'),el=k=>$('ec'+k);
  const tr=(ru,en)=>language==='en'?en:ru,fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+ let driftSession='';
  let e={},state={},waiting=false,step=0,stopped=false,hist=[],selected=[],trace=[],keyName='',lastCfg='',seen='',lastSave=null;
  const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -21,7 +22,7 @@ function makeEddyPanel(){
   root.querySelectorAll('.ecstep').forEach((b,i)=>b.hidden=i!==step);
   el('Next').disabled=step===4;el('Back').disabled=!step;
   if(keyName)store(keyName+'.step',step);
-  if(step===2)plot('Temps',[trace],1)
+  if(step===2)drawDrift()
  }
  for(const [i,b] of [...el('Steps').children].entries())b.onclick=()=>stage(i);
  el('Back').onclick=()=>stage(step-1);el('Next').onclick=()=>stage(step+1);
@@ -48,9 +49,36 @@ function makeEddyPanel(){
    l.textContent=k;x.oninput=snippet;l.append(x);el('Edit').append(l)
   });snippet()
  }
+ function hasTap(){return e.threshold>0&&e.height&&e.allowed?.includes('GUESS')&&!!e.drift_info}
+ function drawDrift(){
+  const r=e.drift_info||{},points=r.points||[],tap=el('DriftMode').value==='1';
+  const hint=tap?tr('Начните на холодном принтере после выравнивания. Klipper автоматически повторяет касания при нагреве катушки. Следите за соплом.','Start cold after leveling. Klipper repeats contacts automatically as the coil warms up. Watch the nozzle.'):
+   tr('Начните на холодном принтере. Подтверждайте каждый ручной замер после настройки зазора.','Start cold and confirm each manual sample after adjusting the gap.');
+  txt('DriftHint',(!demo&&e.chip&&!e.drift_info)?tr('Обновите модуль KPM для управления дрейфом.','Update the KPM module for drift controls.'):hint);
+  const label=r.done?tr('Готово','Done'):r.aborted?tr('Прервано','Aborted'):e.drift?tr('Идёт замер','Sampling'):tr('Последняя серия','Last run');
+  txt('Progress',r.sensor?label+' · '+(r.tap?'Tap':tr('Вручную','Manual'))+' · '+tr('Замеров','Samples')+' '+r.count+
+    (e.drift&&r.next!=null?' · '+tr('Следующий','Next')+' '+fmt(r.next,2)+' °C':'')+' · '+tr('Цель','Target')+' '+r.target+' °C':'');
+  txt('Expansion',points.length?tr('Изменение Z от первого замера','Z change since first sample')+' · '+fmt(points.at(-1)[1],5)+' mm':'');
+  el('DriftPlot').hidden=!points.length;
+  txt('Range',points.length?'Eddy · '+fmt(points[0][0],2)+' → '+fmt(points.at(-1)[0],2)+' °C'+(r.last_live?tr(' · последняя точка по телеметрии',' · last point from live data'):''):'');
+  if(points.length)plot('DriftPlot',[points.map(v=>v[1])],5,points.map(v=>v[0]));
+  plot('Temps',[trace],1)
+ }
+ el('DriftMode').onchange=drawDrift;
+ el('Temps').parentElement.ontoggle=()=>plot('Temps',[trace],1);
  function data(s){
   state=s;e=s.print_manager.eddy||{};
   if(!e.chip){hist=[];selected=[];seen='';keyName='';return}
+  const run=e.drift_info||{},canTap=hasTap(),picker=el('DriftMode');
+  picker.options[1].disabled=!canTap;
+  if(driftSession!==e.session){
+   driftSession=e.session;picker.value=canTap?'1':'0';el('DriftWipe').checked=false;
+   el('Target').value=Math.min(70,e.cfg?.max_validation_temp||60)
+  }
+  if(!canTap)picker.value='0';
+  if(e.drift&&run.sensor){
+   picker.value=run.tap?'1':'0';el('Target').value=run.target;el('Delta').value=run.step;el('DriftWipe').checked=run.wipe
+  }
   let k='kpm.eddy.v1.'+e.chip;
   if(k!==keyName){
    keyName=k;hist=read(k,[]);if(!Array.isArray(hist))hist=[];
@@ -74,7 +102,7 @@ function makeEddyPanel(){
   if(row.values.length)selected=[row.uid,...selected].slice(0,2);
   seen=''
  }
- function plot(id,series,digits){
+ function plot(id,series,digits,xs){
   const c=el(id),w=c.clientWidth,h=Number(c.getAttribute('height'));
   if(!w)return;
   c.width=w;const g=c.getContext('2d'),all=series.flat().filter(Number.isFinite);
@@ -85,7 +113,8 @@ function makeEddyPanel(){
   series.forEach((v,j)=>{
    g.strokeStyle=g.fillStyle=j?'#db9030':getComputedStyle(root).getPropertyValue('--accent').trim()||'#2196f3';
    g.lineWidth=2;g.beginPath();v.forEach((x,i)=>{
-    const a=70+i*(w-76)/Math.max(1,v.length-1),b=12+(max-x)*(h-24)/range;
+    const ratio=xs&&xs.at(-1)>xs[0]?(xs[i]-xs[0])/(xs.at(-1)-xs[0]):i/Math.max(1,v.length-1);
+    const a=70+ratio*(w-76),b=12+(max-x)*(h-24)/range;
     g.lineTo(a,b);g.fillRect(a-2,b-2,4,4)
    });g.stroke()
   })
@@ -131,8 +160,10 @@ function makeEddyPanel(){
   el('Manual').hidden=!e.manual;txt('Z','Z '+fmt(e.z,4)+' mm');el('First').hidden=!e.virtual||e.height;
   txt('Log',(e.log||[]).slice().reverse().join('\n')||'—');txt('Phase',e.phase||'—');
   txt('Pending',e.other?tr('Есть другие изменения Klipper. Проверьте их в консоли.','Other Klipper changes pending. Check the console.'):(e.summary||Object.values(e.pending||{}).flat()).join(', '));
-  txt('ThermalHelp',b.target||t.target?tr('Перед калибровкой дрейфа выключите нагрев и остудите принтер.','Turn off heaters and cool the printer before drift calibration.'):'');
-  txt('Expansion','ΔZ '+fmt(e.expansion,5)+' mm · Eddy °C');
+  txt('ThermalHelp',!e.drift&&(b.target||t.target)?tr('Перед калибровкой дрейфа выключите нагрев и остудите принтер.','Turn off heaters and cool the printer before drift calibration.'):'');
+  for(const k of ['DriftMode','Target','Delta','DriftWipe'])el(k).disabled=!!(active||waiting||e.action||busy||e.auto);
+  if(!active&&!e.cfg?.calibration_extruder_temp)el('DriftWipe').checked=false;
+  el('DriftWipe').disabled||=!e.cfg?.calibration_extruder_temp||!e.allowed?.includes('WIPE');
   configure();
   for(const btn of root.querySelectorAll('[data-ec]')){
    const a=btn.dataset.ec,control=['STEP','ACCEPT','ABORT','COMPLETE'].includes(a);
@@ -143,13 +174,14 @@ function makeEddyPanel(){
    if(['CENTER','PAPER','CONTACT','DRIFT','GUESS','REFINE','VERIFY','TEST','WIPE'].includes(a)||a==='DRIVE'&&e.height)disabled||=!homed;
    if(['LEVEL','CENTER','CONTACT','DRIFT','GUESS','REFINE','VERIFY','TEST','WIPE'].includes(a))disabled||=!e.height;
    if(a==='CONTACT'||a==='TEST'&&el('Mode').value==='1')disabled||=!e.threshold;
-   if(a==='DRIFT')disabled||=e.temp==null||!!b.target||!!t.target;
+   if(a==='DRIFT')disabled||=!e.drift_info||e.temp==null||!!b.target||!!t.target;
+   if(a==='COMPLETE')disabled||=!e.drift||!(e.drift_info?.count>=3);
    if(a==='REFINE')disabled||=e.phase!=='GUESS';
    if(a==='VERIFY')disabled||=e.phase!=='REFINE';
    btn.disabled=!!disabled
   }
   el('Stop').disabled=demo;el('Compare').disabled=root.querySelector('[data-ec=TEST]').disabled;
-  if(step===2)plot('Temps',[trace],1);
+  if(step===2)drawDrift();
   history()
  }
  function num(k){
@@ -159,7 +191,11 @@ function makeEddyPanel(){
   if(a==='HEAT')return ' BED='+num('Bed')+' HOT='+num('Hot');
   if(a==='DRIVE'&&!e.height)return ' MANUAL=1';
   if(a==='STEP')return ' DZ='+btn.dataset.dz;
-  if(a==='DRIFT')return ' TARGET='+num('Target')+' STEP='+num('Delta');
+  if(a==='DRIFT'){
+   const target=num('Target'),delta=num('Delta');
+   if(target<e.temp+3*delta||target>(e.cfg?.max_validation_temp||60))throw Error(tr('Проверьте цель. Нужно минимум три шага, верхний предел','Allow at least three steps. Upper limit')+' '+(e.cfg?.max_validation_temp||60)+' °C');
+   return ' TARGET='+target+' STEP='+delta+' TAP='+Number(el('DriftMode').value)+' WIPE='+Number(el('DriftWipe').checked)
+  }
   if(a==='TEST')return ' TAP='+Number(el('Mode').value)+' COUNT='+num('Count')+' DIST='+(dist??num('Dist'))+' WIPE='+Number(el('Wipe').checked);
   return ''
  }
@@ -171,11 +207,12 @@ function makeEddyPanel(){
    let hot=Math.max(state.extruder?.temperature||0,state.extruder?.target||0,a==='DRIFT'?e.cfg?.calibration_extruder_temp||0:0,a==='HEAT'?num('Hot'):0);
    const touch=['CONTACT','GUESS','REFINE','VERIFY'].includes(a)||a==='TEST'&&el('Mode').value==='1';
    let warning=hot>180&&(touch||['DRIFT','HEAT','WIPE'].includes(a))?tr('Выше 180 °C. Риск повреждения покрытия и подтекания.','Above 180 °C. Surface damage and ooze risk.')+'\n':'';
-   if(a==='COMPLETE')warning+=tr('Если собраны менее трёх точек, Klipper отменит калибровку.','With fewer than three samples Klipper discards calibration.')+'\n';
+   if(a==='COMPLETE')warning+=tr('Завершить калибровку по собранным точкам?','Finish calibration using the samples collected so far?')+'\n';
    if(a==='SAVE')warning+=tr('Сохранить параметры Klipper и перезапустить принтер?','Save Klipper settings and restart?');
    else if(a==='DRIVE'&&!e.height)warning+=tr('Датчик вручную установлен над центром на высоте около 20 мм?','Sensor manually centered about 20 mm above the bed?');
    else if(!['STEP','OFF','ABORT'].includes(a))warning+=tr('Стол свободен, траектория проверена? Следите за принтером.','Bed clear and path checked? Monitor the printer.');
-   if(a==='WIPE'||a==='TEST'&&el('Wipe').checked)warning+='\n'+tr('Маршрут к щётке проверен?','Brush route verified?');
+   if(a==='DRIFT'&&el('DriftMode').value==='1')warning+='\n'+tr('Подтвердить серию автоматических касаний без пауз на подтверждение?','Confirm automatic contacts without individual prompts?');
+   if(a==='WIPE'||a==='DRIFT'&&el('DriftWipe').checked||a==='TEST'&&el('Wipe').checked)warning+='\n'+tr('Маршрут к щётке проверен?','Brush route verified?');
    if(warning&&!window.confirm(warning+'\n'+a+parts.join('\n')+(a==='VERIFY'?' × 5':'')))return;
    const session=e.session,rev=live.revision;let seq=e.seq;
    waiting=true;stopped=false;el('Cancel').hidden=!compare;txt('Msg','');update();
