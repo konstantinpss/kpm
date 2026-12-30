@@ -63,6 +63,7 @@ class Probing:
                 return z
             if test or attempt == self.p['retries']:
                 raise self.g.error('KPM: разброс Tap выше допуска')
+            self.signal('retry')
             self.prepare(eddy=True)
 
     def mesh_is_clear(self):

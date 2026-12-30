@@ -15,6 +15,7 @@ from . import features, catalog
 from .hardware import Hardware
 from .sensors import driver
 from .lighting import Lighting
+from .sound import Sound
 from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
@@ -62,6 +63,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.printer.add_object('kpm_health',self.lab)
         self.g.register_command('KPM_EDDY', self.eddy.run, desc='Supervised Eddy calibration')
         self.lighting = Lighting(self)
+        self.sound=Sound(self)
         self.review = pathcheck.Review()
         self.printer.register_event_handler('klippy:disconnect', self.review.stop)
         self.g.register_command('CLEAN_NOZZLE', self.cmd_CLEAN_NOZZLE,
@@ -72,7 +74,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                                     desc='KPM '+name)
 
     def get_status(self, eventtime):
-        return dict(version='0.15.0',lab=self.lab.status(),eddy=self.eddy.status() if hasattr(self,'eddy') else {},lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
+        return dict(version='0.16.0',sound=self.sound.status() if hasattr(self,'sound') else None,lab=self.lab.status(),eddy=self.eddy.status() if hasattr(self,'eddy') else {},lighting=self.lighting.status() if hasattr(self,'lighting') else None,machine=self.machine_data(),fan_names=self.fan_names(),fan_map=self.assignments(),catalog=self.catalog,route=self.review.poll(),source=self.source,warm=self.warm,clean=self.clean,settings=(self.configured or self.p).copy(),
                     cycle=dict(self.info),stats=dict(self.book,runs=list(self.book['runs'])),
                     air_active=bool(self.air_state),skip_once=self.skip_once, revision=self.rev, pending=self.pending,
                     stage=self.stage, samples=list(self.samples), busy=self.busy,
@@ -183,6 +185,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.g.run_script_from_command(script)
         finally:
             self.lab.log(script,when)
+
+    def signal(self,event):
+        if hasattr(self,'sound'):
+            self.sound.event(event)
 
     def note(self, s):
         if self.configured is not None:
@@ -310,6 +316,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.active = False
         self.info.update(hot=hot,target=bed)
         self.start_air()
+        self.signal('heat')
         self.note('Прогрев стола')
         self.run('M104 S%d' % self.warm)
         if bed:
@@ -317,9 +324,12 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         else:
             self.run('M140 S0')
         self.soak(bed,skip)
+        self.signal('warm')
         self.note('Хоуминг и выравнивание')
         self.lab.hook('before_home')
         self.home_and_level()
+        if self.p['level']!=2:
+            self.signal('level')
         self.lab.hook('after_level')
         self.lab.stability(bed,skip)
         if self.p['double']:
@@ -329,8 +339,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.info['nozzle']=round(self.status('extruder')['temperature'],2)
         if self.p['tap']:
             driver(self.p).zero(self)
+            self.signal('tap')
         self.note('Карта стола')
         self.scan_bed()
+        self.signal('mesh')
         self.lab.hook("after_mesh")
         self.bucket()
         self.note('Рабочая температура')
@@ -361,6 +373,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.run('G90\nG92 E0')
         self.active = True
         self.note('Готов к печати')
+        self.signal('start')
 
     def end(self, cmd):
         paired = self.active
@@ -444,6 +457,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.active = False
             self.last = str(exc)
             self.stage = 'Ошибка'
+            self.signal('error')
             logging.exception('KPM')
             raise
         finally:
@@ -463,6 +477,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.lab.stop_cooling()
         if hasattr(self,'eddy') and self.eddy.running():
             raise cmd.error('KPM: Eddy calibration active')
+        self.signal('prep')
         self.execute(lambda:self.run_start(cmd))
 
     def cmd_END(self,cmd):
@@ -471,6 +486,8 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.execute(lambda:self.end(cmd),True)
             self.after_air()
             self.lab.after(paired)
+            if paired and hasattr(self,'sound') and self.status('print_stats')['state']=='standby':
+                self.signal('done')
         except Exception:
             self.stop_air()
             raise

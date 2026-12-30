@@ -8,6 +8,7 @@ for t in profile ui appearance fans setup; do node "tests/$t.cjs"; done
 python3 tests/lighting.py
 python3 tests/eddy.py
 python3 tests/lab.py
+python3 tests/sound.py
 python3 tests/deployment.py
 python3 tests/web_route.py
 python3 tests/release.py

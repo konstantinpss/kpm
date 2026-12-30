@@ -27,7 +27,7 @@ function localizeField(el,key){
  }
 }
 function localizeTree(el){
- if(el.closest?.('#lighting,#health')||el.parentElement?.closest?.('#lighting,#health'))return;
+ if(el.closest?.('#lighting,#health,#sound')||el.parentElement?.closest?.('#lighting,#health,#sound'))return;
  if(el.nodeType===3){
   const par=el.parentElement;
   if(par?.tagName==='OPTION'&&((par.parentElement?.id==='remoteFile'&&par.value)||
@@ -48,7 +48,7 @@ function setupLanguage(){
   document.documentElement.lang=language;
   try{localStorage.setItem(localeKey,language)}catch{}
   if(document.body){localizeTree(document.body);if(shown)box.textContent=translate(tips[shown.dataset.key])}
-  lights?.redraw();labPanel?.lang();eddyPanel?.sync();logKey='';if(orig)preview()
+  sounds?.redraw();lights?.redraw();labPanel?.lang();eddyPanel?.sync();logKey='';if(orig)preview()
  };
  if(!document.body||typeof MutationObserver==='undefined')return;
  localizeTree(document.body);

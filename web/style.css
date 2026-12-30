@@ -334,3 +334,17 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #health h3{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 #health #labState,#health #labMessage{color:var(--accent)}#health input[type=range]{flex:1}
 #health .labwarn{color:#d98a22}#health #labActions{margin-top:26px}
+#sound section{padding:18px;border:1px solid var(--line);border-radius:12px}
+#sound .sndRow,#sndTabs,#sndActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+#sound .sndGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:0 18px}
+#sound .sndGrid .sndRow{align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:0}
+#sound .sndGrid label,#sound [data-tone] b{flex:1}
+#sound label{display:flex;align-items:center;gap:6px;max-width:100%;font-size:14px}
+#sound label:has(select),#sound label:has(input:not([type=checkbox])){align-items:flex-start;flex-direction:column}
+#sound input,#sound select{width:auto;min-width:0;max-width:100%;padding:8px}
+#sound select{width:100%}#sound input[type=number]{width:88px}#sound input[type=checkbox]{width:20px;height:20px}
+#sound button[aria-pressed=true],#sndSave:not(:disabled){color:var(--accent);border-color:var(--accent)}
+#sound .sndStatus,#sndMsg{color:var(--accent);overflow-wrap:anywhere}
+#sndMute{border-color:#e57959}#sndHead h2{margin-right:auto}
+#sndBody p{color:var(--dim);line-height:1.55}#sndActions{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#sndBody [draggable=true]{cursor:grab}

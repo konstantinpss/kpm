@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 · Beta
+
+- Add opt-in sound alerts, 21 configurable events, user rules, a note editor and browser preview.
+- Mute any event or tone, schedule quiet hours, stop playback or persist master mute during a print.
+- See [Sound setup](docs/SOUND.md).
+
 ## 0.15.0 · Beta
 
 - Add KPM Lab with health trends, per-plate mesh references, adaptive refinement and optional probe checks.

@@ -157,7 +157,7 @@ def main():
     backup=home/('kpm-backup-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     backup.mkdir(mode=0o700)
     print('Backup:',backup)
-    for name in ('printer.cfg','moonraker.conf','kpm.json','kpm.json.stats','kpm.json.lighting','kpm.json.lab','kpm.json.lab.history','voron/print.cfg','voron/nozzle_clean.cfg','print.cfg','eddy.cfg'):
+    for name in ('printer.cfg','moonraker.conf','kpm.json','kpm.json.stats','kpm.json.lighting','kpm.json.sound','kpm.json.lab','kpm.json.lab.history','voron/print.cfg','voron/nozzle_clean.cfg','print.cfg','eddy.cfg'):
         if (cfg/name).is_file():
             shutil.copy2(cfg/name,backup/name.replace('/','-'))
     saved={}

@@ -20,6 +20,7 @@
 <button type="button" data-tab="machine"><svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3zM3 9h18M9 9v4h6V9m-9 8h12"/></svg>Принтер</button>
 <button type="button" data-tab="eddy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6M10 12h4"/></svg>Калибровка Eddy</button>
 <button type="button" data-tab="lighting"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z"/></svg>Индикация</button>
+<button type="button" data-tab="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>Звуковая индикация</button>
 <button type="button" data-tab="materials"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10m0 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4"/></svg>Материалы</button>
 <button type="button" data-tab="brush"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6v8h5v5H4v-5h5zm-5 14h16v6h-4v-4h-1v4H9v-4H8v4H4z"/></svg>Очистка сопла</button>
 <button type="button" data-tab="geometry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7 12 12 3 7Z M3 7V17L12 22 21 17V7M12 12V22"/></svg>Геометрия</button>
@@ -89,6 +90,7 @@
 <div data-page id="eddy" hidden><!--EDDY--></div>
 <div data-page id="health" hidden><!--LAB--></div>
 <div data-page id="lighting" hidden></div>
+<div data-page id="sound" hidden><section><div id="sndHead"></div><div id="sndTabs"></div><div id="sndBody"></div><div id="sndActions"></div><p id="sndMsg" role="status"></p></section></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
 <section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>

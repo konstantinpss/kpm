@@ -87,6 +87,8 @@ class Cleaner:
             if not (e['can_extrude'] and min(e['target'],e['temperature']) >= 180
                     and abs(e['temperature']-e['target']) <= 5):
                 raise self.g.error('KPM: нужна стабильная рабочая температура')
+        if contact and not testing:
+            self.signal('wipe')
         self.run('SAVE_GCODE_STATE NAME=kpm_brush')
         try:
             if not parked:

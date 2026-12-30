@@ -336,6 +336,20 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #health h3{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 #health #labState,#health #labMessage{color:var(--accent)}#health input[type=range]{flex:1}
 #health .labwarn{color:#d98a22}#health #labActions{margin-top:26px}
+#sound section{padding:18px;border:1px solid var(--line);border-radius:12px}
+#sound .sndRow,#sndTabs,#sndActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+#sound .sndGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:0 18px}
+#sound .sndGrid .sndRow{align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:0}
+#sound .sndGrid label,#sound [data-tone] b{flex:1}
+#sound label{display:flex;align-items:center;gap:6px;max-width:100%;font-size:14px}
+#sound label:has(select),#sound label:has(input:not([type=checkbox])){align-items:flex-start;flex-direction:column}
+#sound input,#sound select{width:auto;min-width:0;max-width:100%;padding:8px}
+#sound select{width:100%}#sound input[type=number]{width:88px}#sound input[type=checkbox]{width:20px;height:20px}
+#sound button[aria-pressed=true],#sndSave:not(:disabled){color:var(--accent);border-color:var(--accent)}
+#sound .sndStatus,#sndMsg{color:var(--accent);overflow-wrap:anywhere}
+#sndMute{border-color:#e57959}#sndHead h2{margin-right:auto}
+#sndBody p{color:var(--dim);line-height:1.55}#sndActions{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#sndBody [draggable=true]{cursor:grab}
 </style>
 <body><main>
 <header>
@@ -356,6 +370,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <button type="button" data-tab="machine"><svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3zM3 9h18M9 9v4h6V9m-9 8h12"/></svg>Принтер</button>
 <button type="button" data-tab="eddy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6M10 12h4"/></svg>Калибровка Eddy</button>
 <button type="button" data-tab="lighting"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z"/></svg>Индикация</button>
+<button type="button" data-tab="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>Звуковая индикация</button>
 <button type="button" data-tab="materials"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10m0 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4"/></svg>Материалы</button>
 <button type="button" data-tab="brush"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6v8h5v5H4v-5h5zm-5 14h16v6h-4v-4h-1v4H9v-4H8v4H4z"/></svg>Очистка сопла</button>
 <button type="button" data-tab="geometry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7 12 12 3 7Z M3 7V17L12 22 21 17V7M12 12V22"/></svg>Геометрия</button>
@@ -487,6 +502,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 </section>
 </div>
 <div data-page id="lighting" hidden></div>
+<div data-page id="sound" hidden><section><div id="sndHead"></div><div id="sndTabs"></div><div id="sndBody"></div><div id="sndActions"></div><p id="sndMsg" role="status"></p></section></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
 <section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
@@ -688,6 +704,7 @@ async function inspect(stream,p,signal,progress){
 const $=id=>document.getElementById(id),demo=location.protocol==='file:';
 // Localize display text, never change field values, network payloads or G-code.
 const translations={
+  "Звуковая индикация": "Sound alerts",
   "Проверьте файл в анализаторе и откройте симуляцию. Кнопка KPM Lab сохраняет только настройки лаборатории. Новые автоматические операции по умолчанию выключены.": "Check a file in the analyzer and open Simulation. The KPM Lab button only saves lab settings. New automatic operations are off by default.",
   "Индикация": "Lighting",
   "Сканирование, с": "Scan, s",
@@ -1302,7 +1319,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.15.0": "Update the KPM Python module to 0.15.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.16.0": "Update the KPM Python module to 0.16.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1611,7 +1628,7 @@ function localizeField(el,key){
  }
 }
 function localizeTree(el){
- if(el.closest?.('#lighting,#health')||el.parentElement?.closest?.('#lighting,#health'))return;
+ if(el.closest?.('#lighting,#health,#sound')||el.parentElement?.closest?.('#lighting,#health,#sound'))return;
  if(el.nodeType===3){
   const par=el.parentElement;
   if(par?.tagName==='OPTION'&&((par.parentElement?.id==='remoteFile'&&par.value)||
@@ -1632,7 +1649,7 @@ function setupLanguage(){
   document.documentElement.lang=language;
   try{localStorage.setItem(localeKey,language)}catch{}
   if(document.body){localizeTree(document.body);if(shown)box.textContent=translate(tips[shown.dataset.key])}
-  lights?.redraw();labPanel?.lang();eddyPanel?.sync();logKey='';if(orig)preview()
+  sounds?.redraw();lights?.redraw();labPanel?.lang();eddyPanel?.sync();logKey='';if(orig)preview()
  };
  if(!document.body||typeof MutationObserver==='undefined')return;
  localizeTree(document.body);
@@ -2601,8 +2618,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.15.0');
- if(p.version!=='0.15.0'){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.0');
+ if(!['0.15.0','0.16.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
@@ -2614,7 +2631,7 @@ async function sync(){
  if(p.samples.length)$('stage').title=p.samples.join(' / ');
  $('msg').textContent=demo?(dirty?'Есть несохранённые изменения':localMessage):busy?'Печать или цикл KPM · настройки заблокированы':dirty?(orig.revision!==live.revision?'Настройки изменились. Нажмите «Отменить» для обновления.':'Есть изменения'):'Параметры принтера · версия '+p.revision;
  }catch(e){online=false;$('net').className='disconnected';$('net').textContent='Нет связи';$('msg').textContent='Проверьте Moonraker и доступ';$('error').textContent=e.message}
- finally{loading=false;lock();lights?.sync();eddyPanel?.sync();labPanel?.sync()}}
+ finally{loading=false;lock();sounds?.sync();lights?.sync();eddyPanel?.sync();labPanel?.sync()}}
 $('controls').oninput=()=>{if(readField('sensor')>2)$('tap').checked=false;if($('tap').checked)$('double').checked=true;if(!result&&!task)$('report').textContent='';dirty=true;$('msg').textContent=demo?'Изменения не сохранены':'Есть изменения';lock()};
 $('undo').onclick=()=>{$('profileNote').textContent='';fill(live);lock();sync()};
 $('connect').onclick=()=>{key=$('key').value;$('key').value='';sync()};
@@ -2660,7 +2677,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
+ sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -2902,6 +2919,187 @@ function helpPage(test){
 }
 $('guideBtn').onclick=()=>helpPage(false);
 $('testBtn').onclick=()=>helpPage(true);
+
+const sounds=typeof document.createElementNS==='function'?makeSound():null;
+function makeSound(){
+ const [initial,tones,events,metrics]=[{"enabled": false, "device": "", "volume": 50, "speed": 100, "quiet": false, "night": false, "start": 1320, "end": 480, "exceptions": [], "muted": [], "custom": {}, "rules": [], "events": {"ready": "", "prep": "", "heat": "", "warm": "", "level": "", "wipe": "", "tap": "", "retry": "", "mesh": "", "start": "START", "layer": "", "q25": "", "q50": "", "q75": "", "pause": "DOUBLE", "resume": "", "cancel": "", "done": "FINISH", "cool": "", "error": "ERROR", "shutdown": ""}}, {"BEEP": [[1200, 180, 0]], "DOUBLE": [[1350, 140, 130], [1350, 140, 0]], "TRIPLE": [[1150, 140, 130], [1150, 140, 130], [1150, 140, 0]], "UP": [[800, 180, 0], [1200, 220, 0]], "DOWN": [[1200, 180, 0], [800, 220, 0]], "SUCCESS": [[900, 140, 0], [1350, 140, 0], [1800, 300, 0]], "WARN": [[1550, 180, 150], [850, 320, 0]], "ERROR": [[920, 380, 180], [920, 380, 180], [920, 380, 0]], "COUNT": [[1500, 200, 600], [1200, 200, 600], [900, 340, 0]], "HELLO": [[740, 155, 0], [1110, 220, 130], [1480, 180, 0]], "START": [[780, 180, 0], [1040, 150, 0], [980, 140, 0], [1560, 230, 0]], "FINISH": [[1560, 160, 0], [1170, 180, 120], [1300, 150, 0], [1950, 310, 0]], "TRILL": [[1050, 130, 0], [1470, 130, 0], [1050, 130, 0], [1470, 180, 0]]}, {"ready": "HELLO", "prep": "DOUBLE", "heat": "BEEP", "warm": "UP", "level": "BEEP", "wipe": "BEEP", "tap": "UP", "retry": "WARN", "mesh": "TRILL", "start": "START", "layer": "SUCCESS", "q25": "BEEP", "q50": "DOUBLE", "q75": "TRIPLE", "pause": "DOUBLE", "resume": "UP", "cancel": "DOWN", "done": "FINISH", "cool": "UP", "error": "ERROR", "shutdown": "COUNT"}, ["percent", "layer", "height", "chamber", "bed", "remaining"]],tr=(a,b)=>language==='en'?b:a,copy=x=>JSON.parse(JSON.stringify(x));
+ const head=$('sndHead'),tabs=$('sndTabs'),body=$('sndBody'),actions=$('sndActions'),storage='kpm.sound.demo';
+ let c,rev=-1,tab=0,dirtySound=false,writing=false,ctx,selected='BEEP',draft='MY_SOUND',dragIndex=-1;
+ const msg=t=>$('sndMsg').textContent=t;
+ const names=()=>tr(['Готовность Klipper','Начало подготовки','Нагрев стола','Стол прогрет','Выравнивание завершено','Очистка сопла','Успешное касание','Повтор Tap','Карта готова','Начало печати','Первый слой завершён','25 %','50 %','75 %','Пауза','Продолжение','Отмена','Печать завершена','Остывание до 45 °C','Ошибка','Запрос выключения'],['Klipper ready','Preparation started','Bed heating','Bed ready','Leveling complete','Wiping','Contact successful','Tap retry','Mesh ready','Print started','First layer complete','25 %','50 %','75 %','Pause','Resume','Cancel','Print complete','Cooled to 45 °C','Error','Shutdown requested']);
+ const title=k=>Object.hasOwn(tones,k)?tr(['Одиночный','Двойной','Тройной','Вверх','Вниз','Успех','Внимание','Ошибка','Отсчёт','Приветствие','Старт','Финал','Трель'],['Beep','Double','Triple','Up','Down','Success','Warning','Error','Count','Hello','Start','Finish','Trill'])[Object.keys(tones).indexOf(k)]:k;
+ const all=()=>({...tones,...c.custom}),devices=()=>demo?{'pwm_cycle_time beeper':'tone','output_pin buzzer':'pulse'}:live?.sound?.devices||{};
+ const el=(p,tag,t='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=t;p.append(e);return e};
+ const row=(p=body)=>el(p,'div','','sndRow'),hint=t=>el(body,'p',t),h=t=>el(body,'h3',t);
+ function btn(p,t,f,id){let b=el(p,'button',t);b.type='button';b.onclick=f;if(id)b.id=id;return b}
+ function edit(){dirtySound=true;silence();lock()}
+ function input(r,label,o,k,type='checkbox',options=[],change=edit){
+  let l=el(r,'label'),v=o[k];el(l,'span',label);
+  let e=el(l,type==='select'?'select':'input');
+  if(type==='select')for(let [id,t] of options)e.add(new Option(t,id));else e.type=type;
+  if(type==='checkbox')e.checked=v;else if(type!=='file')e.value=type==='time'?clockText(v):v;
+  e.oninput=()=>{o[k]=type==='checkbox'?e.checked:type==='number'?e.valueAsNumber:type==='time'?e.valueAsNumber/60000:e.value;change()};
+  return e
+ }
+ function membership(r,t,a,k){
+  let obj={v:a.includes(k)};input(r,t,obj,'v','checkbox',[],()=>{if(obj.v)a.push(k);else a.splice(a.indexOf(k),1);edit();draw()})
+ }
+ function clockText(v){return [Math.floor(v/60),v%60].map(x=>String(x).padStart(2,'0')).join(':')}
+ function silence(){if(ctx){ctx.close().catch(()=>{});ctx=null}}
+ function validateNotes(a){
+  if(!Array.isArray(a)||!a.length||a.length>32||a.some(n=>!Array.isArray(n)||n.length!==3||!n.every(Number.isInteger)||n[0]<150||n[0]>4000||n[1]<100||n[1]>1500||n[2]<0||n[2]>2000)||a.reduce((s,n)=>s+n[1]+n[2],0)>15000)throw Error(tr('Проверьте ноты. Максимум 32 ноты и 15 с.','Check notes. Maximum 32 notes and 15 s.'))
+ }
+ function preview(k){
+  silence();
+  try{
+   if(!k||c.muted.includes(k)||!(c.volume>0&&c.volume<=100)||c.quiet)return;
+   let a=all()[k];validateNotes(a);
+   if(!(c.speed>=50&&c.speed<=200))throw Error('50–200 %');
+   ctx=new AudioContext();let t=ctx.currentTime+.04;
+   for(let [hz,ms,gap] of a){
+    let osc=ctx.createOscillator(),v=ctx.createGain(),d=Math.max(.12,ms/(c.speed*10));
+    osc.type='sine';osc.frequency.value=hz;osc.connect(v).connect(ctx.destination);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.001*c.volume,t+.01);
+    v.gain.setValueAtTime(.001*c.volume,t+d-.015);v.gain.linearRampToValueAtTime(0,t+d);
+    osc.start(t);osc.stop(t+d);t+=d+(gap?Math.max(.12,gap/(c.speed*10)):0)
+   }
+  }catch(e){silence();msg(e.message)}
+ }
+ function lock(){
+  if(!c||!$('sndSave'))return;
+  $('sndBody').inert=writing;
+  let s=live?.sound,available=demo||online&&!!s;
+  $('sndSave').disabled=writing||!dirtySound||!available||!demo&&rev!==s?.revision;
+  $('sndMute').disabled=writing||!available;
+  $('sndStatus').textContent=[demo?'DEMO':!available?'KPM ≥ 0.16.0':s?.error,dirtySound?tr('Не сохранено','Unsaved'):'',s?.playing?'♫ '+s.playing:'',!demo&&dirtySound&&rev!==s?.revision?tr('Обновите настройки','Reload settings'):''].filter(Boolean).join(' · ');
+  for(let b of body.querySelectorAll('[data-listen]'))b.disabled=!b.dataset.listen||c.muted.includes(b.dataset.listen)||c.quiet||!c.volume;
+  for(let b of body.querySelectorAll('[data-beep]'))b.disabled=demo||!available||dirtySound||writing||!c.enabled||c.quiet||!c.volume||c.muted.includes(b.dataset.beep)
+ }
+ async function send(s){
+  if(s==='STOP=1'||s==='MUTE=1')silence();
+  if(demo&&s==='STOP=1')return;
+  if(writing&&s!=='STOP=1')return;
+  let change=s==='SAVE'||s==='MUTE=1';
+  if(change)writing=true;
+  lock();
+  try{
+   if(s==='SAVE'){
+    Object.values(c.custom).forEach(validateNotes);
+    if(c.enabled&&!devices()[c.device])throw Error(tr('Выберите бипер','Choose a beeper'));
+    if(!Number.isInteger(c.speed)||c.speed<50||c.speed>200||!Number.isInteger(c.volume)||c.volume<0||c.volume>100||JSON.stringify(c).includes('null'))throw Error(tr('Проверьте поля и диапазоны','Check fields and ranges'));
+    let hex=[...new TextEncoder().encode(JSON.stringify(c))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    s='REV='+rev+' DATA='+hex
+   }
+   if(demo){if(s==='MUTE=1')c.enabled=false;localStorage.setItem(storage,JSON.stringify(c))}
+   else await request('/printer/gcode/script','KPM_SOUND '+s);
+   if(change){dirtySound=false;rev=-1}
+   if(demo)update();else await sync();
+   msg(change?tr('Сохранено','Saved'):tr('Команда отправлена','Command sent'))
+  }catch(e){msg(e.message)}finally{writing=false;lock()}
+ }
+ function choices(){return Object.keys(all()).map(k=>[k,title(k)+(c.muted.includes(k)?' · ×':'')])}
+ function listen(r,k){let b=btn(r,'▶',()=>preview(k));b.title=tr('Слушать в браузере','Play in browser');b.dataset.listen=k}
+ function assign(r,label,o,k,fallback){
+  input(r,label,o,k,'select',[['',tr('Выключено','Off')],...choices()],()=>{edit();draw()});
+  listen(r,o[k]);let b=btn(r,o[k]?'×':'↺',()=>{o[k]=o[k]?'':fallback;edit();draw()});b.title=tr('Отключить / вернуть','Disable / restore')
+ }
+ function general(){
+  let r=row();input(r,tr('Включить звуки принтера','Enable printer sounds'),c,'enabled').id='sndEnable';
+  input(r,tr('Бипер','Beeper'),c,'device','select',[['','—'],...Object.entries(devices()).map(([k,v])=>[k,k+' · '+(v==='tone'?'♫':'• •')])]).id='sndDevice';
+  input(r,tr('Уровень, 0–100 %','Level, 0–100 %'),c,'volume','number');
+  input(r,tr('Темп, 50–200 %','Tempo, 50–200 %'),c,'speed','number');
+  hint(tr('♫ — изменение частоты, • • — только ритм. Уровень изменяет заполнение ШИМ. Реальная громкость зависит от бипера.','♫ variable frequency, • • rhythm only. Level controls PWM duty. Loudness depends on hardware.'));
+  if(!Object.keys(devices()).length)hint(tr('Нет подходящего выхода. Проверьте [pwm_cycle_time beeper], начальное и аварийное значения 0.','No compatible device. Check [pwm_cycle_time beeper] with initial and shutdown values of 0.'));
+  h(tr('Тишина','Quiet hours'));r=row();
+  input(r,tr('Тихий режим без исключений','Silent mode, no exceptions'),c,'quiet');
+  input(r,tr('Ночное расписание','Night schedule'),c,'night');
+  input(r,tr('С','From'),c,'start','time');input(r,tr('До','Until'),c,'end','time');
+  hint(tr('По часам сервера Klipper. Сейчас ','Klipper host time now ')+(demo?'—':clockText(live?.sound?.minute??0)));
+  r=row();membership(r,tr('Ночью разрешить ошибки','Allow errors at night'),c.exceptions,'error');membership(r,tr('Ночью разрешить повтор Tap','Allow Tap retry at night'),c.exceptions,'retry');
+  hint(tr('Ночные исключения не включают отключённое событие или мелодию. Кнопка «Отключить всё» сохраняет выключение сразу и сбрасывает несохранённые изменения.','Night exceptions cannot enable disabled events or muted tones. Mute all immediately persists the master switch and discards unsaved edits.'))
+ }
+ function assignments(){
+  hint(tr('Выберите «Выключено» у любого события. Кнопка ▶ воспроизводит пример на этом устройстве.','Choose Off for any event. ▶ previews audio on this device.'));
+  let g=el(body,'div','','sndGrid');Object.keys(events).forEach((k,i)=>{let r=row(g);r.dataset.event=k;assign(r,names()[i],c.events,k,events[k])});
+  hint(tr('«Ошибка» работает при доступном Klipper. Выключение отслеживается по переменной mode макроса QUIET_SHUTDOWN.','Errors require a running Klipper. Shutdown observes the mode variable of QUIET_SHUTDOWN.'))
+ }
+ function rules(){
+  hint(tr('Каждое условие срабатывает один раз за печать. Для слоёв нужен SET_PRINT_STATS_INFO. Остаток времени оценочный. Z учитывает подъёмы. Остывание стола отслеживается после печати.','Each rule fires once per job. Layers require SET_PRINT_STATS_INFO. Remaining time is estimated. Z includes lifts. Bed cooling is tracked after printing.'));
+  let labels=tr(['Прогресс ≥ %','Слой ≥','Z ≥ мм','Chamber ≥ °C','Стол ≤ °C','Осталось ≤ мин'],['Progress ≥ %','Layer ≥','Z ≥ mm','Chamber ≥ °C','Bed ≤ °C','Remaining ≤ min']);
+  c.rules.forEach((v,i)=>{let r=row();input(r,tr('Условие','Condition'),v,0,'select',metrics.map((k,j)=>[k,labels[j]]));input(r,tr('Порог','Threshold'),v,1,'number');assign(r,tr('Звук','Tone'),v,2,'BEEP');btn(r,tr('Удалить','Delete'),()=>{c.rules.splice(i,1);edit();draw()})});
+  if(c.rules.length<24)btn(row(),tr('+ Условие','+ Rule'),()=>{c.rules.push(['percent',30,'']);edit();draw()},'sndAddRule')
+ }
+ function library(){
+  hint(tr('Заглушённая мелодия отключена везде, включая ручные вызовы. Для проверки бипера сначала сохраните выбор устройства и включите звук.','Muted tones are disabled everywhere, including manual calls. Save your device and enable sound before testing the beeper.'));
+  for(let k of Object.keys(all())){
+   let r=row();r.dataset.tone=k;el(r,'b',title(k));listen(r,k);
+   btn(r,tr('На принтере','On printer'),()=>send('PLAY='+k)).dataset.beep=k;
+   membership(r,tr('Заглушить','Mute'),c.muted,k);
+   btn(r,tr('Открыть','Open'),()=>{selected=k;tab=4;draw()})
+  }
+ }
+ function editor(){
+  let r=row(),state={selected,draft};
+  input(r,tr('Мелодия','Tone'),state,'selected','select',choices(),()=>{selected=state.selected;draw()});listen(r,selected);
+  let a=all()[selected],custom=Object.hasOwn(c.custom,selected);
+  btn(r,'JSON ↓',()=>{let x=document.createElement('a');x.href=URL.createObjectURL(new Blob([JSON.stringify({name:selected,notes:a})],{type:'application/json'}));x.download=selected+'.json';x.click();setTimeout(()=>URL.revokeObjectURL(x.href),1000)});
+  function add(k,notes){
+   try{
+    validateNotes(notes);if(typeof k!=='string'||!/^[A-Z][A-Z0-9_]{0,23}$/.test(k)||Object.hasOwn(all(),k)||Object.keys(c.custom).length>=16)throw Error(tr('Нужно уникальное имя A–Z, 0–9, _ до 24 символов. Максимум 16 мелодий.','Unique name A–Z, 0–9, _ up to 24 characters. Maximum 16 tones.'));
+    selected=k;c.custom[k]=copy(notes);edit();draw();msg('')
+   }catch(e){msg(e.message)}
+  }
+  r=row();input(r,tr('Новое имя','New ID'),state,'draft','text',[],()=>draft=state.draft.toUpperCase()).id='sndName';
+  btn(r,tr('+ Создать','+ New'),()=>add(draft,[[1000,200,100]]),'sndCreate');btn(r,tr('Копировать','Duplicate'),()=>add(draft,a));
+  let file=input(r,'JSON ↑',{},'file','file',[],()=>{});file.accept='.json';file.onchange=async()=>{try{let f=file.files[0];if(!f||f.size>16000)throw Error('JSON ≤ 16 KB');let j=JSON.parse(await f.text());add(Object.hasOwn(all(),j.name)?draft:j.name,j.notes)}catch(e){msg(e.message)}};
+  if(custom)btn(r,tr('Удалить','Delete'),()=>{
+   if(!confirm(tr('Удалить мелодию и отключить её назначения?','Delete tone and disable its assignments?')))return;
+   for(let k in c.events)if(c.events[k]===selected)c.events[k]='';
+   for(let v of c.rules)if(v[2]===selected)v[2]='';
+   c.muted=c.muted.filter(x=>x!==selected);delete c.custom[selected];selected='BEEP';edit();draw()
+  });
+  hint(tr('Скопируйте встроенную мелодию для редактирования. Перетаскивайте строки или используйте стрелки. 150–4000 Гц, 100–1500 мс, пауза 0–2000 мс.','Duplicate a preset to edit. Drag rows or use arrows. 150–4000 Hz, 100–1500 ms, gap 0–2000 ms.'));
+  const pitch=tr(['До','До♯','Ре','Ре♯','Ми','Фа','Фа♯','Соль','Соль♯','Ля','Ля♯','Си'],['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']);
+  function move(i,j){if(i<0||j<0||j>=a.length)return;a.splice(j,0,...a.splice(i,1));edit();draw()}
+  a.forEach((v,i)=>{
+   let r=row();el(r,'b',String(i+1));
+   let midi=Math.round(69+12*Math.log2(v[0]/440)),s={tone:String(midi%12),oct:String(Math.floor(midi/12)-1)};
+   function tune(){let f=Math.round(440*2**(((+s.oct+1)*12+ +s.tone-69)/12));if(f>=150&&f<=4000){v[0]=f;edit()}else msg('150–4000 Hz');draw()}
+   input(r,tr('Нота ≈','Note ≈'),s,'tone','select',pitch.map((n,j)=>[j,n]),tune);
+   input(r,tr('Октава','Octave'),s,'oct','select',[3,4,5,6,7].map(x=>[x,x]),tune);
+   input(r,'Hz',v,0,'number').onchange=draw;input(r,'ms',v,1,'number');input(r,tr('Пауза, мс','Gap, ms'),v,2,'number');
+   if(!custom){for(let e of r.querySelectorAll('input,select'))e.disabled=true;return}
+   r.draggable=true;r.ondragstart=()=>dragIndex=i;r.ondragover=e=>e.preventDefault();r.ondrop=e=>{e.preventDefault();move(dragIndex,i);dragIndex=-1};r.ondragend=()=>dragIndex=-1;
+   btn(r,'↑',()=>move(i,i-1));btn(r,'↓',()=>move(i,i+1));btn(r,'×',()=>{a.splice(i,1);edit();draw()}).disabled=a.length===1
+  });
+  if(custom&&a.length<32)btn(row(),tr('+ Нота','+ Note'),()=>{a.push([...a.at(-1)]);edit();draw()},'sndNote')
+ }
+ function draw(){
+  if(!c)return;
+  for(let e of [head,tabs,body,actions])e.replaceChildren();
+  if(!Object.hasOwn(all(),selected))selected='BEEP';
+  let r=row(head);el(r,'h2',tr('Звуковая индикация','Sound alerts'));el(r,'span','','sndStatus').id='sndStatus';
+  btn(r,tr('■ Стоп','■ Stop'),()=>send('STOP=1'),'sndStop');btn(r,tr('Отключить всё','Mute all'),()=>send('MUTE=1'),'sndMute');
+  tr(['Настройки','События','Условия','Библиотека','Редактор'],['Settings','Events','Rules','Library','Editor']).forEach((t,i)=>btn(tabs,t,()=>{silence();tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
+  [general,assignments,rules,library,editor][tab]();
+  btn(actions,tr('Сохранить звук','Save sound'),()=>send('SAVE'),'sndSave');
+  btn(actions,tr('Перечитать','Reload'),()=>{dirtySound=false;rev=-1;update()});
+  lock()
+ }
+ function update(){
+  if($('sound').hidden)return;
+  let s=live?.sound;
+  if(!c||!dirtySound&&rev!==(s?.revision??0)){
+   silence();
+   c=copy(s?.config||initial);rev=s?.revision??0;
+   if(demo)try{c=JSON.parse(localStorage.getItem(storage))||c}catch{}
+   if(!c.device&&Object.keys(devices()).length===1)c.device=Object.keys(devices())[0];
+   draw()
+  }
+  lock()
+ }
+ return {page(id){if(id==='sound')update();else silence()},redraw:draw,sync:update}
+}
 
 // This panel has its own revision and save button. No changes to the print profile.
 const lights=typeof document.createElementNS==='function'?makeLights():null;
