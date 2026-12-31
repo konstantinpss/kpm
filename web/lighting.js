@@ -110,9 +110,9 @@ function makeLights(){
    <label><input id="lampFollow" type="checkbox" ${follow?'checked':''} ${!remote?.config?.enabled||changed?'disabled':''}>${tr('Показания Klipper','Klipper readings')}</label><small id="lampManual"></small>
    <p class="hint">${tr('Нажмите на экран, половину кольца или индикатор, чтобы выбрать зону. Текст LCD условный.','Click the LCD, either ring half or an indicator to select a zone. LCD text is illustrative.')}</p>
    <button id="lampTest">${tr('Проверить на принтере · 10 с','Test on printer · 10 s')}</button></section>
-   <section><div class="lampTabs"><button id="lampScenes" aria-pressed="${!mapping}">${tr('Сценарии','Scenes')}</button><button id="lampDevices" aria-pressed="${mapping}">${tr('Устройства','Devices')}</button></div>
+   <section><h2>${mapping?tr('Устройства','Devices'):labels()[scene]}</h2><div class="lampTabs subnav"><button id="lampScenes" aria-pressed="${!mapping}">${tr('Сценарии','Scenes')}</button><button id="lampDevices" aria-pressed="${mapping}">${tr('Устройства','Devices')}</button></div>
    ${mapping?`<p class="hint">${tr('Выберите устройство, номер диода с единицы и предел яркости. Камера доступна только для PWM lights.','Select a device, one-based LED index and brightness cap. Chamber requires PWM lights.')}</p>`:
-    `<h2>${labels()[scene]}</h2>${parents[scene]?`<label><input id="lampInherit" type="checkbox" ${inherited?'checked':''}>${tr('Наследовать','Inherit')} · ${labels()[parents[scene]]}</label>`:''}`}
+    `${parents[scene]?`<label><input id="lampInherit" type="checkbox" ${inherited?'checked':''}>${tr('Наследовать','Inherit')} · ${labels()[parents[scene]]}</label>`:''}`}
    <div class="lampTable">
    ${roles.map((r,i)=>{
      let [name,index,cap]=model.zones[r], [mode,color,level,period]=entry()[r];
@@ -131,7 +131,7 @@ function makeLights(){
    }).join('')}</div>
    ${mapping?`<label>${tr('Охлаждение сопла до, °C','Nozzle cooldown target, °C')}${num(model.cool,30,90,'lampCool')}</label>`:
    `<p class="hint">${tr('Яркость ограничена настройками устройства. Температурный режим меняет синий цвет на выбранный по мере нагрева.','Device caps limit brightness. Temperature mode fades from blue to the selected color as the heater approaches its target.')}</p>`}
-   <div class="lampActions"><button id="lampReset">${tr('Отменить','Revert')}</button><button id="lampSave">${demo?tr('Сохранить локально','Save locally'):tr('Сохранить индикацию','Save lighting')}</button></div></section></div>`;
+   <div class="lampActions panelActions"><button id="lampReset">${tr('Отменить','Revert')}</button><button id="lampSave">${demo?tr('Сохранить локально','Save locally'):tr('Сохранить индикацию','Save lighting')}</button></div></section></div>`;
   $('lampDevices').onclick=()=>{section='devices';render()};
   $('lampScenes').onclick=()=>{section='scenes';render()};
   $('lampScene').onchange=e=>{scene=e.target.value;follow=false;render()};

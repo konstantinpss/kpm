@@ -541,7 +541,14 @@ function markChanges(){
   b.setAttribute('aria-label',b.textContent.trim()+(changed?' · есть несохранённые изменения':''))
  }
 }
-function lock(){eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
+function profileFooter(){
+ const bar=$('profileBar');
+ if(!bar)return;
+ const separate=['lighting','sound','health','eddy'].some(id=>!$(id).hidden);
+ bar.hidden=separate&&online&&!dirty&&!saving;
+ bar.setAttribute('data-reminder',String(separate&&dirty));
+}
+function lock(){profileFooter();eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
  $('factory').disabled=$('fromJson').disabled=locked;
  for(const k in defaults)$(k).disabled=locked;
  $('first').disabled=locked||$('end_hot').checked;
@@ -560,8 +567,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.1');
- if(!['0.15.0','0.16.0','0.16.1'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.2');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
@@ -619,7 +626,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
+ profileFooter();sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -650,6 +657,7 @@ for(const [cmd,label] of [
 let eddyPanel=null,labPanel=null;
 /*LAB*/
 /*EDDY*/
+if(typeof ResizeObserver==='function'){const bar=document.querySelector('main>header');if(bar)new ResizeObserver(()=>document.documentElement.style.setProperty('--sticky-top',Math.ceil(bar.getBoundingClientRect().height)+'px')).observe(bar)}
 go('home');
 setupLanguage();
 

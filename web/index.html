@@ -90,7 +90,7 @@
 <div data-page id="eddy" hidden><!--EDDY--></div>
 <div data-page id="health" hidden><!--LAB--></div>
 <div data-page id="lighting" hidden></div>
-<div data-page id="sound" hidden><section><div id="sndHead"></div><div id="sndTabs"></div><div id="sndBody"></div><div id="sndActions"></div><p id="sndMsg" role="status"></p></section></div>
+<div data-page id="sound" hidden><div id="sndHead" class="pageHead"></div><div id="sndTabs" class="subnav"></div><section><h2 id="sndTitle"></h2><div id="sndBody"></div><div id="sndActions" class="panelActions"></div><p id="sndMsg" role="status"></p></section></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
 <section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
@@ -125,7 +125,7 @@
 <p class="hint">Один вызов занимает одну из семи позиций. Автоматический цикл продувку не выполняет.</p></section></div>
 <!--HELP-->
 <details id="authPanel"><summary>Подключение к Moonraker</summary><p>Панель использует адрес этого сайта. При необходимости введите API-ключ в доверенной сети через HTTPS. Ключ хранится только до перезагрузки страницы или её перезагрузки.</p><div class="auth"><input type=password id="key" placeholder="API-ключ" autocomplete="off"><button id="connect">Подключить</button></div></details>
-<footer><span id="msg" role="status">Чтение параметров…</span><div class="actions"><button id="undo" disabled>Отменить</button><button form="form" id="save" disabled>Сохранить</button></div></footer></main>
+<footer id="profileBar"><strong class="profileLabel">Основной профиль</strong><span id="msg" role="status">Чтение параметров…</span><div class="actions"><button id="undo" disabled>Отменить</button><button form="form" id="save" disabled>Сохранить</button></div></footer></main>
 <div id="tip" aria-hidden="true" hidden></div>
 <script src="analyzer.js"></script>
 <script src="app.js"></script>

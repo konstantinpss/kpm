@@ -100,9 +100,9 @@ nav svg{display:none;width:21px;height:21px;stroke:currentColor;fill:none;stroke
 [data-design=mainsail] nav button[aria-current=page],[data-design=mainsail] nav button[aria-current=page] svg{color:var(--accent)}
 [data-design=mainsail] h1{font-size:22px;letter-spacing:0;font-weight:500;margin:18px 0}
 [data-design=mainsail] section{padding:14px 16px;box-shadow:0 2px 4px #0002;border:0}
-[data-design=mainsail] section h2{font-size:16px;font-weight:500;padding:11px 16px;background:var(--head);margin:-14px -16px 8px;border-bottom:1px solid var(--line);border-radius:4px 4px 0 0}
+[data-design=mainsail] section>h2:first-child{font-size:16px;font-weight:500;padding:11px 16px;background:var(--head);margin:-14px -16px 8px;border-bottom:1px solid var(--line);border-radius:4px 4px 0 0}
 [data-design=mainsail] h2 span{display:none}
-[data-design=mainsail] section h2:before{content:'';display:inline-block;vertical-align:-2px;background:var(--primary);width:3px;height:15px;margin-right:10px}
+[data-design=mainsail] section>h2:first-child:before{content:'';display:inline-block;vertical-align:-2px;background:var(--primary);width:3px;height:15px;margin-right:10px}
 [data-design=mainsail] #plan h2{margin:0 0 10px;padding-left:0;background:none}
 [data-design=mainsail] aside{display:grid;grid-template-columns:1.6fr repeat(4,1fr);padding:0;background:none;border:0}
 [data-design=mainsail] aside div{background:var(--panel);border-radius:4px;box-shadow:0 2px 4px #0002;min-width:0;height:100%;padding:13px 15px}
@@ -255,7 +255,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 [data-design=mainsail] .setupIntro div h2{background:none;margin:0;padding:0;border:0}
 .setupIntro p,#guideList p,#testList p,#setupBody p{margin:6px 0 10px;line-height:1.55}
 .helpNav{margin:20px 0 12px;justify-content:flex-start}
-.helpNav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+
 #guideList article,#testList li,.setupDiff{padding:12px 0;border-bottom:1px solid var(--line)}
 #testList{padding-left:26px;margin-top:0}
 #testList li::marker,#setupCount{color:var(--accent);font-weight:600}
@@ -280,12 +280,12 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 @media(max-width:520px){.setupBar{padding:10px;gap:6px}.setupBar button{font-size:13px;padding:8px}#setupBody{padding:14px}}
 #machineFields+.reviewCard{margin-top:16px}
 #lighting label,.lampTop,.lampTabs,.lampActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lampTop,.lampActions{justify-content:space-between;margin:16px 0}
+.lampTop{justify-content:space-between;margin:16px 0}
 #lighting label{margin:12px 0;font-size:14px}
 #lampStatus,#lampManual{color:var(--dim);overflow-wrap:anywhere}
 .lampGrid{display:grid;grid-template-columns:minmax(290px, .75fr) minmax(490px,1.25fr);align-items:start;gap:16px}
-#lighting section{min-width:0;margin:0;padding:20px}
-#lighting select,#lighting input:not([type=checkbox]){min-width:0;max-width:100%;border:1px solid var(--edge);border-radius:6px;padding:7px;font:inherit;width:100%;height:38px;accent-color:var(--accent)}
+
+#lighting select,#lighting input:not([type=checkbox]){min-width:0;max-width:100%;width:100%;accent-color:var(--accent)}
 #lighting input[type=color]{padding:2px;cursor:pointer}
 #lighting input[type=number]{max-width:86px}
 #lampPanel [id^="lamp-"]{cursor:pointer}
@@ -294,16 +294,16 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #lighting .lampLine label{display:grid;gap:4px;min-width:0;font-size:12px;color:var(--dim)}
 .lampLine strong{font-size:13px;overflow-wrap:anywhere}
 .lampLine.chosen{box-shadow:inset 3px 0 var(--accent);padding-left:9px}
-.lampTabs{margin-bottom:20px}
-.lampTabs [aria-pressed=true],#lampSave{background:var(--primary,var(--accent));color:var(--on)}
+
+
 @media(max-width:1100px){.lampGrid{grid-template-columns:1fr}#lampPanel{max-width:435px;display:block;margin:auto}}
-@media(max-width:600px){#lighting section{padding:12px}.lampLine{grid-template-columns:1.75fr .8fr 1fr 1fr;gap:5px}.lampLine strong{grid-column:1/-1}#lighting .lampLine label{margin:3px 0}.lampActions button{font-size:13px;padding:8px}}
+@media(max-width:600px){.lampLine{grid-template-columns:1.75fr .8fr 1fr 1fr;gap:5px}.lampLine strong{grid-column:1/-1}#lighting .lampLine label{margin:3px 0}.lampActions button{font-size:13px;padding:8px}}
 #eddy{min-width:0}
 #eddy section{margin-bottom:16px;min-width:0}
 #eddy .ecbar,#eddy .ecactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #eddy .ecbar,.ecfoot{justify-content:space-between}
-#eddy>.ecbar{position:sticky;top:62px;background:var(--bar);z-index:4;padding:8px 10px;margin-bottom:12px;border-radius:5px}
-#eddy .ecbar :is(h1,h2){margin:0;background:none;padding:0;box-shadow:none}
+#eddy>.ecbar{position:sticky;top:0;background:var(--bg);z-index:4}
+
 #eddy #ecStop{background:#b91c31;color:white;border:1px solid #ee6577;font-weight:650}
 .ecstatus,.ecgrid,.ecinputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:12px 0}
 .ecstatus>div{padding:10px 14px;background:var(--panel);border-radius:5px;line-height:1.75}
@@ -313,7 +313,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #eddy input:not([type=checkbox]),#eddy select{display:block;max-width:100%;width:100%;margin-top:5px}
 #eddy pre{max-height:230px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font-size:12px;background:var(--bar);padding:10px}
 #eddy .ecactions{margin:12px 0 0}
-#ecSteps button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--active)}
+
 #ecJogs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}
 #ecDetails>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #eddy :is(small,.hint){color:var(--dim)}
@@ -324,29 +324,29 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 #eddy :is(th,td){text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 #eddy details{margin-bottom:12px}
 #eddy summary{cursor:pointer;color:var(--accent)}
-@media(max-width:850px){.ecgrid{grid-template-columns:100%}#eddy>.ecbar{top:0}#eddy .ecbar h1{font-size:18px}}
-#health{min-width:0}#health section{padding:18px;border:1px solid var(--line);border-radius:12px}
-#health .labrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+@media(max-width:850px){.ecgrid{grid-template-columns:100%}}
+#health{min-width:0}
+#health .labrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 #health label{display:flex;gap:6px;flex-direction:column;align-items:flex-start;color:inherit;font-size:13px}
-#health input:not([type=checkbox]),#health select{width:auto;max-width:100%;min-width:80px;padding:8px}
-#health input[type=number]{width:104px}#health button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#health input:not([type=checkbox]),#health select{max-width:100%;min-width:0}
+
 #health p,#health pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 #health pre{max-height:300px;overflow:auto;padding:12px;background:#8194aa11}
 #health canvas,#health svg{width:100%;max-width:720px;display:block;margin:auto;touch-action:none}
-#health h3{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+
 #health #labState,#health #labMessage{color:var(--accent)}#health input[type=range]{flex:1}
-#health .labwarn{color:#d98a22}#health #labActions{margin-top:26px}
-#sound section{padding:18px;border:1px solid var(--line);border-radius:12px}
-#sound .sndRow,#sndTabs,#sndActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+
+
+#sound .sndRow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
 #sound [data-tone] b{flex:1}
 #sound label{display:flex;align-items:center;gap:6px;max-width:100%;font-size:14px}
 #sound label:has(select),#sound label:has(input:not([type=checkbox])){align-items:flex-start;flex-direction:column}
-#sound input:not([type=checkbox]),#sound select{width:auto;min-width:0;max-width:100%;padding:8px}
-#sound select{width:100%}#sound input[type=number]{width:88px}
-#sound button[aria-pressed=true],#sndSave:not(:disabled){color:var(--accent);border-color:var(--accent)}
+#sound input:not([type=checkbox]),#sound select{min-width:0;max-width:100%}
+#sound select{width:100%}
+
 #sound .sndStatus,#sndMsg{color:var(--accent);overflow-wrap:anywhere}
-#sndMute{border-color:#e57959}#sndHead h2{margin-right:auto}
-#sndBody p{color:var(--dim);line-height:1.55}#sndActions{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+#sndMute{border-color:var(--warning)}
+#sndBody p{color:var(--dim);line-height:1.55}
 #sndBody [draggable=true]{cursor:grab}
 
 #sound .sndEvent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 106px 150px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -367,6 +367,87 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
  #sound .sndEvent .sndNight{justify-content:space-between}
  #sound .sndEvent .sndNight span{display:inline}
 }
+
+/* Shared page hierarchy. All cards use the active skin's section and h2. */
+body{--control-radius:8px;--panel-radius:16px;--ui-size:15px;--control-height:40px}
+[data-design=mainsail] body{--control-radius:4px;--panel-radius:4px;--ui-size:14px;--control-height:36px}
+[data-page]{min-width:0;font-size:var(--ui-size)}
+[data-page] section{min-width:0}
+[data-page] section+section{margin-top:16px}
+[data-page] .grid>section+section,[data-page] .lampGrid>section+section,#eddy section+section{margin-top:0}
+.pageHead,.panelActions,.subnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pageHead{justify-content:space-between;margin-bottom:16px;min-height:44px}
+.pageHead>h1,[data-design=mainsail] .pageHead>h1{margin:0}
+#sound .pageHead .sndRow{margin:0;gap:8px}
+#health #labState,#sound .sndStatus{color:var(--dim);font-size:13px}
+.sndStatus:empty,#labState:empty,#labMessage:empty,#sndMsg:empty{display:none}
+[data-page] .subnav{margin:0 0 16px;gap:6px;justify-content:flex-start}
+[data-page] section .subnav{margin:12px 0 16px}
+[data-page] .subnav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--active)}
+[data-page] .panelActions{margin:20px 0 0;border-top:1px solid var(--line);padding-top:16px;justify-content:flex-end}
+.panelActions :is(#labSave,#sndSave,#lampSave){order:1;background:var(--primary,var(--accent));color:var(--on);border-color:transparent;padding-inline:18px}
+.panelActions :is(#labSave,#sndSave,#lampSave):enabled:hover{color:var(--on);filter:brightness(1.09)}
+[data-page] button:not(.help):not([data-link]){min-height:var(--control-height);max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+[data-page] :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-page] :is(select,input[type=text],input[type=time],input[type=number],input[type=password]){
+ font:inherit;font-size:var(--ui-size);min-height:var(--control-height);min-width:0;max-width:100%;
+ padding:7px 9px;border:1px solid var(--edge);border-radius:var(--control-radius);background:var(--field);color:var(--text)
+}
+:is(#sound,#health) input[type=number]{width:89px}
+:is(#health,#sound) input:not([type=checkbox]):not([type=range]):not([type=file]),:is(#health,#sound,#eddy,#lighting) select{
+ min-width:0;max-width:100%;padding:7px 9px;border-radius:var(--control-radius);font-size:var(--ui-size)
+}
+#sound .sndRow,#health .labrow,#eddy .ecactions{gap:10px;margin:12px 0}
+#sound .sndEvent .sndRow{margin:0;gap:6px}
+#sound .sndRow label:not(.checkField),#health label:not(.checkField),#eddy .ecinputs label,.optionGrid label:not(.checkField){
+ display:flex;flex-direction:column;align-items:stretch;gap:5px;font-size:13px;color:var(--dim);min-width:0;max-width:100%
+}
+#eddy .ecinputs :is(input:not([type=checkbox]),select){margin-top:0}
+#health label.checkField,#sound label.checkField{display:flex;align-items:center;flex-direction:row;gap:10px;font-size:var(--ui-size);color:var(--text);min-height:36px}
+:is(#health,#sound,#eddy,#lighting) input[type=checkbox]{margin:0}
+#sound .optionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+#sound .optionGrid label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--line);padding:8px 0;color:var(--text);font-size:var(--ui-size)}
+#sound .optionGrid select{width:auto;max-width:68%}
+#sound .optionGrid span{overflow-wrap:anywhere}
+#health h3,#sound h3{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-size:1.05em;font-weight:600}
+:is(#health,#sound,#eddy,#lighting) p{font-size:var(--ui-size);line-height:1.55;overflow-wrap:anywhere}
+:is(#health,#eddy) pre{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:var(--control-radius);padding:12px;font-size:13px}
+#health .labwarn{color:var(--warning)}
+#eddy>.ecbar{margin-bottom:16px}
+[data-design=mainsail] #eddy>.ecbar{top:var(--sticky-top,64px)}
+.ecgrid{gap:16px}
+.ecstatus{gap:12px;margin:0 0 16px}
+.ecstatus>div{background:var(--panel);border-radius:var(--panel-radius);border:1px solid var(--line);font-size:13px;color:var(--dim);min-width:0;overflow-wrap:anywhere}
+[data-design=mainsail] .ecstatus>div{box-shadow:0 2px 4px #0002;border:0}
+#eddy .ecstatus strong{color:var(--text);font-weight:600}
+#eddy .ecactions button{min-width:0}
+#lighting .lampLine :is(select,input[type=number]){padding-inline:5px;font-size:13px}
+#lighting .lampLine label{margin:4px 0}
+#lighting .lampTop label{margin:0}
+#lighting .lampTop{margin:0 0 16px}
+@media(max-width:980px){
+ #sound .optionGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:780px){
+ [data-design=mainsail] #eddy>.ecbar{top:0}
+ .pageHead{gap:10px;margin:12px 0 16px}
+ [data-page] .subnav button{flex:1 1 auto}
+ [data-page] .panelActions button{flex:1 1 auto}
+}
+@media(max-width:520px){
+ #sound .sndRow label:not(.checkField),#health .labrow label:not(.checkField){flex:1 1 105px}
+ #health .labrow input[type=number],#sound .sndRow input[type=number]{width:100%}
+ #health .labrow label.checkField{width:100%;justify-content:space-between}
+ #sound .sndRow [type=file]{width:100%}
+ #eddy .ecactions button{flex:1 1 auto}
+ .ecgrid{gap:0}
+}
+
+footer:not([data-reminder=true]) .profileLabel{display:none}
+footer .profileLabel{font-size:13px;color:var(--dim)}
+[data-design=mainsail] nav button[data-tab]{white-space:normal;text-align:left;overflow-wrap:anywhere}
+[data-design=mainsail] nav button[data-tab] svg{flex-shrink:0}
+@media(max-width:1049px){[data-design=mainsail] nav button[data-tab]{text-align:center}}
 </style>
 <body><main>
 <header>
@@ -454,7 +535,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 
 <div class="grid" id="advanced"></div></div>
 </fieldset></form>
-<div data-page id="eddy" hidden><div class="ecbar"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
+<div data-page id="eddy" hidden><div class="ecbar pageHead"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
 <div class="ecstatus" id="ecStatus"></div>
 <div class="ecgrid">
 <div>
@@ -470,7 +551,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 </section>
 <section>
 <h2>Мастер калибровки</h2>
-<div id="ecSteps" class="ecactions"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
+<div id="ecSteps" class="subnav"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
 <div class="ecstep"><p>На откалиброванном принтере KPM переместит голову к точке измерения на Z20. После успешного измерения сохраните результат.</p>
 <button data-ec="DRIVE">Калибровать ток катушки</button></div>
 <div class="ecstep" hidden><p>Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.</p>
@@ -506,20 +587,21 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <section><h2>Журнал команд</h2><pre id="ecLog"></pre></section>
 </div>
 </div>
-<section><div class="ecbar"><h2>История и сравнение</h2><button id="ecCsv">CSV ↓</button></div>
+<section><h2>История и сравнение</h2><div class="ecactions"><button id="ecCsv">CSV ↓</button></div>
 <div class="ecscroll"><table><thead><tr><th></th><th>Время</th><th>Метод</th><th>Подъём, мм</th><th>°C · Eddy</th><th>Стол, °C</th><th>Сопло, °C</th><th>N</th><th>Min</th><th>Max</th><th>Среднее</th><th>Медиана</th><th>Разброс</th><th>σ</th></tr></thead><tbody id="ecRows"></tbody></table></div>
 <p id="ecDiff"></p><canvas id="ecPlot" height="155" hidden></canvas><p class="hint">Значения Z в мм. История хранится в этом браузере для выбранного датчика.</p></section>
 </div>
-<div data-page id="health" hidden><section>
-<div class="labrow"><h2>KPM Lab</h2><span id="labState"></span></div>
-<div class="labrow" id="labNav"></div>
+<div data-page id="health" hidden><div class="pageHead"><h1>KPM Lab</h1><span id="labState"></span></div>
+<div class="subnav" id="labNav"></div>
+<section>
+<h2 id="labTitle"></h2>
 <div id="labBody"></div>
-<div class="labrow" id="labActions"></div>
+<div class="panelActions" id="labActions"></div>
 <p role="status" id="labMessage"></p>
 </section>
 </div>
 <div data-page id="lighting" hidden></div>
-<div data-page id="sound" hidden><section><div id="sndHead"></div><div id="sndTabs"></div><div id="sndBody"></div><div id="sndActions"></div><p id="sndMsg" role="status"></p></section></div>
+<div data-page id="sound" hidden><div id="sndHead" class="pageHead"></div><div id="sndTabs" class="subnav"></div><section><h2 id="sndTitle"></h2><div id="sndBody"></div><div id="sndActions" class="panelActions"></div><p id="sndMsg" role="status"></p></section></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
 <section><h2>Последний запуск</h2><p id="cycleNow"></p><div id="wear"></div></section>
 <section><h2>Динамика измерений</h2><div class="actions"><select id="metric" aria-label="Показатель"><option value="tap">Tap, мм</option><option value="spread">Разброс, мм</option><option value="span">Перепад, мм</option><option value="spike">Выброс, мм</option><option value="qgl">Повторы QGL</option><option value="seconds">Подготовка, с</option><option value="eddy">Eddy, °C</option><option value="chamber">Камера, °C</option></select>
@@ -562,7 +644,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 <button type="button" id="startSetup" disabled>Открыть мастер</button>
 </section>
 <section><h2>Калибровка Eddy</h2><p>В разделе «Принтер» выберите Eddy и сохраните настройки. Во вкладке «Калибровка Eddy» проверьте данные датчика. Для уже откалиброванного принтера начните с проверки точности. Перед движением освободите стол. После испытаний выключите нагрев. Сохранение калибровки перезапускает Klipper.</p></section>
-<div class="helpNav">
+<div class="helpNav subnav">
 <button type="button" id="guideBtn" aria-controls="guide" aria-pressed="true">О плагине</button>
 <button type="button" id="testBtn" aria-controls="testGuide" aria-pressed="false">Пошаговая проверка</button>
 </div>
@@ -608,7 +690,7 @@ html:lang(en) .bands .row:nth-child(4n+5) label:after{content:" mm"}
 </dialog>
 
 <details id="authPanel"><summary>Подключение к Moonraker</summary><p>Панель использует адрес этого сайта. При необходимости введите API-ключ в доверенной сети через HTTPS. Ключ хранится только до перезагрузки страницы или её перезагрузки.</p><div class="auth"><input type=password id="key" placeholder="API-ключ" autocomplete="off"><button id="connect">Подключить</button></div></details>
-<footer><span id="msg" role="status">Чтение параметров…</span><div class="actions"><button id="undo" disabled>Отменить</button><button form="form" id="save" disabled>Сохранить</button></div></footer></main>
+<footer id="profileBar"><strong class="profileLabel">Основной профиль</strong><span id="msg" role="status">Чтение параметров…</span><div class="actions"><button id="undo" disabled>Отменить</button><button form="form" id="save" disabled>Сохранить</button></div></footer></main>
 <div id="tip" aria-hidden="true" hidden></div>
 <script>
 function work(p){return [p.bed_x,p.bed_y,p.bed_x+p.bed_w,p.bed_y+p.bed_d]}
@@ -721,6 +803,7 @@ async function inspect(stream,p,signal,progress){
 const $=id=>document.getElementById(id),demo=location.protocol==='file:';
 // Localize display text, never change field values, network payloads or G-code.
 const translations={
+  "Основной профиль": "Main profile",
   "Звуковая индикация": "Sound alerts",
   "Проверьте файл в анализаторе и откройте симуляцию. Кнопка KPM Lab сохраняет только настройки лаборатории. Новые автоматические операции по умолчанию выключены.": "Check a file in the analyzer and open Simulation. The KPM Lab button only saves lab settings. New automatic operations are off by default.",
   "Индикация": "Lighting",
@@ -1336,7 +1419,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.16.1": "Update the KPM Python module to 0.16.1 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.16.2": "Update the KPM Python module to 0.16.2 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -2616,7 +2699,14 @@ function markChanges(){
   b.setAttribute('aria-label',b.textContent.trim()+(changed?' · есть несохранённые изменения':''))
  }
 }
-function lock(){eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
+function profileFooter(){
+ const bar=$('profileBar');
+ if(!bar)return;
+ const separate=['lighting','sound','health','eddy'].some(id=>!$(id).hidden);
+ bar.hidden=separate&&online&&!dirty&&!saving;
+ bar.setAttribute('data-reminder',String(separate&&dirty));
+}
+function lock(){profileFooter();eddyPanel?.visibility();wizardLock();if(orig)preview();markChanges();let locked=!online||busy||saving;$('toJson').disabled=!orig||saving;
  $('factory').disabled=$('fromJson').disabled=locked;
  for(const k in defaults)$(k).disabled=locked;
  $('first').disabled=locked||$('end_hot').checked;
@@ -2635,8 +2725,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.1');
- if(!['0.15.0','0.16.0','0.16.1'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.2');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
@@ -2694,7 +2784,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
+ profileFooter();sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -2951,7 +3041,7 @@ function makeSound(){
  function btn(p,t,f,id){let b=el(p,'button',t);b.type='button';b.onclick=f;if(id)b.id=id;return b}
  function edit(){dirtySound=true;silence();lock()}
  function input(r,label,o,k,type='checkbox',options=[],change=edit){
-  let l=el(r,'label'),v=o[k];el(l,'span',label);
+  let l=el(r,'label'),v=o[k];if(type==='checkbox')l.classList.add('checkField');el(l,'span',label);
   let e=el(l,type==='select'?'select':'input');
   if(type==='select')for(let [id,t] of options)e.add(new Option(t,id));else e.type=type;
   if(type==='checkbox')e.checked=v;else if(type!=='file')e.value=type==='time'?clockText(v):v;
@@ -3021,13 +3111,13 @@ function makeSound(){
   listen(r,o[k]);let b=btn(r,o[k]?'×':'↺',()=>{o[k]=o[k]?'':fallback;edit();draw()});b.title=tr('Отключить / вернуть','Disable / restore')
  }
  function general(){
-  let r=row();input(r,tr('Включить звуки принтера','Enable printer sounds'),c,'enabled').id='sndEnable';
+  let r=el(body,'div','','optionGrid');input(r,tr('Включить звуки принтера','Enable printer sounds'),c,'enabled').id='sndEnable';
   input(r,tr('Бипер','Beeper'),c,'device','select',[['','—'],...Object.entries(devices()).map(([k,v])=>[k,k+' · '+(v==='tone'?'♫':'• •')])]).id='sndDevice';
   input(r,tr('Уровень, 0–100 %','Level, 0–100 %'),c,'volume','number');
   input(r,tr('Темп, 50–200 %','Tempo, 50–200 %'),c,'speed','number');
   hint(tr('♫ — изменение частоты, • • — только ритм. Уровень изменяет заполнение ШИМ. Реальная громкость зависит от бипера.','♫ variable frequency, • • rhythm only. Level controls PWM duty. Loudness depends on hardware.'));
   if(!Object.keys(devices()).length)hint(tr('Нет подходящего выхода. Проверьте [pwm_cycle_time beeper], начальное и аварийное значения 0.','No compatible device. Check [pwm_cycle_time beeper] with initial and shutdown values of 0.'));
-  h(tr('Тишина','Quiet hours'));r=row();
+  h(tr('Тишина','Quiet hours'));r=el(body,'div','','optionGrid');
   input(r,tr('Тихий режим без исключений','Silent mode, no exceptions'),c,'quiet');
   input(r,tr('Ночное расписание','Night schedule'),c,'night');
   input(r,tr('С','From'),c,'start','time');input(r,tr('До','Until'),c,'end','time');
@@ -3112,9 +3202,10 @@ function makeSound(){
   if(!c)return;
   for(let e of [head,tabs,body,actions])e.replaceChildren();
   if(!Object.hasOwn(all(),selected))selected='BEEP';
-  let r=row(head);el(r,'h2',tr('Звуковая индикация','Sound alerts'));el(r,'span','','sndStatus').id='sndStatus';
+  el(head,'h1',tr('Звуковая индикация','Sound alerts'));let r=row(head);el(r,'span','','sndStatus').id='sndStatus';
   btn(r,tr('■ Стоп','■ Stop'),()=>send('STOP=1'),'sndStop');btn(r,tr('Отключить всё','Mute all'),()=>send('MUTE=1'),'sndMute');
   tr(['Настройки','События','Условия','Библиотека','Редактор'],['Settings','Events','Rules','Library','Editor']).forEach((t,i)=>btn(tabs,t,()=>{silence();tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
+  $('sndTitle').textContent=tabs.children[tab].textContent;
   [general,assignments,rules,library,editor][tab]();
   btn(actions,tr('Сохранить звук','Save sound'),()=>send('SAVE'),'sndSave');
   btn(actions,tr('Перечитать','Reload'),()=>{dirtySound=false;rev=-1;update()});
@@ -3247,9 +3338,9 @@ function makeLights(){
    <label><input id="lampFollow" type="checkbox" ${follow?'checked':''} ${!remote?.config?.enabled||changed?'disabled':''}>${tr('Показания Klipper','Klipper readings')}</label><small id="lampManual"></small>
    <p class="hint">${tr('Нажмите на экран, половину кольца или индикатор, чтобы выбрать зону. Текст LCD условный.','Click the LCD, either ring half or an indicator to select a zone. LCD text is illustrative.')}</p>
    <button id="lampTest">${tr('Проверить на принтере · 10 с','Test on printer · 10 s')}</button></section>
-   <section><div class="lampTabs"><button id="lampScenes" aria-pressed="${!mapping}">${tr('Сценарии','Scenes')}</button><button id="lampDevices" aria-pressed="${mapping}">${tr('Устройства','Devices')}</button></div>
+   <section><h2>${mapping?tr('Устройства','Devices'):labels()[scene]}</h2><div class="lampTabs subnav"><button id="lampScenes" aria-pressed="${!mapping}">${tr('Сценарии','Scenes')}</button><button id="lampDevices" aria-pressed="${mapping}">${tr('Устройства','Devices')}</button></div>
    ${mapping?`<p class="hint">${tr('Выберите устройство, номер диода с единицы и предел яркости. Камера доступна только для PWM lights.','Select a device, one-based LED index and brightness cap. Chamber requires PWM lights.')}</p>`:
-    `<h2>${labels()[scene]}</h2>${parents[scene]?`<label><input id="lampInherit" type="checkbox" ${inherited?'checked':''}>${tr('Наследовать','Inherit')} · ${labels()[parents[scene]]}</label>`:''}`}
+    `${parents[scene]?`<label><input id="lampInherit" type="checkbox" ${inherited?'checked':''}>${tr('Наследовать','Inherit')} · ${labels()[parents[scene]]}</label>`:''}`}
    <div class="lampTable">
    ${roles.map((r,i)=>{
      let [name,index,cap]=model.zones[r], [mode,color,level,period]=entry()[r];
@@ -3268,7 +3359,7 @@ function makeLights(){
    }).join('')}</div>
    ${mapping?`<label>${tr('Охлаждение сопла до, °C','Nozzle cooldown target, °C')}${num(model.cool,30,90,'lampCool')}</label>`:
    `<p class="hint">${tr('Яркость ограничена настройками устройства. Температурный режим меняет синий цвет на выбранный по мере нагрева.','Device caps limit brightness. Temperature mode fades from blue to the selected color as the heater approaches its target.')}</p>`}
-   <div class="lampActions"><button id="lampReset">${tr('Отменить','Revert')}</button><button id="lampSave">${demo?tr('Сохранить локально','Save locally'):tr('Сохранить индикацию','Save lighting')}</button></div></section></div>`;
+   <div class="lampActions panelActions"><button id="lampReset">${tr('Отменить','Revert')}</button><button id="lampSave">${demo?tr('Сохранить локально','Save locally'):tr('Сохранить индикацию','Save lighting')}</button></div></section></div>`;
   $('lampDevices').onclick=()=>{section='devices';render()};
   $('lampScenes').onclick=()=>{section='scenes';render()};
   $('lampScene').onchange=e=>{scene=e.target.value;follow=false;render()};
@@ -3347,6 +3438,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
  function touch(){changed=true;lockLab()}
  function field(r,s,o,k,options=null,cb=touch){
   let l=el(r,'label',s),v=o[k],e=el(l,options?'select':'input');
+  if(typeof v==='boolean')l.classList.add('checkField');
   if(options){for(let [id,name] of options)e.add(new Option(name,id));e.value=v}
   else if(typeof v==='boolean'){e.type='checkbox';e.checked=v}
   else{e.type=typeof v==='number'?'number':'text';e.step='any';e.value=v}
@@ -3600,6 +3692,12 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   let names=tr(['Здоровье','Карты','Пластины','Поправка Z','Подготовка','Завершение','Симуляция','Диагностика'],['Health','Meshes','Plates','Z correction','Preparation','Finish','Simulation','Diagnostics']);
   names.forEach((s,i)=>btn(nav,s,()=>{tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
   [health,maps,plates,expansion,flow,finish,simulation,diagnostics][tab]();
+  const firstHeading=root.firstElementChild;
+  $('labTitle').textContent=names[tab];
+  if(firstHeading?.tagName==='H3'){
+   $('labTitle').textContent=firstHeading.textContent;
+   firstHeading.remove()
+  }
   if(changed&&rev!==live.lab?.rev&&!demo)note(tr('Настройки изменились. Перечитайте их перед сохранением.','Settings changed. Reload before saving.'),true);
   let save=btn(actions,tr('Сохранить KPM Lab','Save KPM Lab'),saveLab);save.id='labSave';
   btn(actions,tr('Перечитать','Reload'),()=>{if(!changed||confirm(tr('Отменить изменения?','Discard changes?'))){changed=false;rev=seq=-1;update()}});
@@ -3872,6 +3970,7 @@ function makeEddyPanel(){
  return {visibility,data,sync:update,page(id){if(id!=='eddy'){stopped=true;return}seen='';update()}}
 }
 
+if(typeof ResizeObserver==='function'){const bar=document.querySelector('main>header');if(bar)new ResizeObserver(()=>document.documentElement.style.setProperty('--sticky-top',Math.ceil(bar.getBoundingClientRect().height)+'px')).observe(bar)}
 go('home');
 setupLanguage();
 

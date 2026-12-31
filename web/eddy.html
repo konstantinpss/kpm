@@ -1,4 +1,4 @@
-<div class="ecbar"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
+<div class="ecbar pageHead"><h1>Калибровка Eddy</h1><button id="ecStop">Аварийный стоп</button></div>
 <div class="ecstatus" id="ecStatus"></div>
 <div class="ecgrid">
 <div>
@@ -14,7 +14,7 @@
 </section>
 <section>
 <h2>Мастер калибровки</h2>
-<div id="ecSteps" class="ecactions"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
+<div id="ecSteps" class="subnav"><button>1 · Ток</button><button>2 · Высота</button><button>3 · Дрейф</button><button>4 · Tap</button><button>5 · Точность</button></div>
 <div class="ecstep"><p>На откалиброванном принтере KPM переместит голову к точке измерения на Z20. После успешного измерения сохраните результат.</p>
 <button data-ec="DRIVE">Калибровать ток катушки</button></div>
 <div class="ecstep" hidden><p>Для ручного метода остудите сопло и подготовьте бумагу. Для автоматического потребуется сохранённый порог Tap. Подтверждение ручного замера запускает сканирование.</p>
@@ -50,6 +50,6 @@
 <section><h2>Журнал команд</h2><pre id="ecLog"></pre></section>
 </div>
 </div>
-<section><div class="ecbar"><h2>История и сравнение</h2><button id="ecCsv">CSV ↓</button></div>
+<section><h2>История и сравнение</h2><div class="ecactions"><button id="ecCsv">CSV ↓</button></div>
 <div class="ecscroll"><table><thead><tr><th></th><th>Время</th><th>Метод</th><th>Подъём, мм</th><th>°C · Eddy</th><th>Стол, °C</th><th>Сопло, °C</th><th>N</th><th>Min</th><th>Max</th><th>Среднее</th><th>Медиана</th><th>Разброс</th><th>σ</th></tr></thead><tbody id="ecRows"></tbody></table></div>
 <p id="ecDiff"></p><canvas id="ecPlot" height="155" hidden></canvas><p class="hint">Значения Z в мм. История хранится в этом браузере для выбранного датчика.</p></section>

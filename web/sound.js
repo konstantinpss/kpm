@@ -12,7 +12,7 @@ function makeSound(){
  function btn(p,t,f,id){let b=el(p,'button',t);b.type='button';b.onclick=f;if(id)b.id=id;return b}
  function edit(){dirtySound=true;silence();lock()}
  function input(r,label,o,k,type='checkbox',options=[],change=edit){
-  let l=el(r,'label'),v=o[k];el(l,'span',label);
+  let l=el(r,'label'),v=o[k];if(type==='checkbox')l.classList.add('checkField');el(l,'span',label);
   let e=el(l,type==='select'?'select':'input');
   if(type==='select')for(let [id,t] of options)e.add(new Option(t,id));else e.type=type;
   if(type==='checkbox')e.checked=v;else if(type!=='file')e.value=type==='time'?clockText(v):v;
@@ -82,13 +82,13 @@ function makeSound(){
   listen(r,o[k]);let b=btn(r,o[k]?'×':'↺',()=>{o[k]=o[k]?'':fallback;edit();draw()});b.title=tr('Отключить / вернуть','Disable / restore')
  }
  function general(){
-  let r=row();input(r,tr('Включить звуки принтера','Enable printer sounds'),c,'enabled').id='sndEnable';
+  let r=el(body,'div','','optionGrid');input(r,tr('Включить звуки принтера','Enable printer sounds'),c,'enabled').id='sndEnable';
   input(r,tr('Бипер','Beeper'),c,'device','select',[['','—'],...Object.entries(devices()).map(([k,v])=>[k,k+' · '+(v==='tone'?'♫':'• •')])]).id='sndDevice';
   input(r,tr('Уровень, 0–100 %','Level, 0–100 %'),c,'volume','number');
   input(r,tr('Темп, 50–200 %','Tempo, 50–200 %'),c,'speed','number');
   hint(tr('♫ — изменение частоты, • • — только ритм. Уровень изменяет заполнение ШИМ. Реальная громкость зависит от бипера.','♫ variable frequency, • • rhythm only. Level controls PWM duty. Loudness depends on hardware.'));
   if(!Object.keys(devices()).length)hint(tr('Нет подходящего выхода. Проверьте [pwm_cycle_time beeper], начальное и аварийное значения 0.','No compatible device. Check [pwm_cycle_time beeper] with initial and shutdown values of 0.'));
-  h(tr('Тишина','Quiet hours'));r=row();
+  h(tr('Тишина','Quiet hours'));r=el(body,'div','','optionGrid');
   input(r,tr('Тихий режим без исключений','Silent mode, no exceptions'),c,'quiet');
   input(r,tr('Ночное расписание','Night schedule'),c,'night');
   input(r,tr('С','From'),c,'start','time');input(r,tr('До','Until'),c,'end','time');
@@ -173,9 +173,10 @@ function makeSound(){
   if(!c)return;
   for(let e of [head,tabs,body,actions])e.replaceChildren();
   if(!Object.hasOwn(all(),selected))selected='BEEP';
-  let r=row(head);el(r,'h2',tr('Звуковая индикация','Sound alerts'));el(r,'span','','sndStatus').id='sndStatus';
+  el(head,'h1',tr('Звуковая индикация','Sound alerts'));let r=row(head);el(r,'span','','sndStatus').id='sndStatus';
   btn(r,tr('■ Стоп','■ Stop'),()=>send('STOP=1'),'sndStop');btn(r,tr('Отключить всё','Mute all'),()=>send('MUTE=1'),'sndMute');
   tr(['Настройки','События','Условия','Библиотека','Редактор'],['Settings','Events','Rules','Library','Editor']).forEach((t,i)=>btn(tabs,t,()=>{silence();tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
+  $('sndTitle').textContent=tabs.children[tab].textContent;
   [general,assignments,rules,library,editor][tab]();
   btn(actions,tr('Сохранить звук','Save sound'),()=>send('SAVE'),'sndSave');
   btn(actions,tr('Перечитать','Reload'),()=>{dirtySound=false;rev=-1;update()});

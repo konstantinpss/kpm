@@ -8,6 +8,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
  function touch(){changed=true;lockLab()}
  function field(r,s,o,k,options=null,cb=touch){
   let l=el(r,'label',s),v=o[k],e=el(l,options?'select':'input');
+  if(typeof v==='boolean')l.classList.add('checkField');
   if(options){for(let [id,name] of options)e.add(new Option(name,id));e.value=v}
   else if(typeof v==='boolean'){e.type='checkbox';e.checked=v}
   else{e.type=typeof v==='number'?'number':'text';e.step='any';e.value=v}
@@ -261,6 +262,12 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   let names=tr(['Здоровье','Карты','Пластины','Поправка Z','Подготовка','Завершение','Симуляция','Диагностика'],['Health','Meshes','Plates','Z correction','Preparation','Finish','Simulation','Diagnostics']);
   names.forEach((s,i)=>btn(nav,s,()=>{tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
   [health,maps,plates,expansion,flow,finish,simulation,diagnostics][tab]();
+  const firstHeading=root.firstElementChild;
+  $('labTitle').textContent=names[tab];
+  if(firstHeading?.tagName==='H3'){
+   $('labTitle').textContent=firstHeading.textContent;
+   firstHeading.remove()
+  }
   if(changed&&rev!==live.lab?.rev&&!demo)note(tr('Настройки изменились. Перечитайте их перед сохранением.','Settings changed. Reload before saving.'),true);
   let save=btn(actions,tr('Сохранить KPM Lab','Save KPM Lab'),saveLab);save.id='labSave';
   btn(actions,tr('Перечитать','Reload'),()=>{if(!changed||confirm(tr('Отменить изменения?','Discard changes?'))){changed=false;rev=seq=-1;update()}});

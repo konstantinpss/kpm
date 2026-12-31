@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.2 · Beta
+
+- Unify headings, panel spacing, navigation, controls and save actions across Classic and Mainsail. Keep the Eddy stop accessible while scrolling.
+- Hide the main profile bar on independent pages when there are no pending edits. Label unsaved main profile changes explicitly.
+
 ## 0.16.1 · Beta
 
 - Restore standard KPM switch styling in Sound Manager and add per-event night permissions. Existing error and Tap retry choices are preserved.
