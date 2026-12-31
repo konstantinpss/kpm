@@ -144,6 +144,7 @@ class Cycle:
     def planning(self,r):
         p=self.p
         self.local_ref=None
+        self.tracks=[]
         self.stripe=self.area=None
         self.line_conflict=False
         if not r:
@@ -158,9 +159,11 @@ class Cycle:
         b=list(r['bounds'])
         physical=geo.bed(p)
         usable=[fn(x,y) for x,y,fn in zip(reg,physical,[max,max,min,min])]
-        self.stripe=ft.line(p,b,r['first'],usable)
-        if self.stripe:
-            b=[fn(x,y) for x,y,fn in zip(b,self.stripe,[min,min,max,max])]
+        self.tracks=ft.passes(p,b,r['first'],usable)
+        if self.tracks:
+            self.stripe=self.tracks[0]
+            for a,c,u,v in self.tracks:
+                b=[min(b[0],a,u),min(b[1],c,v),max(b[2],a,u),max(b[3],c,v)]
         ref=mesh.get('zero_reference_position') or [(reg[i]+reg[i+2])/2 for i in range(2)]
         hardware=self.machine_data()
         algorithm=hardware.get('algorithm','lagrange')
@@ -184,7 +187,7 @@ class Cycle:
                 self.g.respond_info('KPM: адаптация недоступна · штатная карта')
         if self.local_ref:
             self.g.respond_info('KPM: Tap XY %.3f, %.3f'%self.local_ref)
-        self.info.update(area=self.area,line=self.stripe)
+        self.info.update(area=self.area,line=self.stripe,tracks=self.tracks,bounds=r["bounds"])
         if self.area:
             self.g.respond_info('KPM: карта X%d Y%d … X%d Y%d · %d × %d'%tuple(self.area))
 
@@ -228,6 +231,9 @@ class Cycle:
             started=self.clock.monotonic()
             self.calibrated_scan(script)
             self.run('M400')
+            actual=self.status('bed_mesh')
+            if actual.get('mesh_min') and actual.get('mesh_max'):
+                self.info['scan_bounds']=list(actual['mesh_min'])+list(actual['mesh_max'])
             hw=self.machine_data()
             self.info.update(scan_seconds=round(self.clock.monotonic()-started,3),
                              scan_method=self.mesh_command(),scan_full=hw.get('region',[])+hw.get('grid',[]),scan_speed=hw.get('speed'))
@@ -256,43 +262,54 @@ class Cycle:
                 self.run('BED_MESH_CLEAR')
         raise self.g.error('KPM: повторная карта вне допуска')
 
-    def trace_line(self,r):
-        p=self.p
-        if p['line_mode'] not in range(1,5):
-            return
+    def line_ready(self,r,offset):
         if not self.stripe or not self.valid_file(r):
             self.g.respond_info('KPM: нет подтверждённого места · линия пропущена')
-            return
-        cfg=self.status('configfile')['settings']['extruder']
+            return False
         e=self.status('extruder')
         mesh=self.status('bed_mesh')
-        a,b,c,d=self.stripe
+        points=[xy for row in self.tracks for xy in (row[:2],row[2:])]
+        if (not e['can_extrude'] or abs(e['temperature']-self.source)>5
+                or self.p['line_height']+offset<.12 or not mesh.get('mesh_min') or not mesh.get('mesh_max')
+                or any(not mesh['mesh_min'][i]<=v<=mesh['mesh_max'][i]
+                       for xy in points for i,v in enumerate(xy))):
+            self.g.respond_info('KPM: не выполнены условия продувки')
+            return False
+        self.homed()
+        th=self.status('toolhead')
+        if any(not th['axis_minimum'][i]<=v<=th['axis_maximum'][i]
+               for xy in points for i,v in enumerate(xy)):
+            raise self.g.error('KPM: линия за пределами хода')
+        return True
+
+    def trace_line(self,r):
+        p=self.p
+        if p['line_mode'] not in range(1,5) or not self.line_ready(r,self.offset):
+            return
+        cfg=self.status('configfile')['settings']['extruder']
         w,h=p['line_width'],p['line_height']
         area=h*(w-h)+math.pi*h*h/4
         volume=area*p['line_length']*p['line_flow']/100
         filament=volume/(math.pi*(cfg['filament_diameter']/2)**2)
-        if (not e['can_extrude'] or abs(e['temperature']-self.source)>5
-                or h+self.offset<.12 or not mesh.get('mesh_min') or not mesh.get('mesh_max')
-                or any(not mesh['mesh_min'][i]<=v<=mesh['mesh_max'][i]
-                       for i,v in enumerate((a,b)))
-                or any(not mesh['mesh_min'][i]<=v<=mesh['mesh_max'][i]
-                       for i,v in enumerate((c,d)))):
-            self.g.respond_info('KPM: не выполнены условия продувки')
-            return
-        self.homed()
-        th=self.status('toolhead')
-        if any(not th['axis_minimum'][i]<=v<=th['axis_maximum'][i]
-               for i,v in enumerate((a,b))) or any(not th['axis_minimum'][i]<=v<=th['axis_maximum'][i]
-               for i,v in enumerate((c,d))):
-            raise self.g.error('KPM: линия за пределами хода')
-        self.run('SAVE_GCODE_STATE NAME=kpm_line\nG90\nM83\nG1 Z%.3f F300\n'
-                 'G1 X%.3f Y%.3f F3000\nG1 Z%.3f F120\n'
-                 'G1 X%.3f Y%.3f E%.5f F%d\nG1 Z2 F300\nM400\n'
-                 'RESTORE_GCODE_STATE NAME=kpm_line MOVE=0'%
-                 (p['clearance'],a,b,h,c,d,filament,p['line_feed']*60))
-        self.info['volume']=round(volume,2)
+        count=len(self.tracks)
+        if p['line_log']:
+            self.g.respond_info('KPM: линия %d × %.3f = %.3f мм филамента · %.2f мм³ · M221 %.1f%%' %
+                (count,filament,count*filament,count*volume,100*self.status('gcode_move').get('extrude_factor',1.)))
+        moves=['G90','M83','G1 Z%.3f F300'%p['clearance']]
+        for i,(a,b,c,d) in enumerate(self.tracks):
+            moves.append('G1 X%.3f Y%.3f F%d'%(a,b,p['line_feed']*60 if i else 3000))
+            if not i:
+                moves.append('G1 Z%.3f F120'%h)
+            moves.append('G1 X%.3f Y%.3f E%.5f F%d'%(c,d,filament,p['line_feed']*60))
+        self.run('SAVE_GCODE_STATE NAME=kpm_line')
+        try:
+            self.run('\n'.join(moves+['G1 Z2 F300','M400']))
+        finally:
+            self.run('RESTORE_GCODE_STATE NAME=kpm_line MOVE=0')
+        self.info.update(volume=round(volume*count,2),line_e=round(filament*count,5))
         from .geometry import zones,collision
-        self.line_conflict=bool(collision(zones(p),a,b,c,d,h))
+        self.line_conflict=any(collision(zones(p),min(a,c),min(b,d),max(a,c),max(b,d),h)
+                               for a,b,c,d in self.tracks)
 
     def run_start(self,cmd):
         self.stop_air()

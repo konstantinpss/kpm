@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.17.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.18.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -10,6 +10,12 @@
 [Русский](README_RU.md) · [Installation](#install) · [Updates](docs/UPDATES.md) · [Uninstall](UNINSTALL.md) · [Beta builds](https://github.com/konstantinpss/kpm/releases) · [KPM Lab](docs/LAB.md#english) · [Sound](docs/SOUND.md#english)
 
 KPM manages print start and end routines in Klipper. Use the Mainsail companion page to configure nozzle cleaning, Z probing and bed meshing, then check your G-code for clearance along the path to the brush.
+
+### Print map and priming
+
+Open **Home → Show map**. Visibility is saved in this browser. Toggle layers in the legend, zoom with the wheel or buttons and drag to pan. An active print takes priority over a G-code analysis preview. The browser reads up to 4 MiB from the start of the active file via Moonraker. Object polygons may simplify the shape. First-layer outer walls or labelled bounds are shown when available. This display does not control motion.
+
+In **Print**, select a bed line. Optional bucket pre-priming (0–20 mm, 0 disables) follows retract recovery and requires hot wiping. Verify the bucket height and brush route first. Bucket-only mode uses its own extrusion once. Select 1 to disable repeats or 2–3 for parallel passes in alternating directions. KPM skips the set and pre-prime if space is insufficient. Optional console estimates show commanded filament and M221. Check actual filament motion visually.
 
 **Try it offline** · Save [kpm.html](https://raw.githubusercontent.com/konstantinpss/kpm/main/kpm.html) to your computer, open it in a browser and select **Help → Start setup**. You can explore the panel without a Moonraker connection.
 

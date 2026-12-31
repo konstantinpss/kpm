@@ -22,5 +22,33 @@ with sync_playwright() as pw:
             page.screenshot(path=out/f'{tab}-{lang}.png',animations='disabled')
             if tab=='help':
                 page.click('#setupCancel')
+    # Synthetic local preview only. No printer connection or motion.
+    page.click('button[data-tab="home"]')
+    page.evaluate("""() => {
+        live.machine={region:[50,50,300,300],ref:[175,175],lo:[0,0,-1],hi:[350,357,330],
+          eddy_offset:[0,28],local_capable:true,grid:[15,15],speed:200,algorithm:'bicubic'};
+        $('line_mode').value=1; $('line_passes').value=3;
+        $('tap').checked=$('adaptive').checked=$('local_tap').checked=true;
+        result={top:5,snapshot:JSON.stringify(shape()),bounds:[110,110,220,220],first:[110,110],
+          name:'Example.gcode',outline:{polygon:true,paths:[[[110,110],[220,110],[220,145],[160,145],[160,220],[110,220],[110,110]]]}};
+        preview()
+    }""")
+    page.click('#bedToggle')
+    assert page.locator('#bedLayers button').count()==7
+    assert page.locator('#bedView polyline').count()==3
+    assert page.locator('#printing #line_prime').count()==1
+    assert not page.locator('#home #line_prime').count()
+    for lang,width in [('ru',1440),('en',375)]:
+        page.select_option('#lang',lang)
+        page.set_viewport_size(dict(width=width,height=1000))
+        page.locator('.bedCard').screenshot(path=out/f'map-{lang}.png')
+    page.click('#bedPlus')
+    page.click('#bedLayers button:last-child')
+    assert page.get_attribute('#bedView [data-layer=tap]','opacity')=='0'
+    page.reload()
+    page.locator('#bedPanel').wait_for()
+    page.click('#bedToggle')
+    page.reload()
+    assert page.is_hidden('#bedPanel')
     browser.close()
     if errors:raise RuntimeError(errors)

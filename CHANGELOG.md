@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 · Beta
+
+- Add a collapsible home map with current job or analysis preview, object polygons, first-layer outer walls and a labelled bounds fallback.
+- Add optional bucket priming before hot wiping, one to three parallel bed passes, and console extrusion estimates under Print.
+- Include all planned passes in adaptive scanning and route checks. Existing profiles keep one pass, no pre-prime and no extra console output.
+
 ## 0.17.0 · Beta
 
 - Add Studio with opt-in print records, QGL and thermal plots, layer feedback, nozzle and service counters.

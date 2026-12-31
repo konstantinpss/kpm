@@ -116,11 +116,17 @@ function estimate(b,first,n){
  if(region?.length!==4||n('sensor')===7)return {};
  const physical=work(draftGeometry()),[A,B,C,D]=region.map((v,i)=>i<2?Math.max(v,physical[i]):Math.min(v,physical[i])),[x,y,r,t]=b,d=n('line_dist')+1,len=n('line_length'),mode=n('line_mode');
  const X=Math.max(A+3,Math.min(C-3-len,(x+r-len)/2)),Y=Math.max(B+3,Math.min(D-3-len,(y+t-len)/2));
- const dist=w=>Math.hypot(w[2]-first[0],w[3]-first[1]);
- const stripe=[[X,B+3,X+len,B+3],[x-d,Y,x-d,Y+len],[r+d,Y,r+d,Y+len],[X,y-d,X+len,y-d],[X,t+d,X+len,t+d]]
- .filter(([a,c,u,v],i)=>(mode===4||mode===i+1&&mode<4)&&a>=A+2&&u<=C-2&&c>=B+2&&v<=D-2&&(u<=x-d||a>=r+d||v<=y-d||c>=t+d))
- .sort((a,c)=>dist(a)-dist(c))[0];
- const box=b.map((v,i)=>!stripe?v:i<2?Math.min(v,stripe[i]):Math.max(v,stripe[i]));
+ const dist=w=>Math.hypot(w.at(-1)[2]-first[0],w.at(-1)[3]-first[1]);
+ const count=Math.max(1,Math.min(3,n('line_passes')||1));
+ const tracks=[[X,B+3,0,1],[x-d,Y,-1,0],[r+d,Y,1,0],[X,y-d,0,-1],[X,t+d,0,1]]
+ .filter((_,i)=>mode===4||mode===i+1&&mode<4)
+ .map(([l,h,dx,dy])=>Array.from({length:count},(_,i)=>{
+  const step=i*(n('line_width')+.5),a=l+step*dx,c=h+step*dy,u=a+Math.abs(dy)*len,v=c+Math.abs(dx)*len;
+  return i%2?[u,v,a,c]:[a,c,u,v]
+ })).filter(rows=>rows.every(([a,c,u,v])=>Math.min(a,u)>=A+2&&Math.max(a,u)<=C-2&&Math.min(c,v)>=B+2&&Math.max(c,v)<=D-2&&
+ (Math.max(a,u)<=x-d||Math.min(a,u)>=r+d||Math.max(c,v)<=y-d||Math.min(c,v)>=t+d)))
+ .sort((a,c)=>dist(a)-dist(c))[0]||[];
+ const stripe=tracks[0],box=tracks.reduce(([a,c,u,v],[l,h,f,j])=>[Math.min(a,l,f),Math.min(c,h,j),Math.max(u,l,f),Math.max(v,h,j)],b);
  const m=live.machine,base=m.ref||[(region[0]+region[2])/2,(region[1]+region[3])/2];
  let mesh=region.slice(),ref=base,local=false;
  const wanted=n('local_tap')&&n('tap')&&!n('sensor')&&n('adaptive');
@@ -139,7 +145,7 @@ function estimate(b,first,n){
   }
  }
  if(mesh.length===4){ref=base;local=false}
- return {mesh,stripe,ref,local,wanted}
+ return {mesh,stripe,ref,local,wanted,tracks}
 }
 function scanEstimate(mesh,m,rapid){
  if(!m?.grid||m.grid.length!==2||!(m.speed>0))return '';
@@ -168,7 +174,7 @@ function drawPlan(n){
  $('analysisSvg').setAttribute('viewBox',f.view);
  $('meshPlan').textContent=$('scanTime').textContent='';$('planned').textContent='';$('extent').textContent='';
  if(r.bounds){
-  const {mesh,stripe,ref,local,wanted}=estimate(r.bounds,r.first||r.bounds,n);
+  const {mesh,stripe,ref,local,wanted,tracks}=estimate(r.bounds,r.first||r.bounds,n);
   if(mesh)img+=rectangle(mesh.slice(0,4),'#569cf9',0,'5 3');
   if(mesh){
    const tap=n('tap')&&n('sensor')<=2&&live.machine.ref;
@@ -177,8 +183,10 @@ function drawPlan(n){
    if(!n('sensor'))$('scanTime').textContent=scanEstimate(mesh,live.machine,n('rapid'))
   }
   if(stripe){
-   img+=pathXY([stripe.slice(0,2),stripe.slice(2)],'#ed589c');
-   conflict=clash(zone,...stripe,n('line_height'))
+   for(const [a,b,c,d] of tracks){
+    img+=pathXY([[a,b],[c,d]],'#ed589c');
+    conflict||=clash(zone,Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d),n('line_height'))
+   }
   }
   $('planned').textContent=(r.preset||r.material||'Материал не определён')+' · '+(!mesh?'Нет границ карты для предпросмотра':mesh.length>4?'Карта '+mesh[4]+' × '+mesh[5]:'Штатная карта')+' · '+(stripe?'Линия '+n('line_length')+' мм':n('line_mode')===5?'Корзина':n('line_mode')?'Линия пропущена':'Без продувки');
   const paths=(r.segments||[]).map(([a,b,c,e,arc])=>'M'+a+' '+(-b)+(arc?'H'+c+'V'+(-e)+'H'+a+'Z':'L'+c+' '+(-e))).join('');

@@ -34,6 +34,9 @@ g='Продувка'
 select(g,'line_mode','Режим',['Выключена','Спереди','Слева','Справа','Ближе к старту','В корзину'],'Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.')
 for row in [('length','Длина',80,25,180,1,'мм'),('width','Ширина',.55,.35,.8,.01,'мм'),('height','Высота',.25,.18,.32,.01,'мм'),('flow','Объём',100,70,120,1,'%'),('feed','Скорость',20,5,40,1,'мм/с'),('dist','Зазор до модели',10,4,40,1,'мм'),('bucket_e','Подача в корзину',8,1,20,1,'мм')]:
     add(g,'line_'+row[0],*row[1:])
+add(g,'line_prime','Предподача над корзиной',0.,0,20,.5,'мм','Для линии на столе. 0 отключает подачу. После компенсации ретракта и до горячей протирки.')
+add(g,'line_passes','Число проходов',1,1,3,1,'','1 отключает повтор. До трёх параллельных линий с разворотом. Если места мало, все проходы пропускаются.')
+add(g,'line_log','Расчёт подачи в консоли',False,helptext='Показывать расчётную длину филамента для продувки. Фактический выход пластика не измеряется.')
 g='Профили'
 select(g,'material','Материал',['Общий','Из файла','PLA','PETG','ABS'],'Приоритет ручного выбора. Для «Из файла» нужен однозначный filament_type в комментарии OrcaSlicer.')
 add(g,'air','Управлять вентиляторами',False,helptext='Назначьте fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.')
@@ -62,7 +65,7 @@ def check(p):
         raise ValueError('Минимум точек больше максимума')
     if p['window_s']>=60*p['soak_min']:
         raise ValueError('Окно должно быть меньше лимита ожидания')
-    if p['line_mode']==5 and not p['hotwipe']:
+    if (p['line_mode']==5 or (1<=p['line_mode']<=4 and p['line_prime'])) and not p['hotwipe']:
         raise ValueError('Для корзины нужна горячая протирка')
     if p['line_width']<p['line_height']:
         raise ValueError('Ширина линии меньше высоты')
@@ -93,29 +96,38 @@ def effective(p,m):
                 q['z%d_on'%i]=False
     return q
 
-def line(p,b,first,region):
+def passes(p,b,first,region):
     mode=p['line_mode']
     if not b or mode not in range(1,5):
-        return
+        return []
     x,y,r,t=b
     a,c,u,v=region
     d=p['line_dist']+1
     n=p['line_length']
-    mid=lambda j,k:(j+k-n)/2
-    X=max(a+3,min(u-3-n,mid(x,r)))
-    Y=max(c+3,min(v-3-n,mid(y,t)))
-    options=[(X,c+3,X+n,c+3),(x-d,Y,x-d,Y+n),(r+d,Y,r+d,Y+n),
-             (X,y-d,X+n,y-d),(X,t+d,X+n,t+d)]
+    X=max(a+3,min(u-3-n,(x+r-n)/2))
+    Y=max(c+3,min(v-3-n,(y+t-n)/2))
+    options=[(X,c+3,0,1),(x-d,Y,-1,0),(r+d,Y,1,0),
+             (X,y-d,0,-1),(X,t+d,0,1)]
     valid=[]
-    for i,(l,h,f,j) in enumerate(options):
+    for i,(l,h,dx,dy) in enumerate(options):
         if mode!=4 and mode!=i+1:
             continue
-        if not (a+2<=l<=f<=u-2 and c+2<=h<=j<=v-2):
-            continue
-        if f<=x-d or l>=r+d or j<=y-d or h>=t+d:
-            valid.append((l,h,f,j))
-    if valid:
-        return min(valid,key=lambda w:math.hypot(w[2]-first[0],w[3]-first[1]))
+        tracks=[]
+        for j in range(p['line_passes']):
+            step=j*(p['line_width']+.5)
+            sx,sy=l+dx*step,h+dy*step
+            ex,ey=sx+abs(dy)*n,sy+abs(dx)*n
+            if not (a+2<=sx<=ex<=u-2 and c+2<=sy<=ey<=v-2 and
+                    (ex<=x-d or sx>=r+d or ey<=y-d or sy>=t+d)):
+                break
+            tracks.append((ex,ey,sx,sy) if j%2 else (sx,sy,ex,ey))
+        else:
+            valid.append(tracks)
+    return min(valid,key=lambda w:math.hypot(w[-1][2]-first[0],w[-1][3]-first[1]),default=[])
+
+def line(p,b,first,region):
+    paths=passes(p,b,first,region)
+    return paths[0] if paths else None
 
 def grid(p,b,region,algorithm="bicubic"):
     if not b or not p['adaptive']:

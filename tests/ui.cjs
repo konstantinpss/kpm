@@ -30,7 +30,7 @@ assert.deepEqual(layout.flatMap(a=>a[2]).sort(),Object.keys(defaults).sort())
 for(const [dest,keys] of Object.entries({grid:['soak','adaptive','tap','guard'],printFields:['trim','z1_on','line_mode','air'],endFields:['retract','finish','first','after_min'],wipeFields:['pattern','second','alternate'],profiles:['petg_z','abs_tap','pla_own']})){
  const group=layout.filter(a=>a[0]===dest).flatMap(a=>a[2]);for(const k of keys)assert(group.includes(k))
 }
-assert.equal(new Set(layout.flatMap(a=>a[2])).size,136)
+assert.equal(new Set(layout.flatMap(a=>a[2])).size,139)
 status.machine={region:[50,50,300,300]};status.settings=defaults;await sync();assert(online)
 $('retract').value=1.5;$('controls').oninput();go('prep')
 assert.deepEqual(navItems.filter(b=>b['data-edited']==='yes').map(b=>b.dataset.tab),['ending'])
@@ -39,7 +39,7 @@ assert(!navItems.some(b=>b['data-edited']==='yes'));assert.equal($('retract').va
 $('pattern').value='2';$('clean_pct').value=72;$('bx').value=45;$('controls').oninput();assert.equal($('cleanView').textContent,'187 °C');await $('form').onsubmit({preventDefault(){}})
 assert(requests[0].includes('CLEAN_PCT=72'));assert(requests[0].includes('BX=45'));assert(requests[0].includes('PATTERN=2'));assert.equal(orig.revision,1)
 status.busy=true;await sync();assert($('bx').disabled)
-assert.equal(btns.length,136);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
+assert.equal(btns.length,139);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
 for(let b of btns){
  b.onfocus();assert.equal(box.textContent,tips[b.dataset.key]);assert.equal(box.hidden,false);assert.equal(box.style.left,'35px');
  b.onclick();assert(pinned);b.onclick();assert(box.hidden);
@@ -77,6 +77,50 @@ assert.deepEqual(calc([20,60,90,90]).mesh,[50,50,300,300])
 assert.deepEqual(calc([51,165,299,185],{pitch:10,grid_min:7,grid_max:21}).mesh.slice(4),[21,7])
 assert.deepEqual(calc([210,210,240,240],{line_mode:1}).ref,[225,225])
 assert.equal(calc([210,210,240,240],{line_mode:1}).mesh[1],50)
+assert.deepEqual(calc([145,145,205,205],{line_mode:1,line_passes:3}).tracks,[[135,53,215,53],[215,54.05,135,54.05],[135,55.1,215,55.1]])
+assert.deepEqual(calc([145,65,205,205],{line_mode:1,line_passes:3}).tracks,[])
+const oldP={...defaults};delete oldP.line_prime;delete oldP.line_log;delete oldP.line_passes
+assert.deepEqual(unpack(JSON.stringify(oldP)),defaults)
+assert.throws(()=>checkProfile({...defaults,line_mode:2,line_prime:3,hotwipe:false}))
+for(const k of ['line_prime','line_log','line_passes'])assert(layout.some(([dst,_,keys])=>dst==='printFields'&&keys.includes(k)))
+const walls=outlineReader();
+for(const cmd of ['G90','M83',';LAYER_CHANGE',';TYPE:Outer wall','G1 X5 Y7','G1 X6 E1',';LAYER_CHANGE','G1 X100 E1'])walls.read(cmd)
+assert.deepEqual(walls.shape().paths,[[[5,7],[6,7]]])
+const poly=outlineReader()
+poly.read('EXCLUDE_OBJECT_DEFINE NAME=A POLYGON=[[10,20],[20,10],[18,30]]')
+poly.read('EXCLUDE_OBJECT_DEFINE NAME=B POLYGON=[[10,20],[20,10],["oops",30]]')
+assert.deepEqual(poly.shape().paths,[[[10,20],[20,10],[18,30],[10,20]]])
+const savedFetch=global.fetch
+global.fetch=async (url,opts)=>{
+ assert.equal(url,'/server/files/gcodes/demo%20part.gcode')
+ assert.equal(opts.headers.Range,'bytes=0-4194303')
+ return {ok:true,body:new Blob(['EXCLUDE_OBJECT_DEFINE NAME=A POLYGON=[[10,20],[20,10],[18,30]]']).stream()}
+}
+assert.deepEqual(await loadOutline('demo part.gcode',new AbortController().signal),poly.shape())
+assert.equal(await loadOutline('../bad.gcode',new AbortController().signal),undefined)
+global.fetch=savedFetch
+const oldCreate=document.createElement
+document.createElement=()=>({...element(),style:{setProperty(){}}})
+const legend=$('bedLayers')
+legend.dataset={};legend.replaceChildren=()=>legend.children=[]
+go('home');$('tap').checked=true;$('line_passes').value=3
+result.outline=poly.shape()
+$('bedToggle').onclick()
+assert.equal(legend.children.length,7)
+assert($('bedView').innerHTML.includes('M10,-20L20,-10'))
+assert.equal($('bedView').innerHTML.split('<polyline').length-1,3)
+const fullView=$('bedView').viewBox
+$('bedPlus').onclick();assert.notEqual($('bedView').viewBox,fullView)
+$('bedFit').onclick();assert.equal($('bedView').viewBox,fullView)
+language='en';renderBedMap();assert.equal($('bedSource').textContent,'File preview')
+mapJob={state:'printing'};live.cycle={scan_bounds:[61,62,220,221],tap_xy:[140,150],bounds:[110,110,200,200]}
+live.settings={...defaults,tap:true};renderBedMap()
+assert.equal($('bedSource').textContent,'Current print')
+assert($('bedView').innerHTML.includes('Model bounds'))
+assert(!$('bedView').innerHTML.includes('M10,-20L20,-10'))
+assert($('bedView').innerHTML.includes('cx="140" cy="-150"'))
+$('bedToggle').onclick();assert($('bedPanel').hidden)
+mapJob={};language='ru';document.createElement=oldCreate
 assert(scanEstimate(plan.mesh,live.machine,false).includes('Экономия'))
 assert(scanEstimate(plan.mesh,live.machine,true).includes('Rapid Scan'))
 live.stats={runs:[{ok:true,scan_seconds:10,scan_method:'BED_MESH_CALIBRATE METHOD=scan',area:plan.mesh,scan_full:[50,50,300,300,15,15],scan_speed:200}]}

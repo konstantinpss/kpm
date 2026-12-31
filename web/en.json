@@ -615,7 +615,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.17.0": "Update the KPM Python module to 0.17.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.18.0": "Update the KPM Python module to 0.18.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -894,5 +894,18 @@
   "Метод калибровки": "Calibration method",
   "Вручную": "Manual",
   "Протереть сопло перед первым замером": "Wipe nozzle before the first sample",
-  "Температура катушки, °C": "Coil temperature, °C"
+  "Температура катушки, °C": "Coil temperature, °C",
+  "Предподача над корзиной": "Pre-prime over bucket",
+  "Для линии на столе. 0 отключает подачу. После компенсации ретракта и до горячей протирки.": "For bed lines. 0 disables pre-priming. After retract recovery and before the hot wipe.",
+  "Число проходов": "Passes",
+  "1 отключает повтор. До трёх параллельных линий с разворотом. Если места мало, все проходы пропускаются.": "1 disables repeats. Up to three parallel lines in alternating directions. All passes are skipped if space is insufficient.",
+  "Расчёт подачи в консоли": "Log calculated extrusion",
+  "Показывать расчётную длину филамента для продувки. Фактический выход пластика не измеряется.": "Log commanded purge length. Actual filament output is not measured.",
+  "Карта печати": "Print map",
+  "Показать карту": "Show map",
+  "Скрыть карту": "Hide map",
+  "Вид сверху": "Top view",
+  "Отдалить": "Zoom out",
+  "Приблизить": "Zoom in",
+  "Весь стол": "Fit bed"
 }

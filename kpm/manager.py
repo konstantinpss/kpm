@@ -19,7 +19,7 @@ from .sound import Sound
 from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.17.0'
+    VERSION='0.18.0'
 
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -385,18 +385,29 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             if self.p['recover']:
                 self.run('SAVE_GCODE_STATE NAME=kpm_e\nM83\nG1 E%.4f F120\nM400\n'
                          'RESTORE_GCODE_STATE NAME=kpm_e MOVE=0' % d)
-        if self.p['line_mode']==5:
-            if not self.status('extruder')['can_extrude']:
-                raise self.g.error('KPM: сопло недостаточно нагрето')
+        correction = self.correction(hot, self.g.respond_info)
+        mode=self.p['line_mode']
+        amount=self.p['line_bucket_e'] if mode==5 else 0
+        if mode in range(1,5) and self.p['line_prime'] and self.line_ready(report,correction):
+            amount=self.p['line_prime']
+        if amount:
+            e=self.status('extruder')
+            if not e['can_extrude'] or abs(e['temperature']-hot)>5:
+                raise self.g.error('KPM: сопло вне допуска температуры продувки')
+            if self.p['line_log']:
+                self.g.respond_info('KPM: подача в корзину %.2f мм филамента'%amount)
             self.lower(self.p['bz'])
-            self.run('SAVE_GCODE_STATE NAME=kpm_bucket\nM83\nG1 E%d F120\nM400\n'
-                     'RESTORE_GCODE_STATE NAME=kpm_bucket MOVE=0'%self.p['line_bucket_e'])
-            self.book['purged']+=self.p['line_bucket_e']
+            self.run('SAVE_GCODE_STATE NAME=kpm_bucket')
+            try:
+                self.run('M83\nG1 E%.4f F120\nM400'%amount)
+            finally:
+                self.run('RESTORE_GCODE_STATE NAME=kpm_bucket MOVE=0')
+            self.info['bucket_e']=amount
+            self.book['purged']+=amount
             self.save_book()
             self.lift()
         if self.p['hotwipe']:
             self.wipe(parked=True)
-        correction = self.correction(hot, self.g.respond_info)
         if correction:
             self.run('SET_GCODE_OFFSET Z=%.7f MOVE=0' % correction)
             self.offset = correction

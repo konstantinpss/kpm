@@ -460,3 +460,19 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 #stBody,#auditReport{overflow-wrap:anywhere}
 #auditReport{white-space:pre-line}
 #studio [draggable=true]{cursor:grab}
+
+.bedCard{margin-bottom:16px}
+.bedHeading,.bedTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bedHeading{justify-content:space-between}
+.bedHeading h2{margin:0!important;flex:1;background:transparent!important;padding:0!important;border:none!important}
+.bedLayout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);align-items:center;gap:16px;margin-top:12px}
+#bedView{display:block;width:100%;height:min(55vh,480px);background:rgba(127,140,160,.06);border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
+.bedAside{min-width:0;overflow-wrap:anywhere}
+#bedLayers button{display:grid;grid-template-columns:11px 1fr;gap:2px 9px;width:100%;text-align:left;align-items:center;background:transparent;color:inherit;padding:6px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-transform:none;font-weight:500;min-height:36px}
+#bedLayers button:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--swatch)}
+#bedLayers button:hover{background:#8095a91c}
+#bedLayers small{grid-column:2;font-variant-numeric:tabular-nums;color:var(--dim)}
+#bedLayers [aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.bedTools{margin:12px 0 6px}
+#bedXY{font:13px monospace;color:var(--dim)}
+@media(max-width:720px){.bedLayout{grid-template-columns:1fr}#bedView{height:min(78vw,420px)}#bedLayers{display:grid;grid-template-columns:1fr 1fr}}

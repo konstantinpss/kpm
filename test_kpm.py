@@ -259,6 +259,79 @@ class Tests(unittest.TestCase):
         self.assertTrue(area[0]>=50 and area[2]>=175 and area[3]>=175)
         self.assertTrue(all(5<=v<=15 and v%2 for v in area[4:]))
 
+    def test_purge_migration_and_limits(self):
+        old=dict(self.m.p,line_mode=1)
+        for k in ('line_prime','line_log','line_passes'):
+            del old[k]
+        new=migrate(old)
+        validate(new)
+        self.assertEqual(new,dict(old,line_prime=0.,line_log=False,line_passes=1))
+        for patch in [dict(line_prime=-1),dict(line_prime=21),dict(line_prime=.2),
+                      dict(line_passes=4),dict(line_passes=0),dict(line_prime=3,hotwipe=False)]:
+            with self.assertRaises(ValueError):
+                validate(dict(new,**patch))
+
+    def test_purge_tracks(self):
+        from kpm.features import passes
+        for mode in range(1,5):
+            p=dict(self.m.p,line_mode=mode,line_passes=3)
+            rows=passes(p,[145,145,205,205],[145,145],[50,50,300,300])
+            self.assertEqual(len(rows),3)
+            for i,(a,b,c,d) in enumerate(rows):
+                self.assertAlmostEqual(c-a+d-b,(-1)**i*80)
+                if i:
+                    self.assertAlmostEqual(abs(a-rows[i-1][2])+abs(b-rows[i-1][3]),1.05)
+        p.update(line_mode=1)
+        self.assertFalse(passes(p,[145,65,205,205],[145,65],[50,50,300,300]))
+
+    def run_purge(self,mode=1,valid=True,**changes):
+        m=self.m
+        m.p.update(line_mode=mode,line_prime=3.5,line_log=True,line_passes=3,adaptive=True)
+        m.p.update(changes)
+        m.pending=2
+        cfg=m.state['configfile']['settings']
+        cfg['extruder']['filament_diameter']=1.75
+        cfg['bed_mesh'].update(mesh_min=[50,50],mesh_max=[300,300])
+        m.plan_file=lambda:dict(bounds=[145,145,205,205],first=[145,145])
+        m.valid_file=lambda r:valid
+        messages=[]
+        m.g.respond_info=messages.append
+        original=m.run
+        def run(script):
+            original(script)
+            if script.startswith('BED_MESH_CALIBRATE'):
+                m.state['bed_mesh'].update(probed_matrix=[[0]*5 for _ in range(5)],mesh_min=[50,50],mesh_max=[300,300])
+        m.run=run
+        m.cmd_START(m.command())
+        return m,messages
+
+    def test_prime_before_brush_and_three_lines(self):
+        m,notes=self.run_purge()
+        moves=[s for s in m.log if s.startswith('G1 X') and ' E' in s]
+        self.assertEqual(moves,['G1 X215.000 Y53.000 E4.12716 F1200','G1 X135.000 Y54.050 E4.12716 F1200',
+                                'G1 X215.000 Y55.100 E4.12716 F1200'])
+        self.assertLess(m.log.index('G1 E2.0000 F120'),m.log.index('G1 E3.5000 F120'))
+        self.assertIn('SAVE_GCODE_STATE NAME=kpm_brush',m.log[m.log.index('G1 E3.5000 F120'):m.log.index(moves[0])])
+        self.assertEqual(m.book['purged'],3.5)
+        self.assertEqual(m.info['volume'],29.78)
+        self.assertTrue(any('3 × 4.127' in s for s in notes))
+
+    def test_invalid_file_no_prime(self):
+        m,_=self.run_purge(valid=False)
+        self.assertNotIn('G1 E3.5000 F120',m.log)
+        self.assertNotIn('volume',m.info)
+
+    def test_bucket_only_once(self):
+        m,_=self.run_purge(mode=5)
+        self.assertEqual(m.book['purged'],8)
+        self.assertNotIn('volume',m.info)
+
+    def test_prime_off(self):
+        m,notes=self.run_purge(line_prime=0.,line_passes=1,line_log=False)
+        self.assertEqual(m.book['purged'],0)
+        self.assertEqual(m.info['volume'],9.93)
+        self.assertFalse(any('мм филамента' in s for s in notes))
+
     def test_material_automatic_cycle(self):
         import json,time
         m=self.m
@@ -1236,6 +1309,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.17.0')
+        self.assertEqual(state['version'],'0.18.0')
 
 if __name__=='__main__':unittest.main()
