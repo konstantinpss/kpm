@@ -218,6 +218,19 @@ class Lab:
             return self.p['plates'][index-1]['id']
         return self.p['plate']
 
+    def checked_plate(self,key,bed=None,tap=False):
+        if not key:
+            return None
+        plate=next((v for v in self.p['plates'] if v['id']==key),None)
+        if not plate:
+            raise self.m.g.error('KPM: Неизвестная пластина %s. Проверьте ID в KPM Lab → Пластины.' % key[:40])
+        if bed is not None and bed>plate['max']:
+            raise self.m.g.error('KPM: Пластина %s · предел температуры стола %g °C, запрошено %g °C.' %
+                                 (key,plate['max'],bed))
+        if tap and not plate['tap']:
+            raise self.m.g.error('KPM: Пластина %s запрещает Tap. Отключите Tap или проверьте профиль пластины.' % key)
+        return plate
+
     def select(self,cmd):
         m=self.m
         self.temps=[]
@@ -234,14 +247,9 @@ class Lab:
         self.current=key
         m.info['plate']=key
         if key:
-            plate=next((v for v in self.p['plates'] if v['id']==key),None)
-            if not plate or cmd.get_float('BED')>plate['max']:
-                raise m.g.error('KPM: plate ID / bed limit')
-            self.runplate=plate
-            if not plate['tap'] and m.p['tap']:
-                raise m.g.error('KPM: plate forbids Tap, disable Tap first')
-            elif not m.p['sensor']:
-                m.p=dict(m.p,eddy_temp=plate['temp'])
+            self.runplate=self.checked_plate(key,cmd.get_float('BED'),m.p['tap'])
+            if not m.p['sensor']:
+                m.p=dict(m.p,eddy_temp=self.runplate['temp'])
         if self.p['apply']:
             if m.p['sensor'] or not m.p['tap']:
                 raise m.g.error('KPM: curve requires Eddy Tap')
@@ -259,9 +267,8 @@ class Lab:
 
     def preview(self,cmd,q,hot,base):
         key=self.plate_key(cmd,preview=True)
-        plate=next((v for v in self.p['plates'] if v['id']==key),None)
-        if key and (not plate or (q['tap'] and not plate['tap'])):
-            raise self.m.g.error('KPM: plate ID / Tap')
+        bed=cmd.get_float('BED') if hasattr(cmd,'get') and cmd.get('BED',None) is not None else None
+        plate=self.checked_plate(key,bed,q['tap'])
         if self.p['apply'] and (not q['tap'] or q['sensor']):
             raise self.m.g.error('KPM: curve requires Eddy Tap')
         if not q['tap']:

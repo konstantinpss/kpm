@@ -119,6 +119,23 @@ assert.equal($('bedSource').textContent,'Current print')
 assert($('bedView').innerHTML.includes('Model bounds'))
 assert(!$('bedView').innerHTML.includes('M10,-20L20,-10'))
 assert($('bedView').innerHTML.includes('cx="140" cy="-150"'))
+const previousResult=result
+result=null;live.active=true;live.busy=false
+live.cycle={bounds:[60,60,90,90]}
+renderBedMap();assert(!$('bedView').innerHTML.includes('data-layer="tap"'))
+Object.assign(live.cycle,{tap_plan_xy:[75,75],tap_local:true,tap_local_requested:true})
+renderBedMap();assert($('bedView').innerHTML.includes('Tap · planned · job center'))
+assert($('bedView').innerHTML.includes('cx="75" cy="-75"'))
+Object.assign(live.cycle,{tap_xy:[75,75],tap_actual_xy:[75.00625,75],ok:true})
+renderBedMap();assert($('bedView').innerHTML.includes('cx="75.00625" cy="-75"'))
+assert($('bedView').innerHTML.includes('Tap · actual · job center'))
+const wasDirty=dirty;dirty=false;live.active=false;mapJob={state:'complete'}
+renderBedMap();assert.equal($('bedSource').textContent,'Last preparation')
+assert($('bedView').innerHTML.includes('cx="75.00625" cy="-75"'))
+mapJob={state:'printing'};renderBedMap();assert(!$('bedView').innerHTML.includes('75.00625'))
+live.cycle={tap_plan_xy:[175,175],tap_local:false,tap_local_requested:true}
+renderBedMap();assert($('bedView').innerHTML.includes('standard point fallback'))
+result=previousResult;dirty=wasDirty
 $('bedToggle').onclick();assert($('bedPanel').hidden)
 mapJob={};language='ru';document.createElement=oldCreate
 assert(scanEstimate(plan.mesh,live.machine,false).includes('Экономия'))

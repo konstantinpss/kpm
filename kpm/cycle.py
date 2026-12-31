@@ -340,6 +340,12 @@ class Cycle:
             if studio:
                 studio.configure(mat)
             self.planning(r)
+            # Publish the same target the probe will use, including safe fallback.
+            if self.p['tap'] and self.p['sensor']<=2:
+                self.info.update(tap_plan_xy=list(self.contact_point()),
+                                 tap_local=bool(self.local_ref),
+                                 tap_local_requested=bool(self.p['adaptive'] and self.p['local_tap']
+                                                          and not self.p['sensor']))
             self.start(cmd,r,skip)
             self.info.update(ok=True,offset=self.offset)
         except Exception as exc:

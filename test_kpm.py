@@ -209,6 +209,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(m.offset,.135)
         self.assertEqual(mgr.zero_ref_pos,(175.,175.))
         self.assertEqual(m.contact_point(),(175.,175.))
+        self.assertEqual(m.info['tap_plan_xy'],[75,75])
+        self.assertTrue(m.info['tap_local'])
+        self.assertEqual(m.info['tap_actual_xy'],[75,75])
         self.assertEqual(m.info['tap_xy'],[75,75])
         self.assertEqual(m.info['area'],[50,50,100,100,5,5])
 
@@ -1309,6 +1312,6 @@ class Tests(unittest.TestCase):
         state=m.get_status(0)
         self.assertEqual(state['pending'],2.)
         self.assertEqual(state['settings'],self.m.p)
-        self.assertEqual(state['version'],'0.19.0')
+        self.assertEqual(state['version'],'0.19.2')
 
 if __name__=='__main__':unittest.main()

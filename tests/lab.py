@@ -79,9 +79,9 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.l.command(self.cmd(ACTION='SAVE',DATA=json.dumps(DEFAULT).encode().hex(),REV=1))
         self.plate['tap']=False
-        with self.assertRaisesRegex(ValueError,'forbids Tap'):self.l.select(self.m.command())
+        with self.assertRaisesRegex(ValueError,'Пластина PEI запрещает Tap'):self.l.select(self.m.command())
         self.plate.update(tap=True,max=75)
-        with self.assertRaisesRegex(ValueError,'bed limit'):self.l.select(self.m.command())
+        with self.assertRaisesRegex(ValueError,'PEI .*75 °C, запрошено 100 °C'):self.l.select(self.m.command())
         self.assertEqual(self.m.log,[])
 
     def test_pinned_curve_and_studio(self):
@@ -107,6 +107,26 @@ class Tests(unittest.TestCase):
         self.l.command(self.cmd(ACTION='SAVE',DATA=json.dumps(updated).encode().hex(),REV=1))
         self.assertEqual(Lab(self.m).pinned,'PEI')
         self.assertEqual(self.l.preview(self.m.command(),self.m.p,255,.135),.11)
+
+    def test_plate_error_details(self):
+        m=self.m
+        self.l.p.update(plates=[dict(self.plate,id='BLACK',max=100)])
+        self.pin('BLACK')
+        cmd=m.command()
+        cmd.get={'BED':'110','PLATE':'WHITE'}.get
+        cmd.get_float={'BED':110.,'EXTRUDER':240.}.get
+        cmd.respond_info=lambda msg:None
+        msg='Пластина BLACK · предел температуры стола 100 °C, запрошено 110 °C'
+        with self.assertRaisesRegex(ValueError,msg):
+            m.cmd_Z_PREVIEW(cmd)
+        with self.assertLogs(level='ERROR'),self.assertRaisesRegex(ValueError,msg):
+            m.cmd_START(cmd)
+        self.assertIn(msg,m.last)
+        self.assertFalse(any(op.startswith(('M104','M140','G28','G1 ')) for op in m.log))
+        self.assertEqual(self.l.checked_plate('BLACK',100)['max'],100)
+        self.pin('-')
+        with self.assertRaisesRegex(ValueError,'Неизвестная пластина WHITE'):
+            self.l.select(cmd)
 
     def test_expansion(self):
         m=self.m

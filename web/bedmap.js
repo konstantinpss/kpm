@@ -118,7 +118,11 @@ function renderBedMap(){
   return
  }
  const running=['printing','paused'].includes(mapJob.state)||live?.active||!!(live?.busy&&live?.cycle?.time&&!live.cycle.ok&&!live.cycle.error);
- const job=running&&['printing','paused'].includes(mapJob.state)&&mapJob.filename||'',cycle=running?live.cycle||{}:{};
+ const last=!running&&!result&&!dirty&&live.cycle?.ok&&!!live.cycle?.tap_xy;
+ const useCycle=running||last;
+ const stale=running&&!live.active&&!live.busy&&live.cycle?.ok;
+ const cycle=useCycle&&!stale?live.cycle||{}:{};
+ const job=running&&['printing','paused'].includes(mapJob.state)&&mapJob.filename||'';
  const id=job?JSON.stringify([job,cycle.time]):'';
  if(id!==mapKey){
   mapReader?.abort();mapReader=null;mapKey=id;mapShape=null;
@@ -129,14 +133,21 @@ function renderBedMap(){
    })
   }
  }
- const r=running?live.route||{}:result||{},n=running?k=>live.settings[k]:readField;
- const p=running?live.settings:draftGeometry(),f=frame(p);
+ const r=running&&!stale?live.route||{}:useCycle?{}:result||{},n=useCycle?k=>live.settings[k]:readField;
+ const p=useCycle?live.settings:draftGeometry(),f=frame(p);
  if(!Number.isFinite(f.span)){$('bedView').innerHTML='';$('bedLayers').replaceChildren();$('bedLayers').dataset.signature='';return}
  const bounds=cycle.bounds||r.bounds,shape=running?mapShape:r.outline;
- const plan=!running&&bounds?estimate(bounds,r.first||bounds,n):{};
+ const plan=!useCycle&&bounds?estimate(bounds,r.first||bounds,n):{};
  const scan=n('sensor')===7?[]:(cycle.scan_bounds||cycle.area||plan.mesh||live.machine?.region||[]).slice(0,4);
- const tap=n('tap')&&n('sensor')<=2&&(cycle.tap_xy||plan.ref||[n('ref_x'),n('ref_y')]);
- const tracks=running?(cycle.tracks||(cycle.line?[cycle.line]:[])):plan.tracks||[];
+ const tap=useCycle?(cycle.tap_actual_xy||cycle.tap_xy||cycle.tap_plan_xy):
+  n('tap')&&n('sensor')<=2&&(plan.ref||[n('ref_x'),n('ref_y')]);
+ const local=useCycle?cycle.tap_local:plan.local;
+ const fallback=useCycle?cycle.tap_local_requested&&!local:plan.wanted&&!local;
+ const target=local?t('центр задания','job center'):fallback?t('возврат к штатной точке','standard point fallback'):'';
+ const phase=useCycle?(cycle.tap_actual_xy?t('факт','actual'):cycle.tap_xy?t('касание','contact'):t('план','planned')):
+  plan.ref?t('предпросмотр','preview'):t('настройки','configured');
+ const tapLabel=['Tap',phase,target].filter(Boolean).join(' · ');
+ const tracks=useCycle?(cycle.tracks||(cycle.line?[cycle.line]:[])):plan.tracks||[];
  const xy=arr=>arr.map(v=>+v.toFixed(2)).join(' / ');
  const rows=[],k=f.span/90;
  function layer(id,label,color,svg,detail){
@@ -157,10 +168,11 @@ function renderBedMap(){
   layer('model',t('Контур модели','Model outline'),'#d99928','<path d="'+d+'" stroke="#d99928" stroke-width="1.6" vector-effect="non-scaling-stroke" fill="'+(shape.polygon?'#d99928':'none')+'" fill-opacity=".12"/>',shape.polygon?t('Полигоны объектов','Object polygons'):t('Внешние стенки первого слоя','First-layer outer walls'))
  }else if(bounds)layer('model',t('Габариты модели','Model bounds'),'#d99928',rectangle(bounds,'#d99928',.09,'3 4'),xy(bounds));
  if(tracks.length)layer('purge',t('Линия продувки','Purge line'),'#ed589c',tracks.map(([a,b,c,d])=>pathXY([[a,b],[c,d]],'#ed589c')).join(''),tracks.length+' × '+n('line_length')+' mm'+(running&&!cycle.volume?t(' · план',' · planned'):''));
- if(tap&&tap.every(Number.isFinite))layer('tap','Tap','#f16c3c','<circle cx="'+tap[0]+'" cy="'+(-tap[1])+'" r="'+k+'" fill="#f16c3c" stroke="currentColor" vector-effect="non-scaling-stroke"/>','X '+tap[0]+' · Y '+tap[1]);
- $('bedSource').textContent=running?t('Текущая печать','Current print'):result?t('Предпросмотр файла','File preview'):t('Геометрия принтера','Printer geometry');
+ if(tap&&tap.every(Number.isFinite))layer('tap',tapLabel,'#f16c3c','<circle cx="'+tap[0]+'" cy="'+(-tap[1])+'" r="'+k+'" fill="#f16c3c" stroke="currentColor" vector-effect="non-scaling-stroke"/>','X '+Number(tap[0].toFixed(4))+' · Y '+Number(tap[1].toFixed(4)));
+ $('bedSource').textContent=running?t('Текущая печать','Current print'):last?t('Последняя подготовка','Last preparation'):result?t('Предпросмотр файла','File preview'):t('Геометрия принтера','Printer geometry');
  $('bedFile').textContent=job||(!running&&result?.name)||'';
- if(!shape?.paths?.length&&!bounds)$('bedFile').textContent+=' '+(running?t('Контур пока недоступен','Outline unavailable'):t('Выберите файл в разделе «Анализ G-кода».','Select a file in G-code analysis.'));
+ if(running&&!tap&&n('tap')&&n('sensor')<=2)$('bedFile').textContent+=' · '+t('Ожидание координат Tap','Waiting for Tap coordinates');
+ if(!last&&!shape?.paths?.length&&!bounds)$('bedFile').textContent+=' '+(running?t('Контур пока недоступен','Outline unavailable'):t('Выберите файл в разделе «Анализ G-кода».','Select a file in G-code analysis.'));
  const svg=$('bedView'),legend=$('bedLayers');
  mapFrame=f.view.split(' ').map(Number);mapView();
  svg.innerHTML=rows.map(o=>'<g data-layer="'+o.id+'" opacity="'+(mapHidden.has(o.id)?0:1)+'"><title>'+o.label+' · '+o.detail+'</title>'+o.svg+'</g>').join('');

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.2 · Beta
+
+- Show the planned Tap point before contact, actual local coordinates after probing and the last preparation when idle. Label fallback, preview and configuration separately. No changes to motion or probing.
+
+## 0.19.1 · Beta
+
+- Distinguish missing plate IDs, prohibited Tap and excessive bed targets. Report the selected plate, limit and requested temperature before heating.
+- Accept an optional BED parameter in KPM_Z_PREVIEW for the same check without moving or heating.
+
 ## 0.19.0 · Beta
 
 - Choose a persistent build plate in Print → Material and first layer using the existing KPM Lab catalog.
