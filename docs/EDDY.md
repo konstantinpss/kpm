@@ -12,6 +12,8 @@
 
 При первом запуске с виртуальным концевиком Z следуйте [порядку Klipper](https://www.klipper3d.org/Eddy_Probe.html#performing-initial-calibration-when-homing-with-probe). Вручную расположите датчик примерно в 20 мм над центром стола до калибровки тока. После сохранения самостоятельно подготовьте XY и временную координату Z по документации. Обычный G28 до первичной калибровки высоты через Eddy заблокирован. KPM не назначает временный ноль. Первый бумажный замер запускается на текущей позиции.
 
+**Калибровка и печать.** Температурная компенсация датчика, определение порога Tap и [кривая поправки Z в Lab](LAB.md) сохраняются отдельно. Для проверки конкретной пластины перед печатью используйте [предпросмотр с BED](../SETUP.md#plate-check). Для проверки центра задания нужен запуск из файла. Отдельный KPM_TAP_TEST проверяет штатную точку.
+
 ### Пять этапов
 
 1. **Ток.** Запустите измерение. Для уже откалиброванного датчика KPM сначала переместит сопло в настроенную точку на Z20. После успешного измерения проверьте предложенное значение и сохраните его.
@@ -32,6 +34,8 @@
 - Если команда недоступна, проверьте сохранённый режим, состояние печати, координаты, версию Klipper, ожидающие изменения и журнал. При использовании нестандартных макросов G28 заранее проверьте их поведение. Для температуры MCU панель ищет temperature_sensor с именем датчика и суффиксом _mcu.
 
 ## English
+
+Probe drift calibration, Tap threshold and the optional Lab trim curve are separate. Check plate selection with KPM_Z_PREVIEW including BED. KPM_TAP_TEST uses the configured reference. Test local Tap with a verified print file.
 
 Select **Printer → Sensor / mode → Eddy** and save. Open **Eddy calibration**. Print-time Tap can remain disabled. Update both the module and panel. Use a single named Eddy and an authorized Moonraker connection. Local HTML is a read-only motion preview.
 

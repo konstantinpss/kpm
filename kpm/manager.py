@@ -19,7 +19,7 @@ from .sound import Sound
 from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.19.2'
+    VERSION='0.19.3'
 
     def __init__(self, config):
         self.printer = config.get_printer()

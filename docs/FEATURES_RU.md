@@ -5,19 +5,19 @@
 1. [Установка и обновление, пределы хода, датчики, чертёж и материалы](../SETUP.md)
 2. [Пример для Voron 2.4 R2 350 с BTT Eddy, настройка и проверка](../VORON.md)
 3. [Прогрев, адаптивная карта, история, фильтры и обслуживание](../AUTOMATION.md)
+4. [Выбор пластины и проверка Z без нагрева](../SETUP.md#plate-check)
+5. [Главная карта и локальный Tap](../SETUP.md#tap-map)
+6. [Калибровка Eddy](EDDY.md) · [Режимы датчиков и высоты](SENSORS.md)
+7. [KPM Lab](LAB.md) · [Studio](STUDIO.md) · [Звуки](SOUND.md)
+8. [Обновление](UPDATES.md) · [Веб-панель](WEB.md) · [Удаление](../UNINSTALL_RU.md) · [Публикация](RELEASE.md)
 
 Для ознакомления откройте kpm.html на компьютере. Подключение к контроллеру для этого не требуется. Макросы и настройки из примера Voron нужно сверить со своей машиной до запуска.
 
 ## Проверки и сборка
 
 ```bash
-python3 -B build_web.py
-KPM_WEB_TEST=1 python3 -B test_kpm.py
-node tests/ui.cjs
-node tests/profile.cjs
-node tests/appearance.cjs
-node tests/fans.cjs
-node tests/setup.cjs
+bash scripts/check.sh
+python3 scripts/package.py
 ```
 
 На принтере установщик запускает автономные тесты Python. Для сборки HTML и дополнительных тестов панели предназначены исходники web и тесты Node.js. Файлы tests/ANALYSIS_ONLY* использовать только в анализаторе, не печатать.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.3 · Beta
+
+- Align both help languages and setup guides with plate selection, local Tap map states, purge passes, station heights and end-of-print Z reset. No changes to machine behavior.
+
 ## 0.19.2 · Beta
 
 - Show the planned Tap point before contact, actual local coordinates after probing and the last preparation when idle. Label fallback, preview and configuration separately. No changes to motion or probing.

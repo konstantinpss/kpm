@@ -684,6 +684,10 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <div data-page id="help" hidden>
 <h1>Справка</h1>
 <section><h2>Установленная пластина</h2><p>Откройте «Печать → Материал и первый слой → База пластин». Для каждой пластины задайте ID, название, предел температуры стола, разрешение Tap, температуру касания Eddy и поправку Z. Сохраните KPM Lab. Вернитесь в «Печать», выберите установленную пластину и подтвердите выбор. В режиме «Авто» выбор снова зависит от файла, Studio и профиля по умолчанию.</p><p>Ручной выбор остаётся в kpm.json.lab после перезапуска и имеет приоритет над PLATE из файла, выбором Studio и поправкой сопла. При включённом Tap поправка пластины заменяет поправку материала, диапазона или общую. Температурная кривая KPM Lab применяется дополнительно, если включена. Без Tap поправка Z не применяется. Перед сменой ID или удалением выбранной пластины вернитесь в «Авто».</p></section>
+<section><h2>Проверка пластины без нагрева</h2><p>Подставьте свои температуры в KPM_Z_PREVIEW EXTRUDER=240 BED=90 MATERIAL=PETG. Проверьте PLATE и Z. Без BED предел стола не проверяется. В «Авто» приоритет у PLATE из файла, затем у Studio и профиля Lab. В этом режиме замена Z у сопла Studio может заменить весь результат.</p></section>
+<section><h2>Карта на главной странице</h2><p>Включите «Показать карту». Настройки и предпросмотр показывают расчёт. При запуске с адаптацией и локальным Eddy Tap сравните план с отметкой «факт» и строкой KPM: Tap XY actual. Центр берётся по габаритам всех слоёв без линии KPM. Возврат к штатной точке означает, что локальная привязка недоступна.</p></section>
+<section><h2>Продувка и завершение</h2><p>В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.</p></section>
+
 <section><h2>KPM Lab</h2><p>Проверьте файл в анализаторе и откройте симуляцию. Кнопка KPM Lab сохраняет только настройки лаборатории. Новые автоматические операции по умолчанию выключены.</p><button type="button" data-link="health">KPM Lab →</button></section>
 <section class="setupIntro">
 <div><h2>Первоначальная настройка</h2>
@@ -700,7 +704,7 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <article><strong>Подготовка принтера</strong><p>PRINT_START получает BED и EXTRUDER из слайсера. KPM анализирует задание, прогревает стол и сопло, выполняет хоуминг и выбранное выравнивание. Окно стабильности задаёт время, в течение которого разброс показаний каждого контролируемого датчика должен укладываться в допуск.</p></article>
 <article><strong>Щётка, корзина и маршрут</strong><p>Сторону станции и маршрут задают в «Геометрии». Направления отсчитываются от сопла. Задайте рабочую полосу щётки и зазор над препятствиями. В «Очистке сопла» выберите рисунок, скорость и число циклов. Предпросмотр не проверяет физические препятствия.</p></article>
 <article><strong>Cartographer и Beacon</strong><p>Сначала проверьте штатные Touch или Contact отдельно. Точка привязки должна совпадать с Klipper. KPM_TAP_TEST предназначен только для Eddy.</p></article>
-<article><strong>Два прохода перед печатью</strong><p>Оба прохода допускают 100 % температуры первого слоя. Для второго прохода 0 % означает температуру измерения. Перед касанием KPM ждёт охлаждения над корзиной.</p></article>
+<article><strong>Два прохода перед печатью</strong><p>Обе предочистки допускают 100 % температуры первого слоя. Для второй 0 % берёт базовую температуру второго прохода. Перед Eddy Tap сопло выходит на отдельную уставку над корзиной.</p></article>
 <article><strong>Низкий переход</strong><p>Z min разрешён только за столом. KPM_DRY_RUN остаётся на безопасной высоте. Зазор над корзиной и креплением щётки нужно проверить вручную.</p></article>
 <article><strong>Ноль Z и карта</strong><p>При Eddy Tap медиана трёх касаний задаёт ноль. Scan останавливается для измерений, Rapid Scan измеряет в движении. Адаптация учитывает модель, поля и линию продувки. Без подтверждённых границ используется штатная карта. Локальный Tap экспериментальный.</p></article>
 <article><strong>Материал и поправка</strong><p>В «Материалах» создайте профиль или температурный диапазон. В «Печати» выберите профиль вручную или включите автовыбор. При Tap положительная поправка поднимает сопло. Проверьте итог в калькуляторе первого слоя, особенно если у материала есть своя поправка.</p></article>
@@ -714,8 +718,8 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <li><strong>Проверьте конфигурацию без движения</strong><p>После сохранения проверьте ответы. Ожидаются успешная базовая проверка, правильные границы и свободный принтер. При ошибке исправьте настройки до движения.</p><code>KPM_CHECK</code><code>KPM_STATUS</code></li>
 <li><strong>Проверьте файл без печати</strong><p>Загрузите послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверьте станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включайте очистку в конце при неподтверждённом маршруте.</p></li>
 <li><strong>Выполните штатный хоуминг</strong><p>Проверьте свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используйте проверенную последовательность своего принтера. После выравнивания проверьте нулевые смещения и отсутствие активной карты.</p><code>BED_MESH_CLEAR</code><code>G28</code><code>QUAD_GANTRY_LEVEL</code><code>G28 Z</code><code>M400</code><code>GET_POSITION</code></li>
-<li><strong>Проверьте маршрут на высоте перехода</strong><p>Только на пустом столе. Следите за кабелем и зазорами по всей траектории. Для задней станции Voron проверьте сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.</p><code>KPM_DRY_RUN</code><code>M400</code><code>GET_POSITION</code></li>
-<li><strong>Проверьте высоту щётки</strong><p>Сначала измерьте высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяйте с небольшим уменьшением Z под наблюдением. Остановитесь до упора в основание щётки.</p><code>CLEAN_NOZZLE TEST_Z=5</code></li>
+<li><strong>Проверьте маршрут на безопасной высоте</strong><p>Только на пустом столе. Следите за кабелем и зазорами по всей траектории. Для задней станции Voron проверьте сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.</p><code>KPM_DRY_RUN</code><code>M400</code><code>GET_POSITION</code></li>
+<li><strong>Проверьте высоту щётки</strong><p>TEST_Z опускает сопло у начала щётки и пропускает низкий переход. Допустимая Z не ниже обеих рабочих высот и минимум на 2 мм ниже безопасной высоты над столом. Используйте Z5 только после измерения зазоров. Отдельно проверьте бортик и крепёж по пути от корзины.</p><code>CLEAN_NOZZLE TEST_Z=5</code></li>
 <li><strong>Проверьте горячую очистку</strong><p>После проверки высот убедитесь, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируйте температуру и отсутствие контакта с бортиком.</p><code>KPM_PREPARE</code></li>
 <li><strong>Проверьте Eddy Tap при необходимости</strong><p>Только после калибровки порога. Прогрейте стол, повторите штатный хоуминг и выравнивание. Проверьте чистоту сопла и пластины. Ожидаются три касания в штатной точке с разбросом в пределах допуска. Тест отключает нагреватели.</p><code>KPM_TAP_TEST</code></li>
 <li><strong>Напечатайте пробный первый слой</strong><p>Запустите маленькую модель по центру из файла при проверенных температурах. Следите за первым слоем. При чрезмерном прижатии остановите печать. Проверьте журнал, затем по одной включайте адаптацию, продувку и дополнительные функции.</p></li>
@@ -1025,13 +1029,11 @@ const translations={
   "При нагреве стола KPM берёт этот процент от температуры первого слоя из G-кода. Нижний предел 100 °C, верхний — температура второй очистки.": "While the bed heats, use this percentage of the first-layer nozzle temperature from G-code. Minimum 100 °C, capped at the second wipe temperature.",
   "Первая очистка перед печатью. При 260 °C и 70 % сопло нагреется до 182 °C. Минимум на 10 °C выше второй очистки, максимум 210 °C или температура печати, если она ниже.": "First wipe before printing. 70% of 260 °C gives 182 °C. At least 10 °C above the second wipe, capped at 210 °C or print temperature if lower.",
   "После выравнивания сопло дважды проходит по щётке. Сначала при температуре предочистки, затем при температуре Tap. При включённом Tap оба прохода обязательны.": "After leveling, wipe at pre-clean temperature and again at Tap temperature. Both are required with Tap.",
-  "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.": "After scanning, heat over the bucket to first-layer temperature and wipe before printing without an extra purge.",
   "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.": "Restore the previous end-of-print retraction over the bucket. If you already fed filament manually, run KPM_RESET_RETRACT.",
   "После очистки сопло трижды касается стола в опорной точке. Медиана задаёт Z0 до построения карты. Нужен SET_KINEMATIC_POSITION. Включайте только после калибровки порога Eddy и проверки KPM_TAP_TEST.": "Three nozzle contacts at the reference point set Z0 from their median before meshing. Requires SET_KINEMATIC_POSITION. Calibrate Eddy and verify KPM_TAP_TEST first.",
   "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.": "Rapid Scan samples in motion. Scan stops at each point. Both generate a mesh.",
   "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.": "Maximum spread of Tap samples. For 0.041 and 0.049 mm the spread is 0.008 mm.",
   "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.": "Additional attempts if spread exceeds tolerance. Each starts with cleaning. A contact detection failure stops the cycle immediately.",
-  "Применяется после Tap, если температура первого слоя не попала во включённый диапазон. Например, +0,020 мм поднимает сопло на 20 мкм. Отрицательная поправка приближает его к столу.": "After Tap, applied outside enabled first-layer ranges. +0.020 mm raises the nozzle 20 µm. Negative values lower it.",
   "Скорость движения по щётке в мм/с. Для проверки высоты командой CLEAN_NOZZLE TEST_Z=5 используется медленный проход со скоростью 5 мм/с.": "Brush speed in mm/s. CLEAN_NOZZLE TEST_Z=5 uses 5 mm/s.",
   "Общая температура второго прохода при завершении и подготовке. Материал может заменить её при старте.": "Second wipe temperature at start and end. Material profiles can override it at startup.",
   "Рисунок движения вдоль щётки. На боковой станции основное движение идёт по Y, на передней или задней по X.": "Side stations move along Y. Front and rear stations move along X.",
@@ -1099,7 +1101,6 @@ const translations={
   "Положение Y": "Y position",
   "Высота продувки Z": "Purge Z",
   "Высота перехода Z": "Bucket to brush Z",
-  "При нагреве сопло остаётся на высоте перехода или выше.": "When heating, the nozzle stays at travel height or higher.",
   "Начало X": "Start X",
   "Конец X": "End X",
   "Отступ с каждой стороны": "Inset on both ends",
@@ -1467,7 +1468,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.19.2": "Update the KPM Python module to 0.19.2 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.19.3": "Update the KPM Python module to 0.19.3 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1620,10 +1621,8 @@ const translations={
   "Загрузите послойный G-код с PRINT_START и PRINT_END в «Анализ G-кода». Проверьте станцию, границы модели и карту. Если размеры головы не заданы, блокировка спуска ожидаема. Не включайте очистку в конце при неподтверждённом маршруте.": "Load a layer-by-layer file with PRINT_START and PRINT_END in G-code analysis. Check station, job bounds and mesh. Missing toolhead dimensions should block descent. Keep end cleaning off for unverified routes.",
   "Выполните штатный хоуминг": "Run normal homing",
   "Проверьте свободный ход и штатный порядок своей машины. Пример ниже только для настроенного Voron с QGL. Для другого оборудования используйте проверенную последовательность своего принтера. После выравнивания проверьте нулевые смещения и отсутствие активной карты.": "Verify free travel and your normal procedure. Commands below are only for a configured Voron with QGL. Use your known sequence on other hardware. Verify zero offsets and no active mesh after leveling.",
-  "Проверьте маршрут на высоте перехода": "Check the route at travel height",
   "Только на пустом столе. Следите за кабелем и зазорами по всей траектории. Для задней станции Voron проверьте сначала движение по X, затем по Y. Сухой проход не подтверждает зазор внизу.": "Use an empty bed. Watch the cable and clearance throughout travel. For the rear Voron station verify X before Y. A dry run does not verify clearance at wipe height.",
   "Проверьте высоту щётки": "Check brush height",
-  "Сначала измерьте высоту препятствий. Пример Z5 допустим только при свободном пути на этой высоте, не ниже обеих рабочих высот и минимум на 2 мм ниже высоты перехода. Повторяйте с небольшим уменьшением Z под наблюдением. Остановитесь до упора в основание щётки.": "Measure obstacles first. Use Z5 only if clear, at or above both working heights and at least 2 mm below travel height. Reduce Z in small supervised steps. Stop before contact with the brush base.",
   "Проверьте горячую очистку": "Check heated cleaning",
   "После проверки высот убедитесь, что температуры подходят пластику и щётке. Команда нагревает сопло и выполняет два прохода. При завершении нагреватели отключаются. Контролируйте температуру и отсутствие контакта с бортиком.": "After clearance checks, verify temperatures suit the material and brush. This command heats and wipes twice. Heaters turn off afterwards. Monitor temperatures and rim clearance.",
   "Проверьте Eddy Tap при необходимости": "Test Eddy Tap if used",
@@ -1632,8 +1631,6 @@ const translations={
   "Запустите маленькую модель по центру из файла при проверенных температурах. Следите за первым слоем. При чрезмерном прижатии остановите печать. Проверьте журнал, затем по одной включайте адаптацию, продувку и дополнительные функции.": "Print a small centered model from a file at verified temperatures. Watch the first layer. Stop if the nozzle presses too hard. Review History and enable adaptive meshing, purge and other options one at a time.",
   "Проверьте завершение отдельно": "Test end cleaning separately",
   "После измерения головы и балки проверьте в анализаторе центральную модель и модель в зоне спуска. Для пересечения ожидается блокировка. Только после этого разрешите очистку на проверенной небольшой детали. Наблюдайте за подъёмом, парковкой, обеими протирками и отключением нагрева.": "Measure the head and beam. Analyze a centered model and one intersecting the descent area. The latter must block cleaning. Only then enable cleaning on a verified small print. Watch lift, parking, both wipes and heater shutdown.",
-  "Первый проход. 100 % — температура первого слоя. Минимум на 10 °C выше температуры измерения, максимум — температура печати.": "First wipe. 100% uses the first layer temperature. At least 10 °C above the probing target, capped at print temperature.",
-  "0 % — температура измерения из профиля. 100 % — температура печати. После протирки сопло остынет над корзиной до температуры измерения.": "0% uses the profile probing temperature. 100% uses the print temperature. After wiping the nozzle cools over the bucket before probing.",
   "Eddy использует три касания и медиану. Cartographer Touch и Beacon Contact сами устанавливают ноль. Сначала откалибруйте датчик.": "Eddy uses the median of three taps. Cartographer Touch and Beacon Contact set their own zero. Calibrate the sensor first.",
   "Высота безопасного перемещения над столом. Оставьте запас над бортиком и крепежом.": "Travel height over the bed. Allow clearance above brackets and rims.",
   "Только от корзины до щётки. Нижняя граница — Z min принтера. Проверьте зазор над бортиком вручную. Низкий переход выполняется только за краем стола.": "Bucket to brush only. Lower bound is the printer Z minimum. Check rim clearance manually. Low travel requires an off-bed station.",
@@ -1652,7 +1649,6 @@ const translations={
   "Отключите касание для этого датчика.": "Disable contact for this sensor.",
   "Cartographer Touch · задайте до 147 °C.": "Cartographer Touch · set at most 147 °C.",
   "Низкий переход разрешён только за столом.": "Low travel requires an off-bed station.",
-  "Преднагрев до G28 ограничен температурой измерения. Проценты двух предочисток задаются отдельно.": "Preheat before G28 is capped at probing temperature. Wipe percentages are independent.",
   "Две протирки после выравнивания. Для касания нужны обе. Проверьте допустимую температуру щётки.": "Two wipes after leveling. Both are required for nozzle contact. Check the temperature rating of the brush.",
   "Температура перед измерением и второго прохода при завершении. На старте профиль материала может менять температуру измерения.": "Probing target and final cooldown wipe temperature. A material profile may override the target at start.",
   "Датчик откалиброван, касание и поправка Z проверены для этого датчика?": "Is this sensor calibrated and are contact and Z trim verified?",
@@ -1661,13 +1657,11 @@ const translations={
   "Измерение Z и вторая очистка в конце": "Probing and second cooldown wipe",
   "Нужны откалиброванный датчик и чистое сопло. Привязка должна совпадать с Klipper. Для первого теста оставьте Tap выключенным.": "Use a calibrated sensor and clean nozzle. Match the reference to Klipper. Leave contact off for the first test.",
   "Два прохода перед печатью": "Two pre-print wipes",
-  "Оба прохода допускают 100 % температуры первого слоя. Для второго прохода 0 % означает температуру измерения. Перед касанием KPM ждёт охлаждения над корзиной.": "Both wipes allow 100% of first layer temperature. For wipe two, 0% selects probing temperature. KPM waits over the bucket for cooling before contact.",
   "Cartographer и Beacon": "Cartographer and Beacon",
   "Сначала проверьте штатные Touch или Contact отдельно. Точка привязки должна совпадать с Klipper. KPM_TAP_TEST предназначен только для Eddy.": "Check native Touch or Contact separately first. Match the Klipper reference. KPM_TAP_TEST is for Eddy only.",
   "Низкий переход": "Low transfer",
   "Z min разрешён только за столом. KPM_DRY_RUN остаётся на безопасной высоте. Зазор над корзиной и креплением щётки нужно проверить вручную.": "Z minimum is allowed only off the bed. KPM_DRY_RUN stays at safe height. Check bucket and brush mount clearance manually.",
   "Температура Eddy Tap": "Eddy Tap temperature",
-  "Температура сопла при касании Eddy. Профиль материала имеет приоритет. Не влияет на температуру завершения.": "Nozzle temperature for Eddy contact. Material profiles take priority. End temperatures stay unchanged.",
   "Температура касания, °C": "Contact temperature, °C",
   "Внимание! Eddy Tap выше 180 °C может повредить PEI. Подтекание пластика может исказить ноль Z. Проверьте поправку Z.": "Warning! Eddy Tap above 180 °C may damage PEI. Nozzle ooze can affect Z zero. Verify your Z trim.",
   "Сохранить настройки?": "Save settings?",
@@ -1770,7 +1764,23 @@ const translations={
   "запрошено": "requested",
   "Неизвестная пластина": "Unknown build plate",
   "Проверьте ID в KPM Lab → Пластины.": "Check the ID in KPM Lab → Plates.",
-  "запрещает Tap. Отключите Tap или проверьте профиль пластины.": "disallows Tap. Disable Tap or check the plate profile."
+  "запрещает Tap. Отключите Tap или проверьте профиль пластины.": "disallows Tap. Disable Tap or check the plate profile.",
+  "Преднагрев ограничен базовой температурой второй предочистки. Уставка Eddy Tap задаётся отдельно.": "The second wipe base temperature caps preheat. Eddy Tap has a separate target.",
+  "0 % берёт базовую температуру второго прохода. 100 % берёт температуру первого слоя. Перед Eddy Tap сопло выходит на температуру касания над корзиной.": "0% uses the second wipe base temperature. 100% uses the first layer target. The nozzle reaches the Eddy Tap target over the bucket.",
+  "Первый проход выполняется минимум на 10 °C выше базовой температуры второго прохода, максимум при температуре первого слоя.": "The first wipe runs at least 10 °C above the second wipe base and at most at the first layer target.",
+  "Протирка при температуре первого слоя. Обязательна для предподачи перед линией и для продувки в корзину.": "Wipe at the first layer temperature. Required for line priming and bucket purging.",
+  "Температуру касания Eddy задаёт выбранная пластина, затем профиль материала или общая настройка. Выше 180 °C появляется предупреждение.": "The selected plate takes priority for Eddy contact temperature, followed by the material profile and general setting. A warning appears above 180 °C.",
+  "Положительная поправка поднимает сопло. При включённом касании диапазон, материал, пластина или сопло Studio могут заменить это значение. Проверьте KPM_Z_PREVIEW.": "Positive trim raises the nozzle. With contact enabled, a range, material, plate or Studio nozzle can override this value. Check KPM_Z_PREVIEW.",
+  "Раздельно проверьте безопасную высоту, высоту продувки и переход от корзины до щётки.": "Check travel clearance, purge height and the bucket-to-brush crossing separately.",
+  "Проверьте маршрут на безопасной высоте": "Check travel at safe clearance",
+  "TEST_Z опускает сопло у начала щётки и пропускает низкий переход. Допустимая Z не ниже обеих рабочих высот и минимум на 2 мм ниже безопасной высоты над столом. Используйте Z5 только после измерения зазоров. Отдельно проверьте бортик и крепёж по пути от корзины.": "TEST_Z lowers at the brush and skips the low crossing. Use a Z at or above both working heights and at least 2 mm below safe travel clearance. Only use Z5 after measuring gaps. Check the rim and mounts along the crossing separately.",
+  "Обе предочистки допускают 100 % температуры первого слоя. Для второй 0 % берёт базовую температуру второго прохода. Перед Eddy Tap сопло выходит на отдельную уставку над корзиной.": "Both wipes allow 100% of the first layer target. For wipe two, 0% uses its base temperature. The nozzle reaches the separate Eddy Tap target over the bucket.",
+  "Проверка пластины без нагрева": "Check a plate without heating",
+  "Подставьте свои температуры в KPM_Z_PREVIEW EXTRUDER=240 BED=90 MATERIAL=PETG. Проверьте PLATE и Z. Без BED предел стола не проверяется. В «Авто» приоритет у PLATE из файла, затем у Studio и профиля Lab. В этом режиме замена Z у сопла Studio может заменить весь результат.": "Use your own targets in KPM_Z_PREVIEW EXTRUDER=240 BED=90 MATERIAL=PETG. Check PLATE and Z. BED is required to check the bed limit. Auto uses file PLATE, then Studio, then the Lab default. In Auto a Studio nozzle override can replace the final trim.",
+  "Карта на главной странице": "Home map",
+  "Включите «Показать карту». Настройки и предпросмотр показывают расчёт. При запуске с адаптацией и локальным Eddy Tap сравните план с отметкой «факт» и строкой KPM: Tap XY actual. Центр берётся по габаритам всех слоёв без линии KPM. Возврат к штатной точке означает, что локальная привязка недоступна.": "Enable Show map. Configured and preview points are estimates. With adaptive meshing and local Eddy Tap, compare the plan with the actual marker and KPM: Tap XY actual. The center uses all layers excluding the KPM line. Fallback means local referencing was unavailable.",
+  "Продувка и завершение": "Priming and print end",
+  "В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.": "In Print, select 1–3 passes. Set priming to 0 mm to disable it. If the set does not fit, all passes and priming are skipped. Call PRINT_END before turning off heat. A paired end clears temporary Z including live adjustments even without cleaning."
 }
 ;
 const rxKeys=Object.keys(translations).sort((a,b)=>b.length-a.length)
@@ -1862,19 +1872,19 @@ function appearance(){
 appearance();
 
 const tips={
- "warm_pct": "Преднагрев до G28 ограничен температурой измерения. Проценты двух предочисток задаются отдельно.",
- "clean2_pct": "0 % — температура измерения из профиля. 100 % — температура печати. После протирки сопло остынет над корзиной до температуры измерения.",
+ "warm_pct": "Преднагрев ограничен базовой температурой второй предочистки. Уставка Eddy Tap задаётся отдельно.",
+ "clean2_pct": "0 % берёт базовую температуру второго прохода. 100 % берёт температуру первого слоя. Перед Eddy Tap сопло выходит на температуру касания над корзиной.",
  "station_z": "Только от корзины до щётки. Нижняя граница — Z min принтера. Проверьте зазор над бортиком вручную. Низкий переход выполняется только за краем стола.",
- "clean_pct": "Первый проход. 100 % — температура первого слоя. Минимум на 10 °C выше температуры измерения, максимум — температура печати.",
+ "clean_pct": "Первый проход выполняется минимум на 10 °C выше базовой температуры второго прохода, максимум при температуре первого слоя.",
  "double": "Две протирки после выравнивания. Для касания нужны обе. Проверьте допустимую температуру щётки.",
- "hotwipe": "После сканирования сопло нагреется над корзиной до температуры первого слоя и пройдёт по щётке перед печатью. Дополнительной продувки нет.",
+ "hotwipe": "Протирка при температуре первого слоя. Обязательна для предподачи перед линией и для продувки в корзину.",
  "recover": "Над корзиной KPM вернёт столько прутка, сколько втянул в конце предыдущей печати. Если пруток уже подан вручную, выполните KPM_RESET_RETRACT.",
- "eddy_temp": "Температура сопла при касании Eddy. Профиль материала имеет приоритет. Не влияет на температуру завершения.",
+ "eddy_temp": "Температуру касания Eddy задаёт выбранная пластина, затем профиль материала или общая настройка. Выше 180 °C появляется предупреждение.",
  "tap": "Eddy использует три касания и медиану. Cartographer Touch и Beacon Contact сами устанавливают ноль. Сначала откалибруйте датчик.",
  "rapid": "При Rapid Scan катушка Eddy измеряет поверхность в движении. При обычном Scan головка останавливается в точках измерения. Карта строится в обоих режимах.",
  "tolerance": "Максимальная разница между самым высоким и низким результатами серии Tap. Например, для 0,041 и 0,049 мм разброс равен 0,008 мм.",
  "retries": "Сколько дополнительных серий разрешено при превышении допуска. Перед каждой KPM повторяет очистку. При ошибке обнаружения контакта цикл сразу прерывается.",
- "trim": "Применяется после Tap, если температура первого слоя не попала во включённый диапазон. Например, +0,020 мм поднимает сопло на 20 мкм. Отрицательная поправка приближает его к столу.",
+ "trim": "Положительная поправка поднимает сопло. При включённом касании диапазон, материал, пластина или сопло Studio могут заменить это значение. Проверьте KPM_Z_PREVIEW.",
  "speed": "Скорость движения по щётке в мм/с. Для проверки высоты командой CLEAN_NOZZLE TEST_Z=5 используется медленный проход со скоростью 5 мм/с.",
  "second": "Базовая температура второго прохода и охлаждения. У Cartographer и Beacon также задаёт температуру касания.",
  "pattern": "Рисунок движения вдоль щётки. На боковой станции основное движение идёт по Y, на передней или задней по X.",
@@ -1982,7 +1992,7 @@ const blocks=[
 ['bz','Высота продувки Z',.5,-1000,20,.001,'мм'],
 ['station_z','Высота перехода Z',15,-1000,50,.001,'мм'],
 ['clearance','Безопасная высота над столом',15,5,50,.1,'мм']],
-'При нагреве сопло остаётся на высоте перехода или выше.'],
+'Раздельно проверьте безопасную высоту, высоту продувки и переход от корзины до щётки.'],
 ['Щётка',[
 ['left','Начало X',80,0,400,.1,'мм'],
 ['right','Конец X',118,0,400,.1,'мм'],
@@ -3086,9 +3096,9 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.19.2');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.19.3');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
  mapJob=s.print_stats||{};
@@ -3127,7 +3137,7 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.19.2');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.19.3');
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&(!orig.settings.tap||v.sensor!==orig.settings.sensor)&&!uiConfirm('Датчик откалиброван, касание и поправка Z проверены для этого датчика?'))return;

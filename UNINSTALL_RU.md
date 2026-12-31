@@ -1,6 +1,6 @@
 # Удаление KPM
 
-Если подключали меню Studio, уберите [include kpm_menu.cfg] из printer.cfg до удаления. Файлы kpm.json.studio* сохраняются. Снимки удаляются через очистку данных сайта в браузере.
+Если подключали меню Studio, уберите [include kpm_menu.cfg] из printer.cfg до удаления. Файлы kpm.json.studio* сохраняются. Очистка данных сайта удаляет снимки и может сбросить настройки других панелей на том же адресе. Сначала экспортируйте локальные настройки.
 
 Если подключали отдельный маршрут Nginx, [отключите его до удаления файлов](docs/WEB.md).
 
@@ -29,7 +29,7 @@ bash uninstall.sh
 5. Проверьте найденные ссылки в активных файлах. Поиск также может показать комментарии и старые копии.
 
 ```bash
-grep -rniE 'print_manager|KPM_|update_manager[[:space:]]+kpm|kpm_print' \
+grep -rniE 'print_manager|KPM_|update_manager[[:space:]]+kpm|kpm_print|kpm_menu|CLEAN_NOZZLE' \
   --include='*.cfg' --include='*.conf' ~/printer_data/config
 ```
 

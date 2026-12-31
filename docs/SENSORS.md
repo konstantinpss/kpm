@@ -21,13 +21,13 @@
 
 ## Очистка
 
-В «Подготовке» задайте проценты температуры первого слоя. Первая очистка допускает 40–100 %, нижняя граница уставки равна температуре измерения плюс 10 °C. Для второй 0 % сохраняет температуру измерения из профиля. При 1–100 % нижняя граница равна температуре измерения. Ни один проход не превышает температуру печати. Ограничение первого прохода в 210 °C снято. До первой печати проверьте старые профили и термостойкость щётки. Например, для 320 °C при 70 % теперь получается 224 °C.
+В «Подготовке» задайте проценты температуры первого слоя. Первая очистка допускает 40–100 %, нижняя граница уставки равна базовой температуре второго прохода (second) плюс 10 °C. Для второй 0 % сохраняет базовую температуру второго прохода. При 1–100 % это нижняя граница. Уставка Eddy Tap задаётся отдельно. Выбранная пластина определяет температуру касания поверх профиля материала. Ни один проход не превышает температуру печати. Ограничение первого прохода в 210 °C снято. До первой печати проверьте старые профили и термостойкость щётки. Например, для 320 °C при 70 % теперь получается 224 °C.
 
 При 100 % для обоих проходов и EXTRUDER=262 оба выполняются при 262 °C. Затем KPM ждёт охлаждения над корзиной до температуры измерения. Убедитесь, что после охлаждения на сопле нет капли. Для касания нужна чистая поверхность. Преднагрев до G28 и очистка при завершении имеют отдельные настройки.
 
 В «Геометрии» высота перехода Z задаёт путь от корзины до начала щётки. При снижении относительно безопасной высоты сопло опускается только после прибытия к корзине, пересекает промежуток со скоростью до 20 мм/с и в начале щётки переходит на рабочую Z. После прохода сопло поднимается. Обратный путь к корзине и поездки над столом остаются высокими. Старые профили получают высоту перехода из прежней настройки. Высота продувки задаётся отдельно.
 
-Нижняя граница берётся из оси Z. Значения ниже безопасной высоты перехода разрешены только на вынесенной за край станции. Проверьте бортик, крепёж, зажимы и зазор по всему пути. Карта может изменить физическую высоту и привести к выходу за пределы хода. KPM не отключает ограничения Klipper. KPM_DRY_RUN остаётся высоким и не подтверждает зазор внизу. На пустом столе начните с прежней безопасной высоты и снижайте постепенно после измерений. Для проверки реального пути без подачи используйте CLEAN_NOZZLE WIPE=1 SPEED=5 только после проверки зазоров и хоуминга.
+Нижняя граница берётся из оси Z. Значения ниже безопасной высоты над столом разрешены только на вынесенной за край станции. Проверьте бортик, крепёж, зажимы и зазор по всему пути. Карта может изменить физическую высоту и привести к выходу за пределы хода. KPM не отключает ограничения Klipper. KPM_DRY_RUN остаётся высоким. CLEAN_NOZZLE TEST_Z опускается только в начале щётки. Обе проверки пропускают низкий переход от корзины. На пустом столе начните с прежней безопасной высоты и снижайте постепенно после измерений. Для проверки реального пути без подачи используйте CLEAN_NOZZLE WIPE=1 SPEED=5 только после проверки зазоров и хоуминга.
 
 ## English
 
@@ -37,9 +37,9 @@ Use a calibrated native driver and a clean nozzle. In Printer select the sensor 
 
 Cartographer needs the current [cartographer] plugin with scan homing and calibrated Touch. Set probing and material targets to 147 °C or less to stay below 150 °C within tolerance. Beacon needs a valid proximity model, its own home_xy_position matching the mesh reference, and a probing target plus 2 °C below its contact limit. KPM uses contact homing without replacing the model. Legacy [scanner] and G28 overrides are unsupported for native contact.
 
-Both wipe targets allow 100% of the first layer temperature. Wipe two defaults to 0% to use the probing target. Verify brush ratings and old profiles because the 210 °C cap was removed. Cooldown before probing takes place over the bucket. Verify that no ooze remains. End temperatures and preheat remain separate.
+Both wipe targets allow 100% of the first layer temperature. Wipe two defaults to 0% and uses the second wipe base temperature. This base also caps preheat and sets the first wipe minimum 10 °C higher. The selected plate overrides the material’s Eddy contact temperature. Verify brush ratings and old profiles because the 210 °C cap was removed. Cooldown before probing takes place over the bucket. Verify that no ooze remains. End temperatures and preheat remain separate.
 
-Bucket-to-brush Z and purge Z can reach the machine Z minimum off the bed. The return and bed travel retain safe clearance. Inspect the rim, mounts and mesh effects. The high dry run does not verify low clearance. Start high with an empty bed and lower only after checking the entire path.
+Bucket-to-brush Z and purge Z can reach the machine Z minimum off the bed. The return and bed travel retain safe clearance. Inspect the rim, mounts and mesh effects. Neither KPM_DRY_RUN nor CLEAN_NOZZLE TEST_Z verifies the low crossing. TEST_Z lowers at the brush. Start high with an empty bed and lower only after checking the entire path.
 
 ## Документация драйверов · Driver references
 

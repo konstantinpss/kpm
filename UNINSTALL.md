@@ -1,6 +1,6 @@
 # Removing KPM
 
-Remove [include kpm_menu.cfg] before uninstalling the optional Studio menu. The installer preserves kpm.json.studio* files. Clear site data in your browser to delete camera frames.
+Remove [include kpm_menu.cfg] before uninstalling the optional Studio menu. The installer preserves kpm.json.studio* files. Clearing site data also deletes local camera frames and may reset other interfaces on this origin. Export local settings first.
 
 Before removing files, [remove the optional nginx route](docs/WEB.md).
 
@@ -21,7 +21,7 @@ The default command only previews changes. Stop on unknown files or links. Compa
 4. Remove only [update_manager kpm] or its include from Moonraker. Keep the shared update manager and other integrations. Inspect matches in active files, including macro references.
 
 ```bash
-grep -rniE 'print_manager|KPM_|update_manager[[:space:]]+kpm|kpm_print' \
+grep -rniE 'print_manager|KPM_|update_manager[[:space:]]+kpm|kpm_print|kpm_menu|CLEAN_NOZZLE' \
   --include='*.cfg' --include='*.conf' ~/printer_data/config
 ```
 

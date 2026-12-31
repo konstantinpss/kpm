@@ -10,6 +10,12 @@
 
 Команды выполняйте на хосте принтера от пользователя Klipper. Для обновлений через Mainsail нужны Git, Bash и Python 3.10 или новее. В примерах используются каталоги `~/klipper`, `~/printer_data` и `~/mainsail`.
 
+### Перед обновлением
+
+Для принтера используйте полный архив релиза или клон. Архив с пометкой GitHub содержит только изменённые файлы для репозитория. Сохраните каталог конфигурации целиком. Если settings_path переопределён, скопируйте также основной файл и все соседние файлы с тем же именем и суффиксами. Экспорт профиля не заменяет эту копию.
+
+После обновления перезапустите Klipper и обновите панель через Ctrl+F5. Сверьте KPM_STATUS с VERSION и проверьте выбранную пластину через [предпросмотр Z](../SETUP.md#plate-check).
+
 ### Переход на обновления через Mainsail
 
 1. Завершите печать и фильтрацию, выключите нагрев и дождитесь остывания. Сохраните профиль и всю конфигурацию. Оставьте старый каталог ~/KPM на месте. Если ~/KPM-git уже существует, проверьте его origin и состояние вместо повторного клонирования.
@@ -47,6 +53,8 @@ sudo systemctl restart moonraker
 На остывшем принтере после резервного копирования распакуйте новый архив в отдельный каталог. В этом каталоге выполните `UPDATE_KPM=1 bash install.sh --dry-run`. Проверьте план и выполните `UPDATE_KPM=1 bash install.sh`. При переходе с символьных ссылок на копии уберите секцию `[update_manager kpm]` из `moonraker.conf` и перезапустите Moonraker. Перезапустите Klipper и обновите страницу панели.
 
 ## English
+
+Install from a clone or a full release archive. A GitHub-only patch archive is incomplete. Back up the entire configuration, including a custom settings_path and its companion files. After updating, restart Klipper, hard-refresh the panel, compare KPM_STATUS with VERSION and verify the installed plate using KPM_Z_PREVIEW with BED.
 
 [KPM is public on GitHub](https://github.com/konstantinpss/kpm). Cloning over HTTPS and fetching updates through Moonraker require no GitHub account, token or SSH key. The printer host needs HTTPS access to GitHub. For an offline host, download a [release ZIP](https://github.com/konstantinpss/kpm/releases) on another computer and transfer it to the printer.
 
