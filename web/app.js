@@ -164,7 +164,7 @@ const layout=[
  ['grid','Определение нуля Z',['tap','eddy_temp','tolerance','retries'],'Eddy Tap · Cartographer Touch · Beacon Contact. Для Cartographer задайте до 147 °C в профиле и для измерения.'],
  ['grid','Карта стола',['rapid','adaptive','border','pitch','grid_min','grid_max','local_tap'],'Адаптивная карта включает точку привязки Tap. Без подтверждённых границ используется полная карта.'],
  ['grid','Контроль измерений',['guard','span_max','spike_max','drift_max'],'Подозрительная карта проверяется повторно. Отклонение Tap от истории вызывает предупреждение.'],
- ['printFields','Материал и первый слой',['material','trim'],'Приоритет поправок Z при Tap — профиль материала, затем диапазон температуры, затем базовая поправка.'],
+ ['printFields','Материал и первый слой',['material','trim'],'При Tap поправка пластины заменяет поправку материала, диапазона или базовую. Выбор сохраняется отдельно после подтверждения.'],
  ['printFields','Фильтры и вытяжка',['air','base_nevermore','base_evenmore','base_exhaust'],'Обороты общего профиля для fan_generic. Значение −1 оставляет управление Klipper. Обороты PLA, PETG и ABS задаются в «Материалах».'],
  ['printFields','Способ продувки',['line_mode','line_bucket_e'],'Подача в корзину применяется только в режиме «В корзину». Для него нужна горячая протирка.'],
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist','line_prime','line_passes','line_log'],'Если места в пределах карты нет, линия пропускается.'],
@@ -248,6 +248,14 @@ for(const [dest,title,keys,note] of layout){
  if(/^z[1-5]_/.test(id))label.hidden=true;
  label.innerHTML='<span class="caption"><label for="'+id+'">'+title+(hint?'<small>'+hint+'</small>':'')+'</label><button type="button" class="help" aria-describedby="hint-'+id+'"></button><span class="sr" id="hint-'+id+'">'+tips[id]+'</span></span>'+(choices[id]?'<select id="'+id+'" type="select">'+choices[id].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select>':id==='pattern'?'<select id="pattern"><option value="0">Зигзаг</option><option value="1">Линейная</option><option value="2">Круги</option><option value="3">Волна</option></select>':typeof v==='boolean'?'<input id="'+id+'" type="checkbox">':'<span class="field"><input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"><span class="unit">'+u+'</span></span>');
  bindHelp(label,id,title);const input=label.querySelector(choices[id]||id==='pattern'?'select':'input');input.disabled=true;input.setAttribute('aria-describedby','hint-'+id);s.append(label)}
+ if(keys.includes('trim')&&typeof document.createElementNS==='function'){
+  const group=document.createElement('div');group.className='plateChoice';
+  group.innerHTML='<label for="platePick">Установленная пластина</label><select id="platePick" disabled></select><p class="hint" id="plateInfo"></p><output id="plateZ" aria-live="polite"></output><button type="button" id="plateLibrary">База пластин</button>';
+  s.append(group);
+  group.querySelector('select').oninput=e=>e.stopPropagation();
+  group.querySelector('select').onchange=choosePlate;
+  group.querySelector('button').onclick=()=>{go('health');labPanel?.plates()}
+ }
  if(keys.includes('z1_on')){
   s.className='bands';
   const panel=document.createElement('div');panel.className='bandTest';
@@ -282,7 +290,7 @@ function bandPreview(){
   if(!Number.isFinite(hot)||hot<180||hot>500)throw Error('Введите температуру 180–500 °C.');
   verifyBook(library,v);
   const pick=selectedProfile(v,hot,result);
-  $('zResult').textContent=v.tap?pick.name+' · Z '+(pick.mm>0?'+':'')+pick.mm.toFixed(3).replace('.',',')+' мм':'Касание выключено · поправка не применяется';
+  $('zResult').textContent=pick.issue||(v.tap?pick.name+' · Z '+(pick.mm>0?'+':'')+pick.mm.toFixed(3).replace('.',',')+' мм':'Касание выключено · поправка не применяется');
   if(library.mode===1&&!result)$('zResult').textContent+=' · без файла'
  }catch(e){$('zResult').textContent=e.message}
 }
@@ -509,7 +517,7 @@ function highEddy(v,book){
 }
 function preview(){
  bandPreview();showLog();
- const n=readField,h=live?.source||260,sel=selectedProfile({tap:n('tap'),trim:n('trim')},h,result),profileTap=sel.item&&!sel.item.simple?sel.item.tap:null,t=profileTap!=null&&profileTap<=160?profileTap:n('second'),contact=!n('sensor')&&n('tap')?(profileTap??n('eddy_temp')):t,w=Math.round(h*n('warm_pct')/100),c=Math.round(h*n('clean_pct')/100);
+ const n=readField,h=live?.source||260,sel=selectedProfile({tap:n('tap'),trim:n('trim'),sensor:n('sensor'),eddy_temp:n('eddy_temp')},h,result),profileTap=sel.item&&!sel.item.simple?sel.item.tap:null,t=profileTap!=null&&profileTap<=160?profileTap:n('second'),contact=!n('sensor')&&n('tap')?(sel.temp??profileTap??n('eddy_temp')):t,w=Math.round(h*n('warm_pct')/100),c=Math.round(h*n('clean_pct')/100);
  const warning=$('eddyHeatWarning');
  if(warning){
   warning.hidden=!!n('sensor')||!(n('eddy_temp')>180||contact>180);
@@ -517,8 +525,9 @@ function preview(){
  }
  drawPlan(n);drawBrush(n);nextStep();drawMachine();renderBedMap();
  $('summary').textContent=choices.sensor[n('sensor')]+' · '+choices.level[n('level')]+(n('sensor')?(n('tap')?(n('sensor')===1?' · Touch':' · Contact'):''):' · '+(n('tap')?'Tap → ':'')+(n('rapid')?'Rapid Scan':'Scan'));
+ showPlates(h,sel);
  const name=sel.name;
- $('pickNote').textContent='Пример для '+h+' °C · '+name+' · Z '+sel.mm.toFixed(3)+' мм';
+ $('pickNote').textContent=sel.issue||'Пример для '+h+' °C · '+name+' · Z '+sel.mm.toFixed(3)+' мм';
  $('printSummary').textContent='Профиль · '+name+' · '+($('air').checked?'Управление фильтрами включено':'Фильтры под управлением принтера');
  $('lineSummary').textContent='Продувка · '+(choices.line_mode[n('line_mode')]||'Выключена');
  $('endSummary').textContent='Ретракт '+n('retract')+' мм · '+($('finish').checked?'Очистка '+(n('end_hot')?'при температуре печати':n('first')+' °C')+' → '+n('end_second')+' °C':'Очистка выключена');
@@ -571,9 +580,9 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.18.0');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(p.version!=='0.18.0'&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.19.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
  mapJob=s.print_stats||{};
@@ -612,7 +621,7 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(live.version!=='0.18.0'&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.18.0');
+ if(!['0.18.0','0.19.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.19.0');
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&(!orig.settings.tap||v.sensor!==orig.settings.sensor)&&!uiConfirm('Датчик откалиброван, касание и поправка Z проверены для этого датчика?'))return;
@@ -636,6 +645,7 @@ function go(id){
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
  mapHome=id==="home";renderBedMap();
+ if(id==="printing"&&orig)preview();
  profileFooter();workshop?.page(id);sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
  window.scrollTo(0,0)
 }

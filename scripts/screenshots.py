@@ -50,5 +50,17 @@ with sync_playwright() as pw:
     page.click('#bedToggle')
     page.reload()
     assert page.is_hidden('#bedPanel')
+    page.evaluate("""() => {
+        localStorage.setItem('kpm.lab',JSON.stringify({plate:'',plates:[
+          {id:'P1',name:'PEI',tap:true,trim:.135,temp:150,max:110},
+          {id:'P2',name:'Smooth',tap:true,trim:.055,temp:150,max:100}]}))
+    }""")
+    page.click('button[data-tab="printing"]')
+    page.on('dialog',lambda dialog:dialog.accept())
+    page.select_option('#platePick','P2')
+    page.wait_for_function("localStorage.getItem('kpm.plate')==='P2'")
+    page.reload()
+    page.click('button[data-tab="printing"]')
+    assert page.input_value('#platePick')=='P2'
     browser.close()
     if errors:raise RuntimeError(errors)

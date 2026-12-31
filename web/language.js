@@ -30,7 +30,7 @@ function localizeTree(el){
  if(el.closest?.('#lighting,#health,#sound')||el.parentElement?.closest?.('#lighting,#health,#sound'))return;
  if(el.nodeType===3){
   const par=el.parentElement;
-  if(par?.tagName==='OPTION'&&((par.parentElement?.id==='remoteFile'&&par.value)||
+  if(par?.tagName==='OPTION'&&((['remoteFile','platePick'].includes(par.parentElement?.id)&&par.value)||
      (par.parentElement?.id==='pick'&&+par.value>=2)||
      (par.parentElement?.id.startsWith('fan_')&&par.value===el.data)))return;
   localizeField(el,'data');return

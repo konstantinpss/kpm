@@ -615,7 +615,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.18.0": "Update the KPM Python module to 0.18.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.19.0": "Update the KPM Python module to 0.19.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -907,5 +907,10 @@
   "Вид сверху": "Top view",
   "Отдалить": "Zoom out",
   "Приблизить": "Zoom in",
-  "Весь стол": "Fit bed"
+  "Весь стол": "Fit bed",
+  "Установленная пластина": "Installed plate",
+  "База пластин": "Plate library",
+  "При Tap поправка пластины заменяет поправку материала, диапазона или базовую. Выбор сохраняется отдельно после подтверждения.": "With Tap, plate trim replaces material, range or base trim. Selection is saved separately after confirmation.",
+  "Откройте «Печать → Материал и первый слой → База пластин». Для каждой пластины задайте ID, название, предел температуры стола, разрешение Tap, температуру касания Eddy и поправку Z. Сохраните KPM Lab. Вернитесь в «Печать», выберите установленную пластину и подтвердите выбор. В режиме «Авто» выбор снова зависит от файла, Studio и профиля по умолчанию.": "Open Print → Material and first layer → Plate library. Enter the ID, name, bed limit, Tap permission, Eddy contact temperature and Z trim for each plate. Save KPM Lab. Return to Print, select the installed plate and confirm. Auto restores selection by file, Studio and default profile.",
+  "Ручной выбор остаётся в kpm.json.lab после перезапуска и имеет приоритет над PLATE из файла, выбором Studio и поправкой сопла. При включённом Tap поправка пластины заменяет поправку материала, диапазона или общую. Температурная кривая KPM Lab применяется дополнительно, если включена. Без Tap поправка Z не применяется. Перед сменой ID или удалением выбранной пластины вернитесь в «Авто».": "The manual selection persists in kpm.json.lab and overrides file PLATE, Studio selection and nozzle trim. With Tap, plate trim replaces the material, range or base trim. The optional KPM Lab thermal curve still applies. No Z trim is applied without Tap. Return to Auto before deleting or changing the selected plate ID."
 }

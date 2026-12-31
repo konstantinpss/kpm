@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0 · Beta
+
+- Choose a persistent build plate in Print → Material and first layer using the existing KPM Lab catalog.
+- A manual selection takes precedence over slicer PLATE, Studio plate and nozzle overrides. Auto restores the previous behavior.
+- Show the calculated Z trim, plate limits and Tap settings. Reject unavailable IDs, stale writes and changes during a job.
+
 ## 0.18.0 · Beta
 
 - Add a collapsible home map with current job or analysis preview, object polygons, first-layer outer walls and a labelled bounds fallback.

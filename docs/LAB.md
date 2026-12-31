@@ -20,6 +20,10 @@
 
 ## Пластины и температурная поправка
 
+Откройте «Печать → Материал и первый слой → База пластин». Для каждой пластины задайте ID, название, предел температуры стола, разрешение Tap, температуру касания Eddy и поправку Z. Сохраните KPM Lab. Вернитесь в «Печать», выберите установленную пластину и подтвердите выбор. В режиме «Авто» выбор снова зависит от файла, Studio и профиля по умолчанию.
+
+Ручной выбор остаётся в kpm.json.lab после перезапуска и имеет приоритет над PLATE из файла, выбором Studio и поправкой сопла. При включённом Tap поправка пластины заменяет поправку материала, диапазона или общую. Температурная кривая KPM Lab применяется дополнительно, если включена. Без Tap поправка Z не применяется. Перед сменой ID или удалением выбранной пластины вернитесь в «Авто».
+
 Можно завести до 12 пластин. Сначала задайте уникальный ID латиницей и предел уставки стола, затем выберите профиль. Отсутствие профиля сохраняет обычное поведение. При запрете Tap отключите его и в основных настройках, иначе запуск будет остановлен. Ограничения относятся к циклу KPM. Прямые команды Klipper и отдельный нагрев ими не ограничиваются.
 
 Для выбора из слайсера перенесите строку вызова из [kpm_print.cfg](../kpm_print.cfg) в существующий PRINT_START. Не дублируйте секцию. Пример с созданным ID PEI
@@ -28,7 +32,7 @@
 PRINT_START BED=90 EXTRUDER=240 PLATE=PEI
 ```
 
-Проверить расчёт без нагрева можно командой `KPM_Z_PREVIEW EXTRUDER=240 PLATE=PEI`. При включённом Tap поправка пластины заменяет поправку материала или диапазона. Без Tap она равна нулю. Значения из лаборатории учитываются при запуске, предварительный расчёт основной формы может показывать базовую поправку.
+Проверить расчёт без нагрева можно командой `KPM_Z_PREVIEW EXTRUDER=240 PLATE=PEI`. При включённом Tap поправка пластины заменяет поправку материала или диапазона. Без Tap она равна нулю. Для проверки ручного выбора достаточно команды KPM_Z_PREVIEW EXTRUDER=240.
 
 1. Для измерений Eddy используйте пустую тестовую пластину, чистое сопло без филамента, проверенную геометрию станции и откалиброванный датчик. Прогрейте стол и дождитесь стабильности. Выполните G28, выравнивание, повторный G28 Z и BED_MESH_CLEAR. Проверьте нулевые смещения. Между точками сохраняйте ту же базу Z.
 2. В «Поправке Z» введите через запятую температуры 110–260 °C ниже max_temp хотэнда. Запускайте по одной под наблюдением. Нагрев идёт над корзиной. Выше 180 °C возможно повреждение покрытия. При подтекании, ошибках касания или деформации прервите опыт. Сопло после замера отключается, стол остаётся нагретым.
@@ -54,6 +58,10 @@ PRINT_START BED=90 EXTRUDER=240 PLATE=PEI
 Install matching backend and UI builds. Run KPM_CHECK and verify geometry on an empty machine before enabling new actions. Analyze a G-code file and open Simulation for an approximate XY route. This preview omits Z, print moves and custom macros. Never rely on it as collision clearance. Save main stage switches in the main form. Save Lab options separately. Back up the .lab and .lab.history files beside settings_path. Offline mode uses browser storage only.
 
 Health shows initial QGL or Z Tilt adjustments, Tap spread, brush and filter counters. Directional probing compares four Z readings after opposite approaches, not XY backlash. Optional non-contact Eddy soak requires a stable full window and bed temperature within 2 °C. Skipping soak also skips this check. Compare the last 20 meshes by overlap, or set a per-plate reference. The plot includes any datum shift. Inspect local rises. Optional adaptive refinement reduces pitch by 35% after a high span. Optional Eddy spike verification probes three times and rescans once. Unstable or persistent anomalies stop startup.
+
+Open Print → Material and first layer → Plate library. Enter the ID, name, bed limit, Tap permission, Eddy contact temperature and Z trim for each plate. Save KPM Lab. Return to Print, select the installed plate and confirm. Auto restores selection by file, Studio and default profile.
+
+The manual selection persists in kpm.json.lab and overrides file PLATE, Studio selection and nozzle trim. With Tap, plate trim replaces the material, range or base trim. The optional KPM Lab thermal curve still applies. No Z trim is applied without Tap. Return to Auto before deleting or changing the selected plate ID.
 
 Create a plate ID, bed setpoint limit, Tap permission, Tap temperature and trim. Disable Tap in main settings if prohibited. Use the updated PRINT_START line in kpm_print.cfg for optional PLATE=PEI. Verify with KPM_Z_PREVIEW EXTRUDER=240 PLATE=PEI. Trim replaces material trim when Tap is active. Direct Klipper commands remain outside the profile.
 

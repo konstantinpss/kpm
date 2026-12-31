@@ -476,3 +476,7 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 .bedTools{margin:12px 0 6px}
 #bedXY{font:13px monospace;color:var(--dim)}
 @media(max-width:720px){.bedLayout{grid-template-columns:1fr}#bedView{height:min(78vw,420px)}#bedLayers{display:grid;grid-template-columns:1fr 1fr}}
+.plateChoice{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.plateChoice label,.plateChoice select,.plateChoice p{grid-column:1/-1;min-width:0;width:100%;margin:0}
+.plateChoice output{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:600px){.plateChoice{grid-template-columns:1fr}}

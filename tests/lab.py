@@ -37,6 +37,77 @@ class Tests(unittest.TestCase):
         self.assertEqual(m.offset,0)
         self.plate['max']=80
         with self.assertLogs(level="ERROR"),self.assertRaises(ValueError):m.cmd_START(m.command())
+    def pin(self,key):
+        self.l.command(self.cmd(ACTION='PLATE',ID=key,REV=self.l.rev))
+
+    def test_pinned_plate_wins_and_survives_reload(self):
+        second=dict(self.plate,id='SMOOTH',trim=.055,temp=145)
+        self.l.p.update(plates=[self.plate,second],plate='PEI')
+        self.pin('SMOOTH')
+        self.assertEqual(self.m.log,[])
+        self.m.lab=self.l=Lab(self.m)
+        self.assertEqual(self.l.current,'SMOOTH')
+        self.assertEqual(self.l.status()['pinned'],'SMOOTH')
+        m=self.m
+        m.p.update(trim=.135)
+        cmd=m.command()
+        cmd.get={'PLATE':'PEI'}.get
+        notes=[]
+        cmd.respond_info=notes.append
+        m.cmd_Z_PREVIEW(cmd)
+        self.assertIn('Z=+0.055',notes[-1])
+        m.cmd_START(cmd)
+        self.assertEqual(m.info['plate'],'SMOOTH')
+        self.assertEqual(m.offset,.055)
+        self.assertIn('M104 S145.00',m.log)
+        with self.assertRaises(ValueError):self.pin('PEI')
+        m.cmd_END(cmd)
+        self.pin('-')
+        self.assertEqual(Lab(m).pinned,'')
+        self.assertEqual(self.l.plate_key(cmd),'PEI')
+        m.cmd_Z_PREVIEW(cmd)
+        self.assertIn('Z=+0.135',notes[-1])
+
+    def test_manual_plate_safety(self):
+        self.l.p.update(plates=[self.plate])
+        with self.assertRaises(ValueError):self.pin('MISSING')
+        self.pin('PEI')
+        with self.assertRaises(ValueError):self.l.command(self.cmd(ACTION='PLATE',ID='-',REV=0))
+        self.m.state['print_stats']['state']='paused'
+        with self.assertRaises(ValueError):self.pin('-')
+        self.m.state['print_stats']['state']='standby'
+        with self.assertRaises(ValueError):
+            self.l.command(self.cmd(ACTION='SAVE',DATA=json.dumps(DEFAULT).encode().hex(),REV=1))
+        self.plate['tap']=False
+        with self.assertRaisesRegex(ValueError,'forbids Tap'):self.l.select(self.m.command())
+        self.plate.update(tap=True,max=75)
+        with self.assertRaisesRegex(ValueError,'bed limit'):self.l.select(self.m.command())
+        self.assertEqual(self.m.log,[])
+
+    def test_pinned_curve_and_studio(self):
+        m=self.m
+        self.l.p.update(plates=[dict(self.plate,trim=.05)],apply=True,curve=[[150,0],[255,.02]])
+        self.pin('PEI')
+        m.studio=SimpleNamespace(selection={},selected=lambda:dict(apply=True,trim=.12),trim=lambda mm:.12)
+        cmd=m.command()
+        notes=[]
+        cmd.respond_info=notes.append
+        m.cmd_Z_PREVIEW(cmd)
+        self.assertIn('Z=+0.070',notes[-1])
+        self.l.select(cmd)
+        m.configured=m.p
+        self.assertEqual(m.correction(255,notes.append),.07)
+        self.l.p['apply']=False
+        self.assertEqual(self.l.preview(cmd,dict(m.p,tap=False),255,.135),0.)
+
+    def test_plate_catalog_edit(self):
+        self.l.p.update(plates=[self.plate])
+        self.pin('PEI')
+        updated=dict(self.l.p,plates=[dict(self.plate,name='PEI 2',trim=.11)])
+        self.l.command(self.cmd(ACTION='SAVE',DATA=json.dumps(updated).encode().hex(),REV=1))
+        self.assertEqual(Lab(self.m).pinned,'PEI')
+        self.assertEqual(self.l.preview(self.m.command(),self.m.p,255,.135),.11)
+
     def test_expansion(self):
         m=self.m
         self.l.command(self.cmd(ACTION='EXPAND',HOT=150))

@@ -19,7 +19,7 @@ from .sound import Sound
 from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.18.0'
+    VERSION='0.19.0'
 
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -225,7 +225,10 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             raise cmd.error('KPM: проверьте EXTRUDER')
         studio=getattr(self,'studio',None)
         choice=studio.selection.get('material',0) if studio else 0
-        tip=studio.selected() if studio else None
+        tip=studio.selected() if studio and not self.lab.pinned else None
+        plate=self.lab.plate_key(cmd,preview=True)
+        if plate:
+            cmd.respond_info('KPM: PLATE='+plate)
         detected=cmd.get('MATERIAL','').upper() if hasattr(cmd,'get') else ''
         if self.catalog is not None:
             q,mat=catalog.apply(self.p,dict(self.catalog,mode=choice+1) if choice else self.catalog,hot,detected)
@@ -245,7 +248,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             source='профиль '+mat
         if self.p['material']==1 and not detected:
             source+=' · без файла, общий профиль'
-        if self.lab.p['apply'] or self.lab.p['plate'] or (hasattr(cmd,'get') and cmd.get('PLATE','')):
+        if self.lab.p['apply'] or plate:
             source='KPM Lab'
         if tip and tip['apply'] and q['tap']:
             mm,source=tip['trim'],'Studio'

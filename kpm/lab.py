@@ -123,6 +123,7 @@ class Lab:
         self.trace=[]
         self.cooling=None
         self.last=''
+        self.pinned=''
         self.current=''
         self.runplate=None
         self.seq=0
@@ -136,7 +137,10 @@ class Lab:
                     data=json.load(f)
                 self.p=validate(data['settings'])
                 self.rev=data['revision']
-                self.current=self.p['plate']
+                pinned=data.get('pinned','')
+                check(pinned=='' or any(v['id']==pinned for v in self.p['plates']),'Unknown active plate')
+                self.pinned=pinned
+                self.current=self.default_plate()
             except Exception:
                 self.fault='Invalid kpm.json.lab'
         if os.path.isfile(self.path+'.history'):
@@ -158,7 +162,7 @@ class Lab:
         except Exception:
             caps={}
         return dict(caps=caps,settings=self.p,rev=self.rev,last=self.last,fault=self.fault,
-                    plate=self.current,cooling=bool(self.cooling),seq=self.seq,
+                    plate=self.current,pinned=self.pinned,cooling=bool(self.cooling),seq=self.seq,
                     progress=list(self.temps[-60:]),trace=list(self.trace[-32:]))
 
     def get_status(self,eventtime):
@@ -195,6 +199,25 @@ class Lab:
                     shutdown='QUIET_SHUTDOWN' in macros,review=issues,
                     qgl=cfg.get('quad_gantry_level',{}).get('points',[]))
 
+    def default_plate(self):
+        return self.pinned or self.p['plate']
+
+    def plate_key(self,cmd,preview=False):
+        if self.fault:
+            raise self.m.g.error(self.fault)
+        if self.pinned:
+            return self.pinned
+        supplied=cmd.get('PLATE','').strip().upper() if hasattr(cmd,'get') else ''
+        if supplied:
+            return supplied
+        studio=getattr(self.m,'studio',None)
+        index=getattr(studio,'selection' if preview else 'next',{}).get('plate')
+        if index:
+            if not 1<=index<=len(self.p['plates']):
+                raise self.m.g.error('KPM: unknown plate index')
+            return self.p['plates'][index-1]['id']
+        return self.p['plate']
+
     def select(self,cmd):
         m=self.m
         self.temps=[]
@@ -205,9 +228,9 @@ class Lab:
         self.runplate=None
         if self.fault:
             raise m.g.error(self.fault)
-        key=cmd.get('PLATE',self.p['plate']).upper() if hasattr(cmd,'get') else self.p['plate']
-        if hasattr(m,'studio') and getattr(m.studio,'next',{}).get('plate') and not cmd.get('PLATE',''):
-            key=self.p['plates'][m.studio.next['plate']-1]['id']
+        key=self.plate_key(cmd)
+        if self.pinned:
+            m.g.respond_info('KPM: пластина %s · ручной выбор, PLATE из файла игнорируется'%key)
         self.current=key
         m.info['plate']=key
         if key:
@@ -235,9 +258,7 @@ class Lab:
                 raise m.g.error('KPM: end wipe exceeds max_temp')
 
     def preview(self,cmd,q,hot,base):
-        key=cmd.get('PLATE',self.p['plate']).upper() if hasattr(cmd,'get') else self.p['plate']
-        if hasattr(self.m,'studio') and self.m.studio.selection.get('plate') and not cmd.get('PLATE',''):
-            key=self.p['plates'][self.m.studio.selection['plate']-1]['id']
+        key=self.plate_key(cmd,preview=True)
         plate=next((v for v in self.p['plates'] if v['id']==key),None)
         if key and (not plate or (q['tap'] and not plate['tap'])):
             raise self.m.g.error('KPM: plate ID / Tap')
@@ -477,7 +498,7 @@ class Lab:
                     values.append(self.probe(x,y))
                 z=statistics.median(values)
                 t=None
-            row=dict(time=int(time.time()),plate=self.p['plate'],kind=action,temp=t,
+            row=dict(time=int(time.time()),plate=self.default_plate(),kind=action,temp=t,
                      values=values,z=z,**m.readings_now())
             self.store['tests']=(self.store['tests']+[row])[-60:]
             self.commit()
@@ -489,7 +510,7 @@ class Lab:
                 m.run('M104 S0\nM107')
 
     def allow_contact(self):
-        plate=next((v for v in self.p['plates'] if v['id']==self.p['plate']),None)
+        plate=next((v for v in self.p['plates'] if v['id']==self.default_plate()),None)
         if self.fault or (plate and not plate['tap']):
             raise self.m.g.error('KPM: plate / Tap disabled')
 
@@ -503,7 +524,21 @@ class Lab:
                 return self.tick()
             m.idle()
             check(not m.active and not self.cooling and not m.eddy.optional('virtual_sdcard').get('is_active'),'Busy')
-            if a=='SAVE':
+            if a=='PLATE':
+                check(not self.fault and cmd.get_int('REV')==self.rev,'Reload settings')
+                check(not m.eddy.optional('pause_resume').get('is_paused'),'Paused')
+                key=cmd.get('ID').upper()
+                if key=='-':
+                    key=''
+                else:
+                    check(any(v['id']==key for v in self.p['plates']),'Unknown plate ID')
+                save(self.path,dict(settings=self.p,revision=self.rev+1,pinned=key))
+                self.pinned=key
+                self.rev+=1
+                self.current=self.default_plate()
+                if hasattr(m,'studio'):
+                    m.studio.selection.pop('plate',None)
+            elif a=='SAVE':
                 check(cmd.get_int('REV')==self.rev,'Reload settings')
                 raw=cmd.get('DATA')
                 check(len(raw)<24000,'Data size')
@@ -512,9 +547,11 @@ class Lab:
                 check(not p['shutdown'] or caps['shutdown'],'QUIET_SHUTDOWN')
                 check(set(p['hooks'].values())<=set(caps['hooks']),'Hook')
                 check(not p['exhaust'] or m.assignments()['exhaust'] in m.fan_names(),'Exhaust')
-                save(self.path,dict(settings=p,revision=self.rev+1))
+                check(not self.pinned or any(v['id']==self.pinned for v in p['plates']),
+                      'Switch to Auto before removing the active plate')
+                save(self.path,dict(settings=p,revision=self.rev+1,pinned=self.pinned))
                 self.p,self.rev,self.fault=p,self.rev+1,''
-                self.current=p['plate']
+                self.current=self.default_plate()
                 if hasattr(m,'studio'):
                     m.studio.selection.pop('plate',None)
                     m.studio.checkpoint()

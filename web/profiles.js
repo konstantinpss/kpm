@@ -48,10 +48,83 @@ function selectedProfile(v,hot,r){
  }
  const band=rows.find(t=>t.use&&hot>=t.lo&&hot<=t.hi);
  item=item||band;
- const tip=typeof live==='object'?live?.workshop?.tip:null;
- if(v.tap&&tip?.apply)return {item,mm:tip.trim,name:'Studio · '+tip.name};
  const z=item&&(item.own||item.simple)?item.z:band?.simple?band.z:v.trim;
- return {item,mm:v.tap?z:0,name:item?.name||'Общий'}
+ return plateEstimate({item,mm:v.tap?z:0,name:item?.name||'Общий'},v,hot)
+}
+// The same plate catalog as KPM Lab. Selection is saved independently of the main form.
+const plateText=(ru,en)=>language==='en'?en:ru;
+function plateState(){
+ if(!demo)return live?.lab||{};
+ try{return {settings:JSON.parse(localStorage.getItem('kpm.lab'))||{},pinned:localStorage.getItem('kpm.plate')||''}}catch{return {}}
+}
+function activePlate(lab){
+ const p=lab.settings||{},list=p.plates||[];
+ const key=lab.pinned||(live?.active?live.cycle?.plate:list[(live?.workshop?.selection?.plate||0)-1]?.id)||p.plate;
+ return list.find(x=>x.id===key)
+}
+function plateEstimate(profile,v,hot){
+ const lab=plateState(),p=lab.settings||{},plate=activePlate(lab),t=plateText;
+ const tip=live?.workshop?.tip;
+ const name=profile.name+(plate?' · '+plate.name:'');
+ if(lab.fault)return {...profile,name,issue:lab.fault};
+ if(!v.tap)return {...profile,name,mm:0};
+ if(plate&&!plate.tap)return {...profile,name,issue:t('Пластина запрещает Tap','Plate disallows Tap')};
+ const temp=plate?.temp??(profile.item&&!profile.item.simple?profile.item.tap:v.eddy_temp);
+ let mm=plate?.trim??profile.mm;
+ if(p.apply){
+  const at=x=>{
+   for(let i=1;i<p.curve.length;i++){
+    const [a,y]=p.curve[i-1],[b,z]=p.curve[i];
+    if(a<=x&&x<=b)return y+(z-y)*(x-a)/(b-a)
+   }
+   return NaN
+  };
+  if(v.sensor)return {...profile,name,issue:t('Для кривой нужен Eddy Tap','Curve requires Eddy Tap')};
+  mm+=at(hot)-at(temp);
+  if(!Number.isFinite(mm)||Math.abs(mm)>.1500000001)return {...profile,name,issue:t('Проверьте диапазон кривой и Z','Check curve range and Z')}
+ }
+ if(!lab.pinned&&tip?.apply)return {...profile,name:'Studio · '+tip.name,mm:tip.trim,temp};
+ return {...profile,name,mm,temp}
+}
+let plateSaving=false,plateStamp='',plateMessage='';
+function showPlates(h,sel){
+ const input=$('platePick');if(!input?.add)return;
+ const lab=plateState(),p=lab.settings||{},rows=p.plates||[],plate=activePlate(lab),t=plateText;
+ const supported=demo||typeof lab.pinned==='string';
+ const stamp=JSON.stringify([language,lab.rev,lab.pinned,rows]);
+ if(stamp!==plateStamp){
+  input.replaceChildren(new Option(t('Авто · файл / Studio / KPM Lab','Auto · file / Studio / KPM Lab'),''));
+  for(const a of rows)input.add(new Option(a.name+' · '+a.id+' · Z '+(a.trim>=0?'+':'')+a.trim.toFixed(3)+' mm',a.id));
+  plateStamp=stamp
+ }
+ input.value=lab.pinned||'';
+ input.disabled=!!(!supported||!rows.length||plateSaving||saving||busy||!online||live.active||lab.cooling||lab.fault||labPanel?.pending());
+ const description=plate?[plate.name,t('стол ≤ ','bed ≤ ')+plate.max+' °C',plate.tap?'Tap '+plate.temp+' °C':t('Tap запрещён','Tap disabled')].join(' · '):'';
+ $('plateInfo').textContent=!supported?t('Обновите модуль KPM до 0.19.0','Update KPM to 0.19.0'):
+  labPanel?.pending()?t('Сначала сохраните или отмените изменения в KPM Lab.','Save or discard KPM Lab changes first.'):
+  !rows.length?t('Создайте первую пластину в KPM Lab.','Create your first plate in KPM Lab.'):
+  [description,lab.pinned?t('Выбор сохранён. Пластина имеет приоритет над PLATE из файла и поправкой сопла Studio.','Saved selection overrides file PLATE and Studio nozzle trim.'):t('При старте PLATE из файла имеет приоритет.','File PLATE takes priority at start.')].filter(Boolean).join(' · ');
+ $('plateZ').textContent=plateMessage||sel.issue||(!readField('tap')?t('Tap выключен · поправка не применяется','Tap off · no trim applied'):
+  t('Расчёт для ','Estimate at ')+h+' °C · Z '+(sel.mm>=0?'+':'')+sel.mm.toFixed(3)+' mm');
+ $('plateZ').classList.toggle('warn',!!(plateMessage||sel.issue))
+}
+async function choosePlate(event){
+ event.stopPropagation();
+ const input=event.target,id=input.value,lab=plateState(),old=lab.pinned||'',t=plateText;
+ input.value=old;
+ if(input.disabled||plateSaving||id===old)return;
+ const plate=lab.settings?.plates?.find(v=>v.id===id);
+ if(id&&!plate)return;
+ const label=plate?plate.name+' ('+id+') · Z '+plate.trim.toFixed(3)+' mm · '+(plate.tap?'Tap '+plate.temp+' °C':t('Tap запрещён','Tap disabled')):t('Авто · PLATE из файла имеет приоритет','Auto · file PLATE takes priority');
+ if(!window.confirm(label+'\n'+(plate?.tap&&plate.temp>180?t('Tap выше 180 °C может повредить PEI.\n','Tap above 180 °C may damage PEI.\n'):'')+
+  t('Сохранить выбор для следующих печатей? Настройки основной формы сохраняются отдельно.','Save this selection for future prints? Main form settings are saved separately.')))return;
+ plateSaving=true;plateMessage='';input.disabled=true;
+ try{
+  if(demo)localStorage.setItem('kpm.plate',id);
+  else await request('/printer/gcode/script','KPM_LAB ACTION=PLATE REV='+lab.rev+' ID='+(id||'-'));
+  await sync()
+ }catch(err){plateMessage=err.message;await sync()}
+ finally{plateSaving=false;preview()}
 }
 function node(tag,text,cls){
  const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e

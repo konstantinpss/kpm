@@ -44,6 +44,8 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   }catch(e){msg(e.message)}finally{working=false;lockLab()}
  }
  function saveLab(){
+  const pinned=plateState().pinned;
+  if(pinned&&!p.plates.some(v=>v.id===pinned))return msg(tr('Перед удалением или сменой ID активной пластины выберите «Авто» в разделе «Печать».','Select Auto in Print before deleting or renaming the active plate ID.'));
   if(p.plates.some(x=>x.temp>180&&x.tap)&&!confirm(tr('Tap выше 180 °C может повредить PEI. Продолжить?','Tap above 180 °C may damage PEI. Continue?')))return;
   if((p.shutdown||p.apply||p.stable||p.verify||Object.keys(p.hooks).length)&&!confirm(tr('Активные опции могут изменить движения, Z, нагрев или выключить систему после печати. Сохранить?','Options can affect motion, Z, heaters or shut down the host after printing. Save?')))return;
   if(JSON.stringify(p).match(/[:,\[]null[,}\]]/))return msg(tr('Заполните числовые поля','Fill in numeric fields'));
@@ -132,6 +134,9 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
  }
  function plates(){
   title(tr('Профили пластин','Build plates'));
+  const pin=plateState().pinned;
+  note(pin?tr('В разделе «Печать» закреплена пластина ','Print has a pinned plate ')+pin:tr('В режиме «Авто» этот профиль используется, если нет выбора в файле или Studio.','Auto uses this default if neither the file nor Studio selects a plate.'));
+  btn(row(),tr('К выбору пластины','Select in Print'),()=>go('printing'));
   let pick=field(row(),tr('По умолчанию','Default'),p,'plate',[['—','—']],touch);
   function options(){pick.replaceChildren(new Option(tr('Основные настройки','Main settings'),''));for(let v of p.plates)pick.add(new Option(v.id+' · '+v.name,v.id));pick.value=p.plate}
   options();note(tr('ID латиницей, например PEI. В PRINT_START можно передать PLATE=PEI. Поправка заменяет базовую. Если Tap запрещён, отключите его в основных настройках. Без Tap поправка не применяется.','Use IDs such as PEI. PRINT_START accepts PLATE=PEI. The profile replaces the base trim. Disable Tap in main settings when forbidden. No trim is applied without Tap.'));
@@ -151,7 +156,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
     op(targets,t+' °C',()=>{if(confirm(tr('Начать нагрев и Tap? ','Start heating and Tap? ')+t+' °C')&&(t<=180||confirm(tr('Возможно повреждение PEI. Продолжить?','PEI damage possible. Continue?'))))command('EXPAND HOT='+t+' HOT_OK=1')})
    }lockLab()
   }plan();
-  let tests=data.tests.filter(v=>v.kind==='EXPAND'&&v.plate===p.plate).reverse().slice(0,12);
+  let tests=data.tests.filter(v=>v.kind==='EXPAND'&&v.plate===(plateState().pinned||p.plate)).reverse().slice(0,12);
   for(let t of tests){let r=row();el(r,'span',date(t.time)+' · '+t.temp+' °C · Z '+t.z.toFixed(5)+' · Δ '+(Math.max(...t.values)-Math.min(...t.values)).toFixed(5));
    btn(r,tr('В таблицу','Use point'),()=>{p.curve=p.curve.filter(v=>v[0]!==t.temp);p.curve.push([t.temp,+t.z.toFixed(6)]);p.curve.sort((a,b)=>a[0]-b[0]);touch();draw()})}
   note(tr('3. Перенесите точки одной серии в таблицу. Проверяйте знак по первому слою. Общая кривая добавляет Z(печать) − Z(Tap) к поправке. За пределами таблицы запуск блокируется.','3. Use points from one session. Check the sign on a first layer. Global curve adds Z(print) − Z(Tap) to trim. Out-of-range starts are blocked.'));
@@ -288,5 +293,5 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
    }catch(e){msg(e.message)}finally{loadingLab=false}
   }
  }
- return {page(id){clearInterval(timer);timer=null;if(id==='health'){if(p)draw();update()}},lang(){if(p)draw()},sync:update}
+ return {pending:()=>changed||working,plates(){tab=2;if(p)draw();update()},page(id){clearInterval(timer);timer=null;if(id==='health'){if(p)draw();update()}},lang(){if(p)draw()},sync:update}
 })();

@@ -147,7 +147,7 @@ function makeStudio(){
  const name=()=>t('Название','Name');
  function tips(){
   field(row(),cfg,'nozzle',t('Активное сопло','Active nozzle'),[['','—'],...cfg.tips.map(a=>[a.name,a.name])]);
-  hint(t('После переименования выберите сопло снова. «Заменить Z» задаёт итоговую поправку Tap вместо остальных поправок. Несовпадение диаметра с Klipper остановит старт.','Reselect after renaming. Override Z replaces the final Tap trim. Diameter mismatch blocks start.'));
+  hint(t('После переименования выберите сопло снова. «Заменить Z» задаёт итоговую поправку Tap в режиме «Авто». Ручной выбор пластины имеет приоритет. Несовпадение диаметра с Klipper остановит старт.','Reselect after renaming. Override Z replaces the final Tap trim in Auto. A pinned plate takes priority. Diameter mismatch blocks start.'));
   collection('tips',[['name',name()],['metal',t('Материал','Metal')],['diameter','Ø mm'],['trim','Z ±0.15'],['apply',t('Заменить Z','Override Z')]],{name:'T'+(cfg.tips.length+1),metal:'',diameter:live?.machine?.setup?.nozzle||.4,trim:0,apply:false});
   table([name(),'h','kg',t('Очистки','Wipes')],Object.entries(d.counts).map(([k,a])=>[k||'—',fmt(a.h),fmt(a.kg),a.brush]));
   hint(t('После замены проверьте диаметр, PID, Tap и первый слой.','After changing tips, check diameter, PID, Tap and first layer.'))
@@ -415,7 +415,7 @@ function makeStudio(){
    if(w.due?.length)$('stDue').textContent='⚠ '+w.due.join(' · ');else $('stDue').textContent='';
    $('stDue').hidden=!w.due?.length||hidden.includes('care');
 
-   $('stState').textContent=j.slow?t('⚠ Медленный прогрев','⚠ Slow heating'):w.remaining?'≈ '+w.remaining+' s':w.tip?.apply&&live.settings.tap?'Z '+w.tip.trim:'';
+   $('stState').textContent=j.slow?t('⚠ Медленный прогрев','⚠ Slow heating'):w.remaining?'≈ '+w.remaining+' s':w.tip?.apply&&live.settings.tap&&!live.lab?.pinned?'Z '+w.tip.trim:'';
    if(open&&!changed&&!sending&&(w.rev!==d.rev||w.seq!==d.seq&&['drives','heat','layer'].includes(tab)))reload()
   }
  }}

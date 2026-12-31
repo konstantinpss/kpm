@@ -181,7 +181,7 @@ class Studio:
                     bed=cmd.get_float('BED')
                     maximum=m.status('configfile')['settings']['heater_bed']['max_temp']
                     need(0<bed<maximum and not m.status('heater_bed')['target'],'Check bed target')
-                    plate=next((r for r in m.lab.p['plates'] if r['id']==m.lab.p['plate']),None)
+                    plate=next((r for r in m.lab.p['plates'] if r['id']==m.lab.default_plate()),None)
                     need(not plate or bed<=plate['max'],'Plate limit')
                     m.run('M140 S%.2f'%bed)
                 else:
@@ -190,6 +190,8 @@ class Studio:
                     m.run('CLEAN_NOZZLE WIPE=1')
                 return
             if action=='SELECT':
+                if m.lab.pinned and cmd.get_int('PLATE',0):
+                    raise ValueError('Switch the build plate to Auto in KPM first')
                 for key,rows in [('plate',m.lab.p['plates']),('nozzle',self.p['tips']),
                                  ('material',m.catalog['rows'] if m.catalog else ['PLA','PETG','ABS'])]:
                     idx=cmd.get_int(key.upper(),None,minval=0,maxval=len(rows))

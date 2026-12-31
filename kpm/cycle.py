@@ -371,8 +371,8 @@ class Cycle:
             source='профиль '+mat.upper()
         if self.configured is not None and self.p['tap'] and (self.lab.runplate or self.lab.p['apply']):
             mm=self.lab.trim(hot,mm)
-            source='KPM Lab'
-        if self.configured is not None and self.p['tap'] and hasattr(self,'studio'):
+            source='KPM Lab'+(' · '+self.lab.current if self.lab.current else '')
+        if self.configured is not None and self.p['tap'] and hasattr(self,'studio') and not self.lab.pinned:
             adjusted=self.studio.trim(mm)
             if adjusted!=mm:
                 mm,source=adjusted,'Studio'

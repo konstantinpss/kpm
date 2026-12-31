@@ -149,5 +149,34 @@ assert.equal(cursor[1],355)
 $('axis').value=1;preview();assert($('sliceTitle').textContent.includes('XZ'))
 $('beam').checked=false;drawMachine();assert(!$('xy').innerHTML.includes('#a58bf8'))
 assert.equal(requests.length,1)
+const steel={id:'P1',name:'Steel',trim:.135,tap:true,temp:150,max:100}
+const smooth={...steel,id:'P2',name:'Smooth',trim:.055}
+status.lab={rev:2,pinned:'',settings:{plate:'P1',plates:[steel,smooth]}}
+status.version='0.19.0';status.busy=false;status.settings={...defaults,tap:true}
+status.workshop={tip:{apply:true,trim:.1,name:'V6'}}
+global.fetch=async (url,opts)=>{
+ if(opts.body){
+  const cmd=JSON.parse(opts.body).script
+  assert.equal(cmd,'KPM_LAB ACTION=PLATE REV=2 ID=P2')
+  requests.push(cmd);status.lab={...status.lab,rev:3,pinned:'P2'}
+ }
+ return {ok:true,json:async()=>({result:{status:{print_manager:status}}})}
+}
+global.Option=function(name,id){return {name,id}}
+Object.assign($('platePick'),{add(a){this.children.push(a)},replaceChildren(a){this.children=[a]}})
+$('plateZ').classList={toggle(){}}
+await sync()
+assert.equal($('platePick').children.length,3)
+assert.equal(plateEstimate({mm:.02},status.settings,240).mm,.1)
+$('platePick').value='P2'
+await choosePlate({target:$('platePick'),stopPropagation(){}})
+assert.equal(requests.length,2)
+assert.equal($('platePick').value,'P2')
+assert($('plateZ').textContent.includes('+0.055'))
+assert.equal(plateEstimate({mm:.02},status.settings,240).mm,.055)
+status.lab.settings.apply=true;status.lab.settings.curve=[[150,0],[240,.02]]
+assert.equal(plateEstimate({mm:.02},status.settings,240).mm,.075)
+assert(plateEstimate({mm:.02},status.settings,260).issue)
+status.busy=true;await sync();assert($('platePick').disabled)
 console.log('UI OK',requests)
 })()`)

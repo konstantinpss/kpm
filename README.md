@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.18.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.19.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -10,6 +10,12 @@
 [Русский](README_RU.md) · [Installation](#install) · [Updates](docs/UPDATES.md) · [Uninstall](UNINSTALL.md) · [Beta builds](https://github.com/konstantinpss/kpm/releases) · [KPM Lab](docs/LAB.md#english) · [Sound](docs/SOUND.md#english)
 
 KPM manages print start and end routines in Klipper. Use the Mainsail companion page to configure nozzle cleaning, Z probing and bed meshing, then check your G-code for clearance along the path to the brush.
+
+### Installed plate
+
+Open Print → Material and first layer → Plate library. Enter the ID, name, bed limit, Tap permission, Eddy contact temperature and Z trim for each plate. Save KPM Lab. Return to Print, select the installed plate and confirm. Auto restores selection by file, Studio and default profile.
+
+The manual selection persists in kpm.json.lab and overrides file PLATE, Studio selection and nozzle trim. With Tap, plate trim replaces the material, range or base trim. The optional KPM Lab thermal curve still applies. No Z trim is applied without Tap. Return to Auto before deleting or changing the selected plate ID.
 
 ### Print map and priming
 
