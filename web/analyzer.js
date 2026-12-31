@@ -20,7 +20,7 @@ function clash(zone,a,b,c,d,z){
  if(enabled&&z>=floor&&(axis?a:b)<=hi&&(axis?c:d)>=lo)return 'балка';
  return ''
 }
-async function inspect(stream,p,signal,progress){
+async function inspect(stream,p,signal,progress,audit=null){
  const pass=new Set('M73 M106 M107 M104 M109 M140 M190 M204 M205 M220 M221 M400 M117 M118 M486 M900 G4 G21 G17 G10 G11 SET_PRESSURE_ADVANCE SET_VELOCITY_LIMIT SET_PRINT_STATS_INFO SET_FAN_SPEED EXCLUDE_OBJECT_DEFINE EXCLUDE_OBJECT_START EXCLUDE_OBJECT_END SET_HEATER_TEMPERATURE TEMPERATURE_WAIT RESPOND T0'.split(' '));
  const zone=sweep(p),bed=work(p),names=new Set();
  if(!outside(p))throw Error('Станция не вынесена за выбранный край');
@@ -28,7 +28,7 @@ async function inspect(stream,p,signal,progress){
  let start=false,end=false,seq=false,absolute=true,relative=false,x,y,z,top,n=0,count=0,head=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
  function fail(s){throw Error('Строка '+n+' · '+s)}
  function line(raw){
-  n++;
+  n++;if(audit)audit.read(raw);
   if(raw.length>=1048576||raw.includes('\0'))fail('Нужен текстовый G-код');
   if(raw.startsWith(';')){
    const ft=raw.match(/^;\s*filament_type\s*=\s*(.*?)\s*$/i);

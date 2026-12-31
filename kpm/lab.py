@@ -206,6 +206,8 @@ class Lab:
         if self.fault:
             raise m.g.error(self.fault)
         key=cmd.get('PLATE',self.p['plate']).upper() if hasattr(cmd,'get') else self.p['plate']
+        if hasattr(m,'studio') and getattr(m.studio,'next',{}).get('plate') and not cmd.get('PLATE',''):
+            key=self.p['plates'][m.studio.next['plate']-1]['id']
         self.current=key
         m.info['plate']=key
         if key:
@@ -234,6 +236,8 @@ class Lab:
 
     def preview(self,cmd,q,hot,base):
         key=cmd.get('PLATE',self.p['plate']).upper() if hasattr(cmd,'get') else self.p['plate']
+        if hasattr(self.m,'studio') and self.m.studio.selection.get('plate') and not cmd.get('PLATE',''):
+            key=self.p['plates'][self.m.studio.selection['plate']-1]['id']
         plate=next((v for v in self.p['plates'] if v['id']==key),None)
         if key and (not plate or (q['tap'] and not plate['tap'])):
             raise self.m.g.error('KPM: plate ID / Tap')
@@ -511,6 +515,9 @@ class Lab:
                 save(self.path,dict(settings=p,revision=self.rev+1))
                 self.p,self.rev,self.fault=p,self.rev+1,''
                 self.current=p['plate']
+                if hasattr(m,'studio'):
+                    m.studio.selection.pop('plate',None)
+                    m.studio.checkpoint()
             elif a=='REF':
                 key=cmd.get('ID')
                 row=next((v for v in self.store['maps'] if v['id']==key),None)

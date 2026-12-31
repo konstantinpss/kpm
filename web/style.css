@@ -446,3 +446,17 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 [data-design=mainsail] nav button[data-tab]{white-space:normal;text-align:left;overflow-wrap:anywhere}
 [data-design=mainsail] nav button[data-tab] svg{flex-shrink:0}
 @media(max-width:1049px){[data-design=mainsail] nav button[data-tab]{text-align:center}}
+#studio .stRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+#studio .stRow label:not(.checkField){display:grid;gap:5px;flex:1 1 124px;min-width:0}
+#studio :is(input,select,button,img,canvas,pre),#studio .stRow>*{max-width:100%;min-width:0}
+#studio label:not(.checkField) :is(input,select){width:100%}
+#studio img{display:block;width:300px}
+#studio .stScroll,#studio pre{overflow:auto;max-width:100%}
+#studio table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#studio th,#studio td{padding:9px;text-align:left;white-space:nowrap;border-bottom:1px solid #8794a655}
+#studio .stBed{display:grid;grid-template-columns:1fr 1fr;gap:48px 8px;padding:14px;border:1px dashed currentColor;max-width:480px}
+#studio .stBed strong:nth-child(even){text-align:right}
+#stTabs{flex-wrap:wrap}
+#stBody,#auditReport{overflow-wrap:anywhere}
+#auditReport{white-space:pre-line}
+#studio [draggable=true]{cursor:grab}

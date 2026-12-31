@@ -429,7 +429,7 @@ function nextStep(){
  'Файл выбран. Нажмите «Проверить без печати». Расчёт использует текущие поля, сохранять их для проверки не нужно.');
  $('nextStep').style.color=problem?'var(--warning)':'var(--good)';
 }
-function clearFile(){
+function clearFile(){if($('auditReport'))$('auditReport').textContent='';
  if(task)task.abort();
  result=null;$('report').textContent='';$('backLive').hidden=true;
  if(orig)preview()
@@ -453,6 +453,7 @@ $('analyze').onclick=async()=>{
  clearFile();
  const file=$('localFile').files[0],remote=$('remoteFile').value;
  let current=new AbortController();task=current;
+ const audit=workshop?.audit();$('auditReport').textContent='';
  try{
   if(!file&&!remote)throw Error('Выберите G-код для проверки');
   const p=shape(),snapshot=JSON.stringify(p);
@@ -466,14 +467,14 @@ $('analyze').onclick=async()=>{
    if(!resp.ok)throw Error('Не удалось получить файл · HTTP '+resp.status);
    stream=resp.body
   }
-  const r=await inspect(stream,p,current.signal,b=>{$('report').textContent='Проверено '+(b/1048576).toFixed(1)+' МБ'});
+  const r=await inspect(stream,p,current.signal,b=>{$('report').textContent='Проверено '+(b/1048576).toFixed(1)+' МБ'},audit);
   if(current.signal.aborted)return;
   if(snapshot!==JSON.stringify(shape()))throw Error('Геометрия изменилась. Повторите проверку.');
   result={...r,snapshot,name:file?file.name:remote};$('backLive').hidden=false;
   $('report').textContent=result.name+' · '+r.reason+' · проверено участков '+r.count;
   preview()
  }catch(e){$('report').textContent=current.signal.aborted?'Проверка отменена':'Проверка не выполнена · '+e.message}
- finally{task=null;$('analyze').textContent='Проверить без печати';nextStep()}
+ finally{if(audit&&!current.signal.aborted)$('auditReport').textContent=audit.report();task=null;$('analyze').textContent='Проверить без печати';nextStep()}
 };
 
 /*DASH*/
@@ -544,7 +545,7 @@ function markChanges(){
 function profileFooter(){
  const bar=$('profileBar');
  if(!bar)return;
- const separate=['lighting','sound','health','eddy'].some(id=>!$(id).hidden);
+ const separate=['lighting','sound','health','eddy','studio'].some(id=>!$(id).hidden);
  bar.hidden=separate&&online&&!dirty&&!saving;
  bar.setAttribute('data-reminder',String(separate&&dirty));
 }
@@ -567,8 +568,8 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.16.2');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.17.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
@@ -580,7 +581,7 @@ async function sync(){
  if(p.samples.length)$('stage').title=p.samples.join(' / ');
  $('msg').textContent=demo?(dirty?'Есть несохранённые изменения':localMessage):busy?'Печать или цикл KPM · настройки заблокированы':dirty?(orig.revision!==live.revision?'Настройки изменились. Нажмите «Отменить» для обновления.':'Есть изменения'):'Параметры принтера · версия '+p.revision;
  }catch(e){online=false;$('net').className='disconnected';$('net').textContent='Нет связи';$('msg').textContent='Проверьте Moonraker и доступ';$('error').textContent=e.message}
- finally{loading=false;lock();sounds?.sync();lights?.sync();eddyPanel?.sync();labPanel?.sync()}}
+ finally{loading=false;lock();sounds?.sync();lights?.sync();eddyPanel?.sync();labPanel?.sync();workshop?.sync()}}
 $('controls').oninput=()=>{if(readField('sensor')>2)$('tap').checked=false;if($('tap').checked)$('double').checked=true;if(!result&&!task)$('report').textContent='';dirty=true;$('msg').textContent=demo?'Изменения не сохранены':'Есть изменения';lock()};
 $('undo').onclick=()=>{$('profileNote').textContent='';fill(live);lock();sync()};
 $('connect').onclick=()=>{key=$('key').value;$('key').value='';sync()};
@@ -626,7 +627,7 @@ function go(id){
  dismiss();
  for(const node of document.querySelectorAll('[data-page]'))node.hidden=node.id!==id;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
- profileFooter();sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
+ profileFooter();workshop?.page(id);sounds?.page(id);lights?.page(id);eddyPanel?.page(id);labPanel?.page(id);
  window.scrollTo(0,0)
 }
 $('prefs').append($('authPanel'));
@@ -655,6 +656,7 @@ for(const [cmd,label] of [
 /*SOUND*/
 /*LIGHTING*/
 let eddyPanel=null,labPanel=null;
+/*STUDIO*/
 /*LAB*/
 /*EDDY*/
 if(typeof ResizeObserver==='function'){const bar=document.querySelector('main>header');if(bar)new ResizeObserver(()=>document.documentElement.style.setProperty('--sticky-top',Math.ceil(bar.getBoundingClientRect().height)+'px')).observe(bar)}

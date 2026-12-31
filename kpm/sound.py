@@ -334,6 +334,8 @@ class Sound:
                 self.failed=False
                 self.cool=False
             save(self.path,dict(config=cfg,revision=self.rev+1))
+            if hasattr(self.m,'studio'):
+                self.m.studio.checkpoint()
             self.cfg=cfg
             self.rev+=1
             self.fault=''

@@ -26,12 +26,13 @@
 <button type="button" data-tab="geometry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7 12 12 3 7Z M3 7V17L12 22 21 17V7M12 12V22"/></svg>Геометрия</button>
 <div class="groupLabel">Проверки и система</div>
 <button type="button" data-tab="analysis"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H21M6 15L10 10 14 13 21 5"/></svg>Анализ G-кода</button>
+<button type="button" data-tab="studio"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Studio</button>
 <button type="button" data-tab="health"><svg viewBox="0 0 24 24"><path d="M1 12h6l3-9 4 18 3-9h6"/></svg>KPM Lab</button>
 <button type="button" data-tab="logs"><svg viewBox="0 0 24 24"><path d="M2 20V4h2v14h18v2zM6 16v-6h3v6zm5 0V5h3v11zm5 0V8h3v8z"/></svg>Журнал</button>
 <button type="button" data-tab="service"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6 10 12 4 18M12 18H20"/></svg>Сервис</button>
 <button type="button" data-tab="prefs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H14L15 6 18 6 20 9 18 12 20 15 18 18 15 18 14 21 10 21 9 18 6 18 4 15 6 12 4 9 6 6 9 6Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Настройки</button><button type="button" data-tab="help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14M12 16v2"/></svg>Справка</button></nav>
 <p id="error" role="alert"></p>
-<div id="home" data-page><h1>Состояние принтера</h1>
+<div id="home" data-page><p id="stDue" hidden></p><h1>Состояние принтера</h1>
 <aside class="metrics"><div><small>Состояние</small><strong id="stage">—</strong></div><div><small>Сопло</small><strong id="noz">—</strong></div><div><small>Стол</small><strong id="bed">—</strong></div><div><small>Втянуто</small><strong id="pending">—</strong></div><div><small>Поправка KPM</small><strong id="offset">—</strong></div></aside>
 <section class="temperatures" style="margin-bottom:16px"><h2>Температура сопла</h2><div class="row"><div><small id="sourceLabel">Пример · первый слой</small><strong id="sourceTemp" style="display:block">260 °C</strong></div><div><small>Преднагрев</small><strong id="warmView" style="display:block"></strong></div><div><small>Предочистка</small><strong id="cleanView" style="display:block;color:var(--accent)"></strong></div><div><small>Вторая</small><strong id="secondCleanView" style="display:block"></strong></div><div><small>Измерение Z</small><strong id="tapView" style="display:block"></strong></div></div><div class="hint" id="calc"></div></section>
 
@@ -88,7 +89,9 @@
 <div class="grid" id="advanced"></div></div>
 </fieldset></form>
 <div data-page id="eddy" hidden><!--EDDY--></div>
-<div data-page id="health" hidden><!--LAB--></div>
+<div data-page id="studio" hidden><div class="pageHead"><h1>KPM Studio</h1><span id="stState"></span></div>
+<div class="subnav" id="stTabs"></div><section><h2 id="stTitle"></h2><div id="stBody"></div><div class="panelActions" id="stActions"></div><p role="status" id="stMsg"></p></section></div>
+<div data-page id="health"  hidden><!--LAB--></div>
 <div data-page id="lighting" hidden></div>
 <div data-page id="sound" hidden><div id="sndHead" class="pageHead"></div><div id="sndTabs" class="subnav"></div><section><h2 id="sndTitle"></h2><div id="sndBody"></div><div id="sndActions" class="panelActions"></div><p id="sndMsg" role="status"></p></section></div>
 <div data-page id="logs" hidden><h1>Журнал подготовки</h1>
@@ -103,7 +106,7 @@
 <p class="hint">Файл с компьютера обрабатывается в браузере. Проверка не запускает печать, нагрев или движение.</p>
 <div class="pick"><input type="file" id="localFile" accept=".gcode,.gco,.g" aria-label="Локальный G-код"><button id="listFiles">Файлы Mainsail</button><select aria-label="Файлы принтера" id="remoteFile"><option value="">Выберите файл принтера</option></select></div>
 <div class="pick"><button id="analyze">Проверить без печати</button><button id="backLive" hidden>Сбросить результат</button></div>
-<div id="report" role="status"></div>
+<div id="report" role="status"></div><div id="auditReport"></div>
 <p id="nextStep" class="hint" aria-live="polite"></p></section><section id="plan" style="margin-bottom:16px"><div><h2>Зона очистки · вид сверху</h2>
 <p id="verdict" aria-live="polite"></p><p id="extent"></p><p class="hint" id="bands"></p>
 <p class="hint">Задняя стенка сверху. Штриховка показывает границы задания, зелёные линии — до 6000 участков экструзии. Дуги показаны габаритами. Плагин проверяет каждую траекторию экструзии отдельно.</p>

@@ -128,6 +128,8 @@ class Cleaner:
                 self.run('G1 Z%.3f F300' % p['clearance'])
             self.run('M400')
             if contact and not testing:
+                if hasattr(self,'studio'):
+                    self.studio.wipe(n%3 if p['alternate'] else None)
                 self.book['brush']+=1
                 self.book['mm']+=sum(math.dist(a,b) for a,b in zip(points,points[1:]))
                 if purge:
@@ -184,6 +186,10 @@ class Cleaner:
                     self.p=old
             else:
                 self.wipe(parked=True)
+                if not ending and not i and getattr(self,'info',{}).get('extra_wipe') is True:
+                    self.info['extra_wipe']='done'
+                    self.bucket(local=True)
+                    self.wipe(parked=True)
         target=self.p['eddy_temp'] if eddy else self.p['second']
         if not ending and second!=target:
             self.bucket(local=True)

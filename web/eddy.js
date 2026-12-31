@@ -9,7 +9,7 @@ function makeEddyPanel(){
  function txt(k,v){if(el(k).textContent!==v)el(k).textContent=v}
  function visible(){return !root.hidden}
  function visibility(){
-  tab.hidden=readField('sensor')!==0;
+  tab.hidden=readField('sensor')!==0||!!tab.dataset.stOff;
   if(tab.hidden&&visible())go('machine')
  }
  function card(parent,label,value){

@@ -237,6 +237,10 @@ class Cycle:
                 if p['guard'] or self.stripe or getattr(self,'local_ref',None):
                     raise self.g.error('KPM: нет корректной карты')
                 return
+            if hasattr(self,'studio') and self.studio.job:
+                grid=self.status('bed_mesh')['probed_matrix']
+                if len(grid)<=41 and all(len(r)<=41 for r in grid):
+                    self.studio.job['mesh']=[[round(v,5) for v in r] for r in grid]
             self.info.update(data,scans=i+1)
             if not p['sensor'] and self.lab.p['verify'] and data['spike']>self.lab.p['alert']:
                 if not i:
@@ -299,17 +303,25 @@ class Cycle:
         skip=self.skip_once
         self.skip_once=False
         try:
+            studio=getattr(self,'studio',None)
+            if studio:
+                studio.begin(cmd)
+            choice=studio.next.get('material',0) if studio else 0
             r=self.plan_file()
             if self.catalog is not None:
-                self.p,mat=catalog.apply(self.p,self.catalog,cmd.get_float('EXTRUDER'),
+                self.p,mat=catalog.apply(self.p,dict(self.catalog,mode=choice+1) if choice else self.catalog,cmd.get_float('EXTRUDER'),
                                          r.get('material',''),r.get('preset',''))
             else:
+                if choice:
+                    self.p=dict(self.p,material=choice+1)
                 detected=r.get('material','')
                 mat=ft.material(self.p,detected if detected in ('ABS','PLA','PETG') else '')
                 self.p=ft.effective(self.p,mat)
             self.g.respond_info('KPM: профиль '+(mat or 'Общий'))
             self.lab.select(cmd)
             self.info.update(material=mat or 'Общий',tap_temp=self.p['eddy_temp'] if self.p['tap'] and not self.p['sensor'] else self.p['second'])
+            if studio:
+                studio.configure(mat)
             self.planning(r)
             self.start(cmd,r,skip)
             self.info.update(ok=True,offset=self.offset)
@@ -343,6 +355,10 @@ class Cycle:
         if self.configured is not None and self.p['tap'] and (self.lab.runplate or self.lab.p['apply']):
             mm=self.lab.trim(hot,mm)
             source='KPM Lab'
+        if self.configured is not None and self.p['tap'] and hasattr(self,'studio'):
+            adjusted=self.studio.trim(mm)
+            if adjusted!=mm:
+                mm,source=adjusted,'Studio'
         report('KPM: EXTRUDER=%g °C · %s · Z=%+.3f мм'%(hot,source,mm))
         return mm
 

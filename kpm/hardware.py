@@ -56,6 +56,9 @@ class Hardware:
                     mesh='bed_mesh' in names,force=bool(cfg.get('force_move',{}).get('enable_force_move')),
                     threshold=bool(len(eddy)==1 and eddy[0].get('tap_threshold')),
                     qgl='quad_gantry_level' in names,tilt='z_tilt' in names,
+                    display='display' in cfg,led=any(k.startswith(('neopixel ','dotstar ','led ')) for k in cfg),
+                    filament=cfg.get('extruder',{}).get('filament_diameter',1.75),
+                    bed_max=cfg.get('heater_bed',{}).get('max_temp'),
                     nozzle=cfg.get('extruder',{}).get('nozzle_diameter'),
                     max_temp=cfg.get('extruder',{}).get('max_temp'))
 
@@ -124,6 +127,7 @@ class Hardware:
         if not self.levelled():
             raise self.g.error('KPM: QGL или Z Tilt не применён')
         if not opt:
+            self.info['qglTemp']=self.sensor('temperature_sensor Chamber')
             helper=getattr(self.printer.lookup_object('quad_gantry_level'),'retry_helper',None)
             self.info['qgl']=getattr(helper,'current_retry',None)
 

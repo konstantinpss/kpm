@@ -1,5 +1,7 @@
 # Removing KPM
 
+Remove [include kpm_menu.cfg] before uninstalling the optional Studio menu. The installer preserves kpm.json.studio* files. Clear site data in your browser to delete camera frames.
+
 Before removing files, [remove the optional nginx route](docs/WEB.md).
 
 [Русский](UNINSTALL_RU.md) · [Home](README.md)

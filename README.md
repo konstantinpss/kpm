@@ -1,9 +1,11 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.16.2-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.17.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
+
+[KPM Studio · setup and testing](docs/STUDIO.md#english-quick-start)
 
 [Русский](README_RU.md) · [Installation](#install) · [Updates](docs/UPDATES.md) · [Uninstall](UNINSTALL.md) · [Beta builds](https://github.com/konstantinpss/kpm/releases) · [KPM Lab](docs/LAB.md#english) · [Sound](docs/SOUND.md#english)
 

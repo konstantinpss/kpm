@@ -48,6 +48,8 @@ function selectedProfile(v,hot,r){
  }
  const band=rows.find(t=>t.use&&hot>=t.lo&&hot<=t.hi);
  item=item||band;
+ const tip=typeof live==='object'?live?.workshop?.tip:null;
+ if(v.tap&&tip?.apply)return {item,mm:tip.trim,name:'Studio · '+tip.name};
  const z=item&&(item.own||item.simple)?item.z:band?.simple?band.z:v.trim;
  return {item,mm:v.tap?z:0,name:item?.name||'Общий'}
 }

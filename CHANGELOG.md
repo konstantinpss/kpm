@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0 · Beta
+
+- Add Studio with opt-in print records, QGL and thermal plots, layer feedback, nozzle and service counters.
+- Add supervised bed warm-up reminders, validated soak order, material cleaning rules and G-code preflight.
+- Add browser camera capture, Mini12864 menu export, settings snapshots and module visibility.
+- Review [setup, limitations and rollback](docs/STUDIO.md) before enabling automation.
+
 ## 0.16.2 · Beta
 
 - Unify headings, panel spacing, navigation, controls and save actions across Classic and Mainsail. Keep the Eddy stop accessible while scrolling.

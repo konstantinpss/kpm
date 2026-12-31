@@ -252,6 +252,8 @@ class Lighting:
                 json.dump(dict(config=cfg,revision=self.rev+1),f)
             try:
                 os.replace(f.name,self.path)
+                if hasattr(self.m,'studio'):
+                    self.m.studio.checkpoint()
             finally:
                 if os.path.exists(f.name):
                     os.unlink(f.name)
