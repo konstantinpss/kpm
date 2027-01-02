@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 · Beta
+
+- Add Mechanical history to KPM Lab with per-plate references, drive, Tap and heater trends, a 5 × 5 surface difference view and CSV export.
+- Record up to 120 successful preparations when preparation history is enabled. No additional moves, heater commands or automatic corrections.
+
 ## 0.19.3 · Beta
 
 - Align both help languages and setup guides with plate selection, local Tap map states, purge passes, station heights and end-of-print Z reset. No changes to machine behavior.

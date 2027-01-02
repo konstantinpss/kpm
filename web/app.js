@@ -580,9 +580,9 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.19.3');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
  mapJob=s.print_stats||{};
@@ -621,7 +621,7 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.19.3');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&(!orig.settings.tap||v.sensor!==orig.settings.sensor)&&!uiConfirm('Датчик откалиброван, касание и поправка Z проверены для этого датчика?'))return;

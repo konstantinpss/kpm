@@ -10,6 +10,26 @@
 4. Выполните обычную пробную печать без новых опций. Проверьте разделы «Здоровье», «Карты» и «Диагностика». Первый запуск может не дать всех графиков. Добавляйте по одной функции и проверяйте повторную печать, отмену и отказ датчика на симуляторе.
 5. Сохранение лаборатории использует файлы `kpm.json.lab` и `kpm.json.lab.history` рядом с основными настройками. При нестандартном settings_path суффиксы добавляются к нему. Экспорт основной формы эти файлы не включает. В режиме file:// настройки лаборатории хранятся в этом браузере, команды принтеру недоступны.
 
+<a id="mechanics"></a>
+
+## Паспорт механики
+
+1. В настройках включите «Журнал подготовки». Учёт заданий Studio не требуется. После успешного PRINT_START откройте «KPM Lab → Паспорт механики». Старая история без условий замера не переносится. Паспорт использует обычную подготовку без дополнительных движений.
+2. Укажите пластину. Для двух покрытий заведите разные ID. Если ID отсутствует, записи разных покрытий могут смешаться. Сначала используется самый ранний сохранённый запуск пластины. После проверки первого слоя выберите удачный запуск и на свободном принтере нажмите «Сделать выбранный запуск эталоном». Подтвердите дату. Это отдельный эталон, независимый от эталона раздела «Карты».
+3. Выберите период и запуск. Таблица показывает разницу «выбор минус база». Прочерк означает отсутствие данных или разные условия. Графики строятся по сопоставимым запускам в хронологическом порядке до выбранного включительно. CSV выгружает все записи выбранного периода для пластины, время в UTC.
+4. Для сравнения за месяц периодически используйте одну полную карту и штатную точку Tap. Сверяйте температуру камеры и датчика, прогрев, установленное сопло и крепления. Эти факторы могут менять показания даже без износа.
+
+| Показатель | Как читать |
+|---|---|
+| Z0…Z3 | Первая поправка каждого привода из сообщений выравнивания. Номера соответствуют stepper_z, stepper_z1 и далее. Сверьте разводку перед поиском конкретного угла. Без сообщений значений нет. |
+| Tap | Медиана и размах серии при одной температуре касания и совпадении XY с допуском 0,01 мм. Медиана не является поправкой первого слоя. |
+| Стол | Перепад и локальный пик по исходной сетке. Цветовая таблица сравнивает 25 отсчётов при совпадении границ, размера сетки и метода. Из разностей вычитается медиана, поэтому общий сдвиг Z убирается. |
+| Нагрев | Время от начала ожидания до подтверждения уставки в секундах. Сопло измеряется только при финальном нагреве после карты. Нужен подъём минимум на 10 °C, разница начальных температур не более 5 °C и одинаковые цели соответствующего нагревателя. |
+
+Всегда должны совпадать ID пластины и уставка стола. Для механических измерений также сверяются тип датчика и способ выравнивания. Если три последовательных сопоставимых замера одного привода после назначения эталонного запуска отличаются от него более чем на 0,10 мм в одну сторону, паспорт предлагает проверить прогрев и крепления. Это ориентир для осмотра. Печать продолжается без изменения параметров.
+
+Последние 120 успешных подготовок суммарно по всем пластинам и до 13 отдельных эталонов хранятся в kpm.json.lab.history. Сохранённый эталон остаётся при вытеснении запуска из списка. Отключение журнала останавливает запись, сохраняя данные. Для резервного копирования сохраните файл истории вместе с настройками.
+
 ## Здоровье и карта
 
 - На графике приводов видна первая поправка каждого мотора за цикл по сообщениям QGL или Z Tilt. Отклонение свыше 0,1 мм от медианы минимум трёх успешных запусков из последних 20 служит поводом проверить механику. Сравнивайте одинаковые условия выравнивания. Без ожидаемого формата сообщения график останется пустым.
@@ -54,6 +74,14 @@ PRINT_START BED=90 EXTRUDER=240 PLATE=PEI
 Отчёт JSON содержит версии, пределы, выбранные измерения, проверяемые имена стандартных макросов, длительности и разрешённые названия операций. Исходный журнал, пути, имена файлов и аргументы команд исключены. Перед передачей проверьте файл. Время операций включает ожидания команд и не всегда равно длительности физического перемещения.
 
 ## English
+
+### Mechanical history
+
+Enable Preparation history and complete a normal KPM start. No Studio tracking is required. Choose a plate and a period. The earliest retained run for that plate is the initial baseline. Select a verified run and set it as reference while idle. The reference is independent of Meshes. Use a distinct ID for each surface. Separate references survive rotation of the last 120 successful preparations in kpm.json.lab.history. Disabling history pauses recording. Older runs without context are excluded.
+
+The table reports selected minus reference. A dash means unavailable or incompatible data. Compare the same plate and bed setpoint. Mechanical comparisons require matching sensor and leveling modes. Tap requires matching XY within 0.01 mm and the same contact target. The mesh view compares 25 samples with the median difference removed for matching bounds, dimensions and scan method. Use full scans for monthly comparisons. Check actual soak, chamber and probe temperatures. Heating times cover bed wait and final nozzle heat including stabilization, with at least 10 °C rise, matching targets and starting temperatures within 5 °C.
+
+Drive labels refer to stepper IDs. Three comparable first adjustments over 0.10 mm from the saved reference in one direction prompt an inspection. This is advisory only. Charts include comparable runs through the selected run. CSV includes the entire filtered period in UTC.
 
 Install matching backend and UI builds. Run KPM_CHECK and verify geometry on an empty machine before enabling new actions. Analyze a G-code file and open Simulation for an approximate XY route. This preview omits Z, print moves and custom macros. Never rely on it as collision clearance. Save main stage switches in the main form. Save Lab options separately. Back up the .lab and .lab.history files beside settings_path. Offline mode uses browser storage only.
 

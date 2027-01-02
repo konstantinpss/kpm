@@ -19,7 +19,7 @@ from .sound import Sound
 from .eddy import Eddy
 
 class PrintManager(Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.19.3'
+    VERSION='0.20.0'
 
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -275,6 +275,14 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if not set('xyz') <= set(self.status('toolhead')['homed_axes']):
             raise self.g.error('KPM: нужен G28')
 
+    def timed_heat(self, target, bed=False):
+        initial=self.status('heater_bed' if bed else 'extruder').get('temperature')
+        start=self.clock.monotonic()
+        self.wait(target,bed)
+        if isinstance(initial,(int,float)) and math.isfinite(initial) and target-initial>=10:
+            key='bed_heat' if bed else 'hot_heat'
+            self.info[key]=[round(initial,1),round(self.clock.monotonic()-start,1)]
+
     def wait(self, target, bed=False):
         name = 'heater_bed' if bed else 'extruder'
         cooling = not bed and self.status(name)['temperature'] > target+3
@@ -342,7 +350,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         late=options.get('late') and bed and self.p['soak'] and not skip
         self.run('M104 S%d' % (0 if late else self.warm))
         if bed:
-            self.wait(bed,True)
+            self.timed_heat(bed,True)
         else:
             self.run('M140 S0')
         if not options.get('after'):
@@ -381,7 +389,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.lab.hook("after_mesh")
         self.bucket()
         self.note('Рабочая температура')
-        self.wait(hot)
+        self.timed_heat(hot)
         if self.pending:
             d = self.pending
             self.persist(self.p,0.)

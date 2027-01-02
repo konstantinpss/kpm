@@ -66,9 +66,11 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
     line.forEach((v,i)=>{if(Number.isFinite(v)){let x=80+i*665/Math.max(1,line.length-1),y=174-160*(v-a)/d;g.lineTo(x,y);g.fillStyle=g.strokeStyle;g.fillRect(x-3,y-3,6,6)}});g.stroke()})
   }
  }
+ /*MECHANICS*/
  function health(){
   const st=live.stats||{},runs=(st.runs||[]).slice(-20),last=runs.at(-1)||{};
   title(tr('Здоровье принтера','Printer health'));
+  btn(row(),tr('Паспорт механики →','Mechanical history →'),()=>{tab=8;draw()});
   note(tr('Щётка · проходы ','Brush · passes ')+(st.brush||0)+' / '+live.settings.brush_limit+' · '+((st.mm||0)/1000).toFixed(2)+' m · '+tr('Фильтр ','Filter ')+(st.hours||0).toFixed(1)+' h');
   title(tr('Первая коррекция приводов за запуск, мм','First drive adjustments per run, mm'));
   const keys=[...new Set(runs.flatMap(v=>Object.keys(v.drives?.[0]||{})))];
@@ -264,9 +266,9 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
  }
  function draw(){
   clearInterval(timer);timer=null;refresh=()=>{};nav.replaceChildren();root.replaceChildren();actions.replaceChildren();
-  let names=tr(['Здоровье','Карты','Пластины','Поправка Z','Подготовка','Завершение','Симуляция','Диагностика'],['Health','Meshes','Plates','Z correction','Preparation','Finish','Simulation','Diagnostics']);
+  let names=tr(['Здоровье','Карты','Пластины','Поправка Z','Подготовка','Завершение','Симуляция','Диагностика','Паспорт механики'],['Health','Meshes','Plates','Z correction','Preparation','Finish','Simulation','Diagnostics','Mechanical history']);
   names.forEach((s,i)=>btn(nav,s,()=>{tab=i;draw()}).setAttribute('aria-pressed',String(tab===i)));
-  [health,maps,plates,expansion,flow,finish,simulation,diagnostics][tab]();
+  [health,maps,plates,expansion,flow,finish,simulation,diagnostics,mechanics][tab]();
   const firstHeading=root.firstElementChild;
   $('labTitle').textContent=names[tab];
   if(firstHeading?.tagName==='H3'){
@@ -289,7 +291,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   if(!loadingLab&&!demo&&live.lab&&seq!==live.lab.seq){
    loadingLab=true;try{
     let h=(await request('/printer/objects/query?kpm_health')).status.kpm_health;
-    if(h){data=h;seq=h.seq;if(!changed&&[0,1,3,7].includes(tab)&&!root.contains(document.activeElement))draw();else if(!changed&&tab===3&&working)draw()}
+    if(h){data=h;seq=h.seq;if(!changed&&[0,1,3,7,8].includes(tab)&&!root.contains(document.activeElement))draw();else if(!changed&&(tab===3&&working||tab===8))draw()}
    }catch(e){msg(e.message)}finally{loadingLab=false}
   }
  }

@@ -319,7 +319,7 @@
   "Максимальное отклонение точки от медианы соседей.": "Maximum deviation from the median of neighboring points.",
   "Предупреждение по Tap": "Tap warning",
   "Сравнение с медианой последних успешных подготовок при тех же температурах.": "Compare with the median of recent successful runs at the same temperatures.",
-  "Локально хранить последние 30 запусков, включая ошибки.": "Store the last 30 runs locally, including failures.",
+  "Журнал хранит 30 попыток. Паспорт механики отдельно хранит 120 успешных подготовок. Отключение останавливает запись и сохраняет историю.": "History keeps 30 attempts. Mechanical history stores 120 successful preparations separately. Turning recording off keeps existing data.",
   "Продувка": "Purge",
   "Режим": "Mode",
   "Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.": "Place the line in a free area within the mesh. Bucket mode requires checked geometry and a hot wipe.",
@@ -612,7 +612,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.19.3": "Update the KPM Python module to 0.19.3 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.20.0": "Update the KPM Python module to 0.20.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -924,5 +924,7 @@
   "Карта на главной странице": "Home map",
   "Включите «Показать карту». Настройки и предпросмотр показывают расчёт. При запуске с адаптацией и локальным Eddy Tap сравните план с отметкой «факт» и строкой KPM: Tap XY actual. Центр берётся по габаритам всех слоёв без линии KPM. Возврат к штатной точке означает, что локальная привязка недоступна.": "Enable Show map. Configured and preview points are estimates. With adaptive meshing and local Eddy Tap, compare the plan with the actual marker and KPM: Tap XY actual. The center uses all layers excluding the KPM line. Fallback means local referencing was unavailable.",
   "Продувка и завершение": "Priming and print end",
-  "В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.": "In Print, select 1–3 passes. Set priming to 0 mm to disable it. If the set does not fit, all passes and priming are skipped. Call PRINT_END before turning off heat. A paired end clears temporary Z including live adjustments even without cleaning."
+  "В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.": "In Print, select 1–3 passes. Set priming to 0 mm to disable it. If the set does not fit, all passes and priming are skipped. Call PRINT_END before turning off heat. A paired end clears temporary Z including live adjustments even without cleaning.",
+  "Паспорт механики": "Mechanical history",
+  "В KPM Lab откройте «Паспорт механики». Включите «Журнал подготовки» для записи. Выберите пластину и проверенный запуск, затем нажмите «Сделать выбранный запуск эталоном». Сравнивайте привод, карту и нагрев при одинаковом прогреве. Паспорт не меняет настройки принтера.": "Open Mechanical history in KPM Lab. Enable Preparation history to record data. Choose a plate and a known good run, then select Set selected run as reference. Compare motors, mesh and heating under similar thermal conditions. The report does not tune the printer."
 }

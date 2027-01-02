@@ -14,3 +14,4 @@ node tests/studio.cjs
 python3 tests/deployment.py
 python3 tests/web_route.py
 python3 tests/release.py
+node tests/mechanics.cjs

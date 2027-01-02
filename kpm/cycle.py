@@ -360,6 +360,8 @@ class Cycle:
             if self.p['history']:
                 self.book['runs']=(self.book['runs']+[dict(self.info)])[-30:]
                 self.save_book()
+                if self.info.get('ok'):
+                    self.lab.record_mechanics()
 
     def tap_record(self,z):
         self.info.update(tap_xy=list(self.contact_point()),tap=z,spread=round(max(self.samples)-min(self.samples),6))

@@ -241,4 +241,62 @@ class Tests(unittest.TestCase):
             self.assertIsNone(self.l.cooling)
             self.assertEqual('QUIET_SHUTDOWN' in m.log,end=='complete')
 
+    def test_mechanics_cycle(self):
+        m=self.m
+        run=m.run
+        def scan(script):
+            run(script)
+            if 'BED_MESH_CALIBRATE' in script:
+                m.state['bed_mesh'].update(mesh_min=[50,50],mesh_max=[300,300],probed_matrix=[[.1]*5 for _ in range(5)])
+        m.run=scan
+        m.cmd_START(m.command())
+        r=Lab(m).store['mechanics'][0]
+        self.assertEqual(r['surface'],[.1]*25)
+        self.assertEqual(r['bed_heat'][0],25)
+        self.assertEqual(r['hot_heat'][0],150)
+        self.assertEqual(r['target'],100)
+        self.assertAlmostEqual(r['spread'],.002)
+        self.assertEqual(len(self.l.store['mechanics']),1)
+
+    def test_mechanics_recording_disabled(self):
+        self.m.p['history']=False
+        self.m.cmd_START(self.m.command())
+        self.assertNotIn('mechanics',self.l.store)
+
+    def test_mechanics_failed(self):
+        self.m.readings=iter([])
+        with self.assertLogs(level='ERROR'), self.assertRaises(Exception):
+            self.m.cmd_START(self.m.command())
+        self.assertNotIn('mechanics',self.l.store)
+
+    def test_mechanics_heat(self):
+        m=self.m
+        m.state['extruder']['temperature']=180
+        m.wait=lambda *a:None
+        m.clock.monotonic=iter([10,42,45]).__next__
+        m.timed_heat(250)
+        self.assertEqual(m.info.pop('hot_heat'),[180,32])
+        m.timed_heat(185)
+        self.assertNotIn('hot_heat',m.info)
+
+    def test_mechanics_baseline(self):
+        m=self.m
+        m.info=dict(time=1,drives=[{'0':.3},{'0':.01}],tap_actual_xy=[75,80],tap_xy=[175,175])
+        self.l.current='PEI'
+        self.l.record_mechanics()
+        r=self.l.store['mechanics'][0]
+        self.assertEqual(r['xy'],[75,80])
+        self.assertEqual(r['drives'],{'0':.3})
+        c=self.cmd(ACTION='MECHANICS',ID=r['id'])
+        self.l.command(c)
+        with self.assertRaises(ValueError):self.l.command(c)
+        self.l.current='BLACK'
+        self.l.store['mechanics']*=120
+        self.l.record_mechanics()
+        db=Lab(m).store
+        self.assertEqual(len(db['mechanics']),120)
+        self.assertEqual(db['mechanical_refs']['PEI'],r)
+        self.assertEqual(db['mechanics'][-1]['plate'],'BLACK')
+        self.assertEqual(m.log,[])
+
 if __name__=='__main__':unittest.main()

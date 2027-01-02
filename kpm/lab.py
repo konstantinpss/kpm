@@ -303,6 +303,23 @@ class Lab:
         if before!=after or targets!=[m.status(n)['target'] for n in ('extruder','heater_bed')]:
             raise m.g.error('KPM: hook changed position or heaters')
 
+    def record_mechanics(self):
+        # Keep a compact successful preparation, never a full probe matrix.
+        m=self.m
+        try:
+            info=m.info
+            row={k:info[k] for k in ('time','hot','target','bed','chamber','eddy',
+                 'material','tap_temp','tap','spread','scan_bounds','scan_method',
+                 'shape','surface','span','spike','qglTemp','bed_heat','hot_heat')
+                 if k in info}
+            row.update(id=str(time.time_ns()),plate=self.current,sensor=m.p['sensor'],
+                       level=m.p['level'],xy=info.get('tap_actual_xy',info.get('tap_xy')),
+                       drives=(info.get('drives') or [{}])[0])
+            self.store['mechanics']=(self.store.get('mechanics',[])+[row])[-120:]
+            self.commit()
+        except Exception:
+            self.last='Mechanical history unavailable'
+
     def snapshot(self,state,meta):
         m=self.m
         grid=state.get('probed_matrix')
@@ -562,6 +579,21 @@ class Lab:
                 if hasattr(m,'studio'):
                     m.studio.selection.pop('plate',None)
                     m.studio.checkpoint()
+            elif a=='MECHANICS':
+                check(not m.eddy.optional('pause_resume').get('is_paused'),'Paused')
+                key=cmd.get('ID')
+                row=next((v for v in self.store.get('mechanics',[]) if v['id']==key),None)
+                check(row is not None,'Unknown run')
+                refs=dict(self.store.get('mechanical_refs',{}))
+                plate=row['plate']
+                check(cmd.get('PREVIOUS','-')==refs.get(plate,{}).get('id','-'),'Reload reference')
+                refs.pop(plate,None)
+                refs[plate]=row
+                while len(refs)>13:
+                    del refs[next(iter(refs))]
+                save(self.path+'.history',dict(self.store,mechanical_refs=refs))
+                self.store['mechanical_refs']=refs
+                self.seq+=1
             elif a=='REF':
                 key=cmd.get('ID')
                 row=next((v for v in self.store['maps'] if v['id']==key),None)
