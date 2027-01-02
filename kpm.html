@@ -493,6 +493,11 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 #health .mechGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-width:540px;margin:auto;font:clamp(10px,2.4vw,14px) monospace}
 #health .mechGrid span{text-align:center;padding:12px 0;border-radius:4px;border:1px solid var(--line)}
 #health .labrow label{max-width:100%}
+
+.warmMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;font-variant-numeric:tabular-nums}
+.warmMetrics strong{display:block;font-size:1.12em}
+.warmMetrics small,#warmChart small{color:var(--dim)}
+.warmPlot{display:block;width:100%;max-width:780px;margin:12px auto;fill:var(--dim);font:16px system-ui}
 </style>
 <body><main>
 <header>
@@ -527,6 +532,7 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <p id="error" role="alert"></p>
 <div id="home" data-page><p id="stDue" hidden></p><h1>Состояние принтера</h1>
 <aside class="metrics"><div><small>Состояние</small><strong id="stage">—</strong></div><div><small>Сопло</small><strong id="noz">—</strong></div><div><small>Стол</small><strong id="bed">—</strong></div><div><small>Втянуто</small><strong id="pending">—</strong></div><div><small>Поправка KPM</small><strong id="offset">—</strong></div></aside>
+<section hidden id="warmChart"></section>
 <section class="bedCard">
 <div class="bedHeading"><h2>Карта печати</h2><button type="button" id="bedToggle" aria-controls="bedPanel" aria-expanded="false">Показать карту</button></div>
 <div id="bedPanel" hidden>
@@ -694,6 +700,7 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <p class="hint">Один вызов занимает одну из семи позиций. Автоматический цикл продувку не выполняет.</p></section></div>
 <div data-page id="help" hidden>
 <h1>Справка</h1>
+<section><h2>Интеллектуальный прогрев</h2><p>В KPM Lab → Здоровье включите измерения Eddy после выравнивания и сохраните настройки Lab. График показывает изменение Z в одной точке относительно первого замера. На показания влияет и сам датчик. Прогноз предполагает, что Z перестанет меняться. Для продолжения подготовки нужны реальные замеры за полное окно.</p></section>
 <section><h2>Установленная пластина</h2><p>Откройте «Печать → Материал и первый слой → База пластин». Для каждой пластины задайте ID, название, предел температуры стола, разрешение Tap, температуру касания Eddy и поправку Z. Сохраните KPM Lab. Вернитесь в «Печать», выберите установленную пластину и подтвердите выбор. В режиме «Авто» выбор снова зависит от файла, Studio и профиля по умолчанию.</p><p>Ручной выбор остаётся в kpm.json.lab после перезапуска и имеет приоритет над PLATE из файла, выбором Studio и поправкой сопла. При включённом Tap поправка пластины заменяет поправку материала, диапазона или общую. Температурная кривая KPM Lab применяется дополнительно, если включена. Без Tap поправка Z не применяется. Перед сменой ID или удалением выбранной пластины вернитесь в «Авто».</p></section>
 <section><h2>Проверка пластины без нагрева</h2><p>Подставьте свои температуры в KPM_Z_PREVIEW EXTRUDER=240 BED=90 MATERIAL=PETG. Проверьте PLATE и Z. Без BED предел стола не проверяется. В «Авто» приоритет у PLATE из файла, затем у Studio и профиля Lab. В этом режиме замена Z у сопла Studio может заменить весь результат.</p></section>
 <section><h2>Карта на главной странице</h2><p>Включите «Показать карту». Настройки и предпросмотр показывают расчёт. При запуске с адаптацией и локальным Eddy Tap сравните план с отметкой «факт» и строкой KPM: Tap XY actual. Центр берётся по габаритам всех слоёв без линии KPM. Возврат к штатной точке означает, что локальная привязка недоступна.</p></section>
@@ -1481,7 +1488,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.21.0": "Update the KPM Python module to 0.21.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.22.0": "Update the KPM Python module to 0.22.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1824,7 +1831,9 @@ const translations={
   "Для отмены настройте CANCEL_PRINT. Проверьте путь кабеля для каждого выбранного угла.": "Configure CANCEL_PRINT for cancellation. Check cable travel for every selected corner.",
   "Парковка вне хода принтера.": "Parking point outside travel limits.",
   "Проверены высота, координаты и маршрут парковки?": "Have you checked parking height, coordinates and route?",
-  "В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.": "Enable parking under Print end and select a destination. Preview the file in Analysis. Minimum lift is 5 mm. An unverified height prevents XY travel. Replace the old cancel parking call with KPM_CANCEL_CAPTURE before CANCEL_PRINT_BASE and KPM_CANCEL_PARK after it. Leave PAUSE unchanged."
+  "В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.": "Enable parking under Print end and select a destination. Preview the file in Analysis. Minimum lift is 5 mm. An unverified height prevents XY travel. Replace the old cancel parking call with KPM_CANCEL_CAPTURE before CANCEL_PRINT_BASE and KPM_CANCEL_PARK after it. Leave PAUSE unchanged.",
+  "Интеллектуальный прогрев": "Smart warm-up",
+  "В KPM Lab → Здоровье включите измерения Eddy после выравнивания и сохраните настройки Lab. График показывает изменение Z в одной точке относительно первого замера. На показания влияет и сам датчик. Прогноз предполагает, что Z перестанет меняться. Для продолжения подготовки нужны реальные замеры за полное окно.": "In KPM Lab → Health, enable Eddy measurements after leveling and save Lab settings. The chart shows local Z relative to the first reading. Sensor drift also affects the result. The estimate assumes Z stays flat. Preparation resumes only after a full window of actual measurements passes."
 }
 ;
 const rxKeys=Object.keys(translations).sort((a,b)=>b.length-a.length)
@@ -3187,14 +3196,15 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
  for(const k of parkKeys)p.settings[k]??=defaults[k];
  mapJob=s.print_stats||{};
- live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
+ live=p;online=true;
+ renderWarmup($('warmChart'),p.lab);printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -3229,9 +3239,9 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
  if(parkKeys.some(k=>settings[k]!==orig.settings[k])){
-  if(live.version!=='0.21.0')return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+  if(!['0.21.0','0.22.0'].includes(live.version))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
   if(v.park&&!uiConfirm('Проверены высота, координаты и маршрут парковки?'))return;
  }
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
@@ -4325,8 +4335,35 @@ function makeStudio(){
  }}
 }
 
+function renderWarmup(node,lab){
+ const d=lab?.drift, points=lab?.progress||[], en=language==='en', t=(ru,eng)=>en?eng:ru;
+ if(!node)return;
+ node.hidden=!d?.state;
+ if(node.hidden){node.innerHTML='';return}
+ const names={window:t('Набор измерений','Sampling'),span:t('Размах выше допуска','Range above limit'),rate:t('Дрейф выше допуска','Drift above limit'),bed:t('Ожидание стола','Waiting for bed'),ready:t('Z стабилен','Z stable'),error:t('Проверка прервана','Check interrupted')};
+ const clock=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ const end=points.at(-1)?.[0]||0, unit=t(' мкм',' µm'), per=unit+t('/мин','/min');
+ let html='<h3>'+t('Интеллектуальный прогрев','Smart warm-up')+' · '+names[d.state]+'</h3>';
+ const metric=(label,v)=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>';
+ html+='<div class="warmMetrics">'+metric(t('Прошло','Elapsed'),clock(end))+
+ metric(t('Дрейф Z','Z drift'),d.rate==null?'—':d.rate.toFixed(2)+per)+
+ metric(t('Размах','Range'),d.span==null?'—':(1000*d.span).toFixed(2)+unit)+
+ metric(t('Осталось ≈','Remaining ≈'),clock(d.eta))+'</div>';
+ if(points.length){
+  const values=points.map(v=>1000*(v[1]-points[0][1])),lo=Math.floor(Math.min(-1,...values)),hi=Math.ceil(Math.max(1,...values));
+  const x=s=>65+510*s/Math.max(1,end),y=v=>14+112*(hi-v)/(hi-lo),start=x(Math.max(0,end-d.window));
+  const label=t('ΔZ от первого замера, мкм','ΔZ since first sample, µm');
+  html+='<svg class="warmPlot" role="img" aria-label="'+label+'" viewBox="0 0 640 164"><rect x="'+start+'" y="14" width="'+(575-start)+'" height="112" fill="var(--accent)" opacity=".09"/>';
+  for(const v of [hi,0,lo])html+='<path stroke="var(--line)" d="M65 '+y(v)+' H575"/><text x="55" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+  for(const sec of end>=6?[0,end/2,end]:[0])html+='<text x="'+x(sec)+'" y="151" text-anchor="middle">'+clock(sec)+'</text>';
+  html+='<polyline stroke="var(--accent)" stroke-width="2.5" fill="none" points="'+points.map(([s],i)=>x(s)+','+y(values[i])).join(' ')+'"/><circle cx="'+x(end)+'" cy="'+y(values.at(-1))+'" r="4" fill="var(--accent)"/></svg>';
+  html+='<small>'+label+' · '+t('выделено окно ','shaded window ')+Number(d.window)+t(' с',' s')+' · '+Number(d.count)+t(' замеров',' samples')+'</small>';
+ }
+ if(!['ready','error'].includes(d.state))html+='<p>'+t('Прогноз до конца проверки Z, если показания больше не изменятся.','Time left for the Z check if readings stay flat.')+'</p>';
+ node.innerHTML=html
+}
 if(typeof document.createElementNS==='function')labPanel=(()=>{
- const initial={"plates": [], "plate": "", "hooks": {}, "stages": [], "retracts": [], "curve": [], "apply": false, "stable": false, "window": 300, "limit": 0.005, "timeout": 30, "dense": false, "verify": false, "alert": 0.08, "cool": false, "bed": 45, "hot": 45, "post": 0, "exhaust": 0, "shutdown": false},root=$('labBody'),nav=$('labNav'),actions=$('labActions');
+ const initial={"plates": [], "plate": "", "hooks": {}, "stages": [], "retracts": [], "curve": [], "apply": false, "stable": false, "rate_limit": 1.0, "window": 300, "limit": 0.005, "timeout": 30, "dense": false, "verify": false, "alert": 0.08, "cool": false, "bed": 45, "hot": 45, "post": 0, "exhaust": 0, "shutdown": false},root=$('labBody'),nav=$('labNav'),actions=$('labActions');
  let tab=0,p,rev=-1,changed=false,working=false,data={maps:[],refs:{},tests:[]},seq=-1,loadingLab=false,refresh=()=>{},timer;
  const tr=(ru,en)=>language==='en'?en:ru,clone=o=>JSON.parse(JSON.stringify(o)),msg=s=>$('labMessage').textContent=s;
  function el(parent,tag,text='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
@@ -4519,10 +4556,15 @@ function mechanics(){
   else note(tr('Нет данных QGL / Z Tilt. Включите историю и выполните выравнивание через KPM.','No QGL / Z Tilt data. Enable history and run leveling through KPM.'));
   if(last.drive_alert)note(tr('Отклонение от медианы ','Deviation from median ')+JSON.stringify(last.drive_alert),true);
   title(tr('Разброс Tap по запускам, мм','Tap range per run, mm'));graph([runs.map(v=>v.spread)])();
-  title(tr('Контроль прогрева по Z','Z stability during soak'));
-  let r=row();for(let [k,s] of [['stable',tr('Измерять Eddy после QGL','Probe after leveling')],['window',tr('Окно, с','Window, s')],['limit','ΔZ, mm'],['timeout',tr('Таймаут, мин','Timeout, min')]])field(r,s,p,k);
-  note(tr('Обычный Eddy проверяет одну точку. Размах Z за всё окно должен оставаться в допуске.','Non-contact Eddy checks one point. The full window must stay within the Z range limit.'));
-  let t=note(''),paint=graph([]);refresh=()=>{let a=live.lab?.progress||[];paint([a.map(v=>v[1])]);t.textContent=(a.at(-1)?.[0]||0)+' s · ΔZ '+(live.cycle?.stable_span??'—')+' mm'};
+  title(tr('Интеллектуальный прогрев','Smart warm-up'));
+  let r=row();
+  field(r,tr('Измерять Eddy после выравнивания','Probe with Eddy after leveling'),p,'stable');
+  field(r,tr('Окно, с','Window, s'),p,'window');
+  field(r,tr('Допуск размаха, мм','Max range, mm'),p,'limit');
+  if('rate_limit' in p)field(r,tr('Допуск дрейфа, мкм/мин','Max drift, µm/min'),p,'rate_limit');
+  field(r,tr('Таймаут, мин','Timeout, min'),p,'timeout');
+  note(tr('Eddy измеряет одну опорную точку без касания. За полное окно размах и модуль скорости дрейфа должны уложиться в допуски, а стол к концу проверки — в ±2 °C от цели. Ноль отключает проверку скорости.','Eddy measures one reference point without contact. Range and absolute drift must pass over a full window with the bed within ±2 °C at decision time. Zero disables the rate check.'));
+  let chart=el(root,'div');refresh=()=>renderWarmup(chart,live.lab);
   title(tr('Подход с четырёх направлений','Four-direction test'));
   note(tr('Пустой стол, G28, QGL, BED_MESH_CLEAR, смещения 0. Измеряется разница Z после подхода с ±5 мм. Это косвенная проверка повторяемости, люфт XY по ней определить нельзя.','Empty bed, G28, leveling, BED_MESH_CLEAR, zero offsets. Compare Z after ±5 mm approaches. This cannot quantify XY backlash.'));
   op(row(),tr('Проверить подход','Test approaches'),()=>confirm(tr('Запустить перемещения и 8 измерений Eddy?','Start motion and 8 Eddy measurements?'))&&command('BACKLASH'));
@@ -4700,7 +4742,7 @@ function mechanics(){
   btn(row(),tr('Скачать отчёт JSON','Download JSON report'),async()=>{
    let version='—';if(!demo)try{version=(await request('/printer/info')).software_version}catch{}
    let report={version:live.version,klipper:version,dimensions:m.hi,region:m.region,eddy:m.eddy_offset,review:c.review,
-    cycle:Object.fromEntries(['tap','tap_xy','tap_actual_xy','spread','offset','scans','span','spike','drives','hot','target','tap_temp','stable_span','bump','spot','ok'].map(k=>[k,info[k]])),
+    cycle:Object.fromEntries(['tap','tap_xy','tap_actual_xy','spread','offset','scans','span','spike','drives','hot','target','tap_temp','stable_span','stable_rate','stable_seconds','bump','spot','ok'].map(k=>[k,info[k]])),
     trace:(data.trace||lab.trace||[]).map(([t,d,v])=>[t,d,v.map(k=>/^(G\d+|M\d+|PROBE|BED_MESH_CLEAR|BED_MESH_CALIBRATE|SET_GCODE_OFFSET|QUAD_GANTRY_LEVEL|SET_KINEMATIC_POSITION)$/.test(k)?k:'…')])};
    let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='KPM-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   })
@@ -4726,6 +4768,7 @@ function mechanics(){
   let next=live.lab?.rev||0;
   if(!p||!changed&&rev!==next){
    p=clone(live.lab?.settings||initial);if(demo)try{p=JSON.parse(localStorage.getItem('kpm.lab'))||p}catch{}
+   if(demo)p.rate_limit??=0;
    rev=next;draw()
   }
   refresh();lockLab();

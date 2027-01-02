@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.21.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.22.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -55,6 +55,10 @@ In **Print**, select a bed line. Optional bucket pre-priming (0–20 mm, 0 disab
 | Inspection | Local G-code analysis, toolhead and beam diagram, setup wizard, measurement history and CSV export |
 
 [Independent web panel and nginx setup](docs/WEB.md)
+
+## Smart warm-up
+
+In KPM Lab → Health, enable Eddy measurements after leveling and save Lab settings. The chart shows local Z relative to the first reading. Sensor drift also affects the result. The estimate assumes Z stays flat. Preparation resumes only after a full window of actual measurements passes.
 
 ## Install
 

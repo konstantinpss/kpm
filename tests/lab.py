@@ -168,6 +168,78 @@ class Tests(unittest.TestCase):
         self.assertIn('G4 P150',m.log)
         self.assertEqual(m.pending,1.75)
         self.assertEqual(m.log.count('SAVE_GCODE_STATE NAME=kpm_brush'),6)
+    def warm_fixture(self):
+        m=self.m
+        m.state['heater_bed'].update(target=90,temperature=90)
+        self.l.p.update(stable=True,window=30,timeout=2)
+        m.clock.now=0
+        m.clock.monotonic=lambda:m.clock.now
+        def pause(t):
+            m.clock.now=t
+            return t
+        m.clock.pause=pause
+        return m.clock
+
+    def test_signed_rate_and_forecast(self):
+        from kpm.lab import drift_window,drift_eta
+        cfg=dict(DEFAULT,window=30)
+        a=[(t,.1-t*.00005) for t in (0,5,16,30)]
+        span,rate,state=drift_window(a,cfg)
+        self.assertAlmostEqual(rate,-3)
+        self.assertEqual(state,'rate')
+        self.assertEqual(drift_eta(a,cfg,6,40),24)
+        self.assertIsNone(drift_eta(a,cfg,6,15))
+        self.assertEqual(len(a),4)
+
+    def test_warm_plateau(self):
+        c=self.warm_fixture()
+        self.l.probe=lambda x,y:min(c.now,30)*.00005
+        self.l.stability(90,False)
+        self.assertEqual(c.now,54)
+        self.assertEqual(self.l.drift['state'],'ready')
+        self.assertEqual(self.l.drift['eta'],0)
+
+    def test_warm_timeout(self):
+        c=self.warm_fixture()
+        self.l.probe=lambda x,y:c.now*.00005
+        with self.assertRaisesRegex(ValueError,'timeout'):
+            self.l.stability(90,False)
+        self.assertEqual(self.l.drift['state'],'error')
+        self.assertEqual(c.now,120)
+
+    def test_warm_bed(self):
+        c=self.warm_fixture()
+        def probe(x,y):
+            self.m.state['heater_bed']['temperature']=87 if c.now<48 else 90
+            return 0
+        self.l.probe=probe
+        self.l.stability(90,False)
+        self.assertEqual(c.now,48)
+
+    def test_warm_interruption(self):
+        c=self.warm_fixture()
+        def probe(x,y):
+            if c.now>=30:
+                self.m.state['heater_bed']['target']=0
+            return 0
+        self.l.probe=probe
+        self.l.stability(90,True)
+        self.assertFalse(self.l.temps)
+        with self.assertRaisesRegex(ValueError,'interrupted'):
+            self.l.stability(90,False)
+
+    def test_warm_legacy(self):
+        old=dict(DEFAULT)
+        del old['rate_limit']
+        self.assertEqual(validate(old)['rate_limit'],0)
+        for v in (-1,101,True,float('nan')):
+            with self.assertRaises(ValueError):
+                validate(dict(old,rate_limit=v))
+        self.l.temps=[[i,0] for i in range(500)]
+        graph=self.l.status()['progress']
+        self.assertLessEqual(len(graph),121)
+        self.assertEqual([graph[0][0],graph[-1][0]],[0,499])
+
     def test_stability(self):
         m=self.m
         m.state['heater_bed'].update(target=90,temperature=90)

@@ -612,7 +612,7 @@
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.21.0": "Update the KPM Python module to 0.21.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.22.0": "Update the KPM Python module to 0.22.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -955,5 +955,7 @@
   "Для отмены настройте CANCEL_PRINT. Проверьте путь кабеля для каждого выбранного угла.": "Configure CANCEL_PRINT for cancellation. Check cable travel for every selected corner.",
   "Парковка вне хода принтера.": "Parking point outside travel limits.",
   "Проверены высота, координаты и маршрут парковки?": "Have you checked parking height, coordinates and route?",
-  "В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.": "Enable parking under Print end and select a destination. Preview the file in Analysis. Minimum lift is 5 mm. An unverified height prevents XY travel. Replace the old cancel parking call with KPM_CANCEL_CAPTURE before CANCEL_PRINT_BASE and KPM_CANCEL_PARK after it. Leave PAUSE unchanged."
+  "В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.": "Enable parking under Print end and select a destination. Preview the file in Analysis. Minimum lift is 5 mm. An unverified height prevents XY travel. Replace the old cancel parking call with KPM_CANCEL_CAPTURE before CANCEL_PRINT_BASE and KPM_CANCEL_PARK after it. Leave PAUSE unchanged.",
+  "Интеллектуальный прогрев": "Smart warm-up",
+  "В KPM Lab → Здоровье включите измерения Eddy после выравнивания и сохраните настройки Lab. График показывает изменение Z в одной точке относительно первого замера. На показания влияет и сам датчик. Прогноз предполагает, что Z перестанет меняться. Для продолжения подготовки нужны реальные замеры за полное окно.": "In KPM Lab → Health, enable Eddy measurements after leveling and save Lab settings. The chart shows local Z relative to the first reading. Sensor drift also affects the result. The estimate assumes Z stays flat. Preparation resumes only after a full window of actual measurements passes."
 }

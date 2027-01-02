@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.21.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.22.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -58,6 +58,10 @@ KPM управляет началом и завершением печати в 
 [Независимая веб-панель и настройка Nginx](docs/WEB.md)
 
 [Датчики, температуры и высота перехода](docs/SENSORS.md)
+
+## Интеллектуальный прогрев
+
+В KPM Lab → Здоровье включите измерения Eddy после выравнивания и сохраните настройки Lab. График показывает изменение Z в одной точке относительно первого замера. На показания влияет и сам датчик. Прогноз предполагает, что Z перестанет меняться. Для продолжения подготовки нужны реальные замеры за полное окно.
 
 ## Первая установка
 

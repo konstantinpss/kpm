@@ -584,14 +584,15 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
  for(const k of parkKeys)p.settings[k]??=defaults[k];
  mapJob=s.print_stats||{};
- live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
+ live=p;online=true;
+ renderWarmup($('warmChart'),p.lab);printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
  eddyPanel?.data(s);
  $('net').textContent=demo?'Локально · без принтера':'Moonraker подключён';
@@ -626,9 +627,9 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0','0.22.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
  if(parkKeys.some(k=>settings[k]!==orig.settings[k])){
-  if(live.version!=='0.21.0')return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+  if(!['0.21.0','0.22.0'].includes(live.version))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.22.0');
   if(v.park&&!uiConfirm('Проверены высота, координаты и маршрут парковки?'))return;
  }
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
@@ -685,6 +686,33 @@ for(const [cmd,label] of [
 /*LIGHTING*/
 let eddyPanel=null,labPanel=null;
 /*STUDIO*/
+function renderWarmup(node,lab){
+ const d=lab?.drift, points=lab?.progress||[], en=language==='en', t=(ru,eng)=>en?eng:ru;
+ if(!node)return;
+ node.hidden=!d?.state;
+ if(node.hidden){node.innerHTML='';return}
+ const names={window:t('Набор измерений','Sampling'),span:t('Размах выше допуска','Range above limit'),rate:t('Дрейф выше допуска','Drift above limit'),bed:t('Ожидание стола','Waiting for bed'),ready:t('Z стабилен','Z stable'),error:t('Проверка прервана','Check interrupted')};
+ const clock=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ const end=points.at(-1)?.[0]||0, unit=t(' мкм',' µm'), per=unit+t('/мин','/min');
+ let html='<h3>'+t('Интеллектуальный прогрев','Smart warm-up')+' · '+names[d.state]+'</h3>';
+ const metric=(label,v)=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>';
+ html+='<div class="warmMetrics">'+metric(t('Прошло','Elapsed'),clock(end))+
+ metric(t('Дрейф Z','Z drift'),d.rate==null?'—':d.rate.toFixed(2)+per)+
+ metric(t('Размах','Range'),d.span==null?'—':(1000*d.span).toFixed(2)+unit)+
+ metric(t('Осталось ≈','Remaining ≈'),clock(d.eta))+'</div>';
+ if(points.length){
+  const values=points.map(v=>1000*(v[1]-points[0][1])),lo=Math.floor(Math.min(-1,...values)),hi=Math.ceil(Math.max(1,...values));
+  const x=s=>65+510*s/Math.max(1,end),y=v=>14+112*(hi-v)/(hi-lo),start=x(Math.max(0,end-d.window));
+  const label=t('ΔZ от первого замера, мкм','ΔZ since first sample, µm');
+  html+='<svg class="warmPlot" role="img" aria-label="'+label+'" viewBox="0 0 640 164"><rect x="'+start+'" y="14" width="'+(575-start)+'" height="112" fill="var(--accent)" opacity=".09"/>';
+  for(const v of [hi,0,lo])html+='<path stroke="var(--line)" d="M65 '+y(v)+' H575"/><text x="55" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+  for(const sec of end>=6?[0,end/2,end]:[0])html+='<text x="'+x(sec)+'" y="151" text-anchor="middle">'+clock(sec)+'</text>';
+  html+='<polyline stroke="var(--accent)" stroke-width="2.5" fill="none" points="'+points.map(([s],i)=>x(s)+','+y(values[i])).join(' ')+'"/><circle cx="'+x(end)+'" cy="'+y(values.at(-1))+'" r="4" fill="var(--accent)"/></svg>';
+  html+='<small>'+label+' · '+t('выделено окно ','shaded window ')+Number(d.window)+t(' с',' s')+' · '+Number(d.count)+t(' замеров',' samples')+'</small>';
+ }
+ if(!['ready','error'].includes(d.state))html+='<p>'+t('Прогноз до конца проверки Z, если показания больше не изменятся.','Time left for the Z check if readings stay flat.')+'</p>';
+ node.innerHTML=html
+}
 /*LAB*/
 /*EDDY*/
 if(typeof ResizeObserver==='function'){const bar=document.querySelector('main>header');if(bar)new ResizeObserver(()=>document.documentElement.style.setProperty('--sticky-top',Math.ceil(bar.getBoundingClientRect().height)+'px')).observe(bar)}

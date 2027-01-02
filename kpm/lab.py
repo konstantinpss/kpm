@@ -4,7 +4,7 @@ import json, math, os, re, statistics, tempfile, time
 
 SLOTS=('before_home','after_level','after_wipe','after_mesh','before_line')
 DEFAULT=dict(plates=[],plate='',hooks={},stages=[],retracts=[],curve=[],apply=False,
-             stable=False,window=300,limit=.005,timeout=30,dense=False,verify=False,
+             stable=False,rate_limit=1.,window=300,limit=.005,timeout=30,dense=False,verify=False,
              alert=.08,cool=False,bed=45,hot=45,post=0,exhaust=0,shutdown=False)
 
 
@@ -18,12 +18,15 @@ def number(x,lo,hi,integer=False):
 
 
 def validate(p):
+    if isinstance(p,dict):
+        p.setdefault('rate_limit',0.)  # Preserve the range-only gate on older installations.
     check(isinstance(p,dict) and p.keys()==DEFAULT.keys(),'Lab settings')
     for k in ('apply','stable','dense','verify','cool','shutdown'):
         check(type(p[k]) is bool,k)
     for k,a,b in [('window',30,900),('timeout',2,90),('hot',30,65),('bed',25,70),
                   ('post',0,120),('exhaust',0,100)]:
         number(p[k],a,b,True)
+    number(p['rate_limit'],0,100)
     number(p['limit'],.002,.1)
     number(p['alert'],.01,1)
     check(p['window']+15<p['timeout']*60,'Window / timeout')
@@ -113,6 +116,42 @@ def value_at(mesh,x,y):
     return row(j)*(1-v+j)+row(j+1)*(v-j)
 
 
+def drift_window(points,settings):
+    # Include the last reading at or before the window boundary.
+    cutoff=points[-1][0]-settings['window']
+    while len(points)>1 and points[1][0]<=cutoff:
+        points.pop(0)
+    times,z=zip(*points)
+    center=sum(times)/len(times)
+    denom=sum((t-center)**2 for t in times)
+    rate=None
+    if len(points)>=3 and denom>0:
+        rate=60000*sum((t-center)*(v-z[0]) for t,v in points)/denom
+    span=max(z)-min(z)
+    if times[0]>cutoff or rate is None:
+        reason='window'
+    elif span>settings['limit']+1e-12:
+        reason='span'
+    elif settings['rate_limit'] and abs(rate)>settings['rate_limit']+1e-9:
+        reason='rate'
+    else:
+        reason='ready'
+    return span,rate,reason
+
+
+def drift_eta(points,settings,interval,remaining):
+    # Conditional forecast only. Synthetic readings never enter the real gate.
+    future=points.copy()
+    now,z=points[-1]
+    for i in range(1,math.ceil(settings['window']/interval)+3):
+        wait=i*interval
+        if wait>=remaining:
+            break
+        future.append((now+wait,z))
+        if drift_window(future,settings)[2]=='ready':
+            return math.ceil(wait)
+
+
 class Lab:
     def __init__(self,m):
         self.m=m
@@ -129,6 +168,7 @@ class Lab:
         self.seq=0
         self.collecting=False
         self.temps=[]
+        self.drift={}
         self.start_time=0
         self.fault=''
         if os.path.isfile(self.path):
@@ -163,7 +203,7 @@ class Lab:
             caps={}
         return dict(caps=caps,settings=self.p,rev=self.rev,last=self.last,fault=self.fault,
                     plate=self.current,pinned=self.pinned,cooling=bool(self.cooling),seq=self.seq,
-                    progress=list(self.temps[-60:]),trace=list(self.trace[-32:]))
+                    drift=self.drift.copy(),progress=self.temps[:-1:max(1,math.ceil(len(self.temps)/120))]+self.temps[-1:],trace=list(self.trace[-32:]))
 
     def get_status(self,eventtime):
         return dict(self.store,trace=list(self.trace),seq=self.seq)
@@ -234,6 +274,7 @@ class Lab:
     def select(self,cmd):
         m=self.m
         self.temps=[]
+        self.drift={}
         self.last=''
         self.stop_cooling()
         self.trace=[]
@@ -391,27 +432,56 @@ class Lab:
         if not self.p['stable'] or skip:
             return
         m=self.m
-        self.ready_probe()
-        m.note('Контроль стабильности Z')
-        now=m.clock.monotonic()
-        end=now+self.p['timeout']*60
-        start=now
-        window=self.p['window']
+        self.drift=dict(state='window',window=self.p['window'],limit=self.p['limit'],
+                        rate_limit=self.p['rate_limit'],eta=None)
+        try:
+            self.ready_probe()
+            m.note('Контроль стабильности Z')
+            self.monitor_drift(bed)
+        except Exception:
+            self.drift.update(state='error',eta=None)
+            raise
+
+    def monitor_drift(self,bed):
+        m=self.m
+        start=now=m.clock.monotonic()
+        end=start+self.p['timeout']*60
+        delay=min(30,self.p['window']/5)
         samples=[]
-        while now<end:
-            if m.printer.is_shutdown() or abs(m.status('heater_bed')['target']-bed)>.1:
+
+        def check_heat():
+            if m.printer.is_shutdown():
                 raise m.g.error('KPM: heating interrupted')
+            h=m.status('heater_bed')
+            if not abs(h['target']-bed)<=.1 or not math.isfinite(h['temperature']):
+                raise m.g.error('KPM: heating interrupted')
+            return abs(h['temperature']-bed)<=2
+
+        while now<end:
+            check_heat()
             z=self.probe(m.p['ref_x'],m.p['ref_y'])
+            hot=check_heat()
             now=m.clock.monotonic()
+            if now>=end:
+                break
+            if not math.isfinite(z):
+                raise m.g.error('KPM: check Eddy measurement')
+            interval=now-samples[-1][0] if samples else delay+now-start
             samples.append((now,z))
-            while len(samples)>1 and samples[1][0]<=now-window:
-                samples.pop(0)
             self.temps.append([round(now-start,1),round(z,6)])
-            dz=max(v for _,v in samples)-min(v for _,v in samples)
-            m.info['stable_span']=round(dz,6)
-            if now-samples[0][0]>=window and dz<=self.p['limit'] and abs(m.status('heater_bed')['temperature']-bed)<=2:
+            span,rate,state=drift_window(samples,self.p)
+            if not hot:
+                state='bed'
+            eta=0 if state=='ready' else None
+            if hot and state!='ready':
+                eta=drift_eta(samples,self.p,max(delay,interval),end-now)
+            m.info.update(stable_span=round(span,6),stable_seconds=round(now-start,1),
+                          stable_rate=None if rate is None else round(rate,4))
+            self.drift.update(state=state,eta=eta,span=m.info['stable_span'],
+                              rate=m.info['stable_rate'],count=len(self.temps))
+            if state=='ready':
                 return
-            now=m.clock.pause(now+min(30,window/5))
+            now=m.clock.pause(min(end,now+delay))
         raise m.g.error('KPM: Z stability timeout')
 
     def verify_spot(self,state):

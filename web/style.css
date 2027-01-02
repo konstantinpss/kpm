@@ -491,3 +491,8 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 #health .mechGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-width:540px;margin:auto;font:clamp(10px,2.4vw,14px) monospace}
 #health .mechGrid span{text-align:center;padding:12px 0;border-radius:4px;border:1px solid var(--line)}
 #health .labrow label{max-width:100%}
+
+.warmMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;font-variant-numeric:tabular-nums}
+.warmMetrics strong{display:block;font-size:1.12em}
+.warmMetrics small,#warmChart small{color:var(--dim)}
+.warmPlot{display:block;width:100%;max-width:780px;margin:12px auto;fill:var(--dim);font:16px system-ui}

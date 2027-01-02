@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 · Beta
+
+- Add a live non-contact Eddy warm-up chart, signed Z drift and conditional ETA to Home and Lab.
+- Gate preparation on measured range, optional absolute drift and bed temperature. Preserve the existing range check for saved profiles.
+
 ## 0.21.0 · Beta
 
 - Add opt-in high parking without wiping, after skipped or successful cleaning and on explicit cancel integration. Include a file preview, configurable lift and five destinations.

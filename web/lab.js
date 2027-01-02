@@ -78,10 +78,15 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   else note(tr('Нет данных QGL / Z Tilt. Включите историю и выполните выравнивание через KPM.','No QGL / Z Tilt data. Enable history and run leveling through KPM.'));
   if(last.drive_alert)note(tr('Отклонение от медианы ','Deviation from median ')+JSON.stringify(last.drive_alert),true);
   title(tr('Разброс Tap по запускам, мм','Tap range per run, mm'));graph([runs.map(v=>v.spread)])();
-  title(tr('Контроль прогрева по Z','Z stability during soak'));
-  let r=row();for(let [k,s] of [['stable',tr('Измерять Eddy после QGL','Probe after leveling')],['window',tr('Окно, с','Window, s')],['limit','ΔZ, mm'],['timeout',tr('Таймаут, мин','Timeout, min')]])field(r,s,p,k);
-  note(tr('Обычный Eddy проверяет одну точку. Размах Z за всё окно должен оставаться в допуске.','Non-contact Eddy checks one point. The full window must stay within the Z range limit.'));
-  let t=note(''),paint=graph([]);refresh=()=>{let a=live.lab?.progress||[];paint([a.map(v=>v[1])]);t.textContent=(a.at(-1)?.[0]||0)+' s · ΔZ '+(live.cycle?.stable_span??'—')+' mm'};
+  title(tr('Интеллектуальный прогрев','Smart warm-up'));
+  let r=row();
+  field(r,tr('Измерять Eddy после выравнивания','Probe with Eddy after leveling'),p,'stable');
+  field(r,tr('Окно, с','Window, s'),p,'window');
+  field(r,tr('Допуск размаха, мм','Max range, mm'),p,'limit');
+  if('rate_limit' in p)field(r,tr('Допуск дрейфа, мкм/мин','Max drift, µm/min'),p,'rate_limit');
+  field(r,tr('Таймаут, мин','Timeout, min'),p,'timeout');
+  note(tr('Eddy измеряет одну опорную точку без касания. За полное окно размах и модуль скорости дрейфа должны уложиться в допуски, а стол к концу проверки — в ±2 °C от цели. Ноль отключает проверку скорости.','Eddy measures one reference point without contact. Range and absolute drift must pass over a full window with the bed within ±2 °C at decision time. Zero disables the rate check.'));
+  let chart=el(root,'div');refresh=()=>renderWarmup(chart,live.lab);
   title(tr('Подход с четырёх направлений','Four-direction test'));
   note(tr('Пустой стол, G28, QGL, BED_MESH_CLEAR, смещения 0. Измеряется разница Z после подхода с ±5 мм. Это косвенная проверка повторяемости, люфт XY по ней определить нельзя.','Empty bed, G28, leveling, BED_MESH_CLEAR, zero offsets. Compare Z after ±5 mm approaches. This cannot quantify XY backlash.'));
   op(row(),tr('Проверить подход','Test approaches'),()=>confirm(tr('Запустить перемещения и 8 измерений Eddy?','Start motion and 8 Eddy measurements?'))&&command('BACKLASH'));
@@ -259,7 +264,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   btn(row(),tr('Скачать отчёт JSON','Download JSON report'),async()=>{
    let version='—';if(!demo)try{version=(await request('/printer/info')).software_version}catch{}
    let report={version:live.version,klipper:version,dimensions:m.hi,region:m.region,eddy:m.eddy_offset,review:c.review,
-    cycle:Object.fromEntries(['tap','tap_xy','tap_actual_xy','spread','offset','scans','span','spike','drives','hot','target','tap_temp','stable_span','bump','spot','ok'].map(k=>[k,info[k]])),
+    cycle:Object.fromEntries(['tap','tap_xy','tap_actual_xy','spread','offset','scans','span','spike','drives','hot','target','tap_temp','stable_span','stable_rate','stable_seconds','bump','spot','ok'].map(k=>[k,info[k]])),
     trace:(data.trace||lab.trace||[]).map(([t,d,v])=>[t,d,v.map(k=>/^(G\d+|M\d+|PROBE|BED_MESH_CLEAR|BED_MESH_CALIBRATE|SET_GCODE_OFFSET|QUAD_GANTRY_LEVEL|SET_KINEMATIC_POSITION)$/.test(k)?k:'…')])};
    let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='KPM-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   })
@@ -285,6 +290,7 @@ if(typeof document.createElementNS==='function')labPanel=(()=>{
   let next=live.lab?.rev||0;
   if(!p||!changed&&rev!==next){
    p=clone(live.lab?.settings||initial);if(demo)try{p=JSON.parse(localStorage.getItem('kpm.lab'))||p}catch{}
+   if(demo)p.rate_limit??=0;
    rev=next;draw()
   }
   refresh();lockLab();

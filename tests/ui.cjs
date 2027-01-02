@@ -24,6 +24,12 @@ global.scrollTo=()=>{}
 let js=fs.readFileSync(__dirname+'/../kpm.html','utf8').split('<script>').slice(1).map(s=>s.split('</script>')[0]).join('\n')
 eval(js.slice(0,js.lastIndexOf('sync();if(!demo)'))+`
 ;(async()=>{
+let warmNode=element()
+renderWarmup(warmNode,{})
+assert(warmNode.hidden)
+renderWarmup(warmNode,{progress:[[2,.01],[35,.008],[65,.007]],drift:{window:300,count:3,rate:-2.8,span:.003,state:'window',eta:240}})
+assert(!warmNode.hidden && warmNode.markup.includes('-2.80') && warmNode.markup.includes('4:00') && warmNode.markup.includes('<polyline') && !warmNode.markup.includes('NaN'))
+
 for(const {id} of pages){go(id);assert.deepEqual(pages.filter(p=>!p.hidden).map(p=>p.id),[id])}
 assert.equal(layout.flatMap(a=>a[2]).length,Object.keys(defaults).length)
 assert.deepEqual(layout.flatMap(a=>a[2]).sort(),Object.keys(defaults).sort())

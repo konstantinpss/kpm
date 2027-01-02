@@ -21,7 +21,7 @@ from .eddy import Eddy
 from .parking import Parking
 
 class PrintManager(Parking, Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.21.0'
+    VERSION='0.22.0'
 
     def __init__(self, config):
         self.printer = config.get_printer()
