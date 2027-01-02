@@ -10,7 +10,7 @@ out.mkdir(exist_ok=True)
 target=out/(name+'.zip')
 paths=[base/x for x in ('VERSION','LICENSE','CHANGELOG.md','README.md','README_RU.md',
        'CONTRIBUTING.md','SETUP.md','VORON.md','AUTOMATION.md','UNINSTALL.md','UNINSTALL_RU.md',
-       'install.py','install.sh','uninstall.sh','print_manager.py','print_kpm.example',
+       'install.py','install.sh','uninstall.sh','print_manager.py','print_kpm.example','cancel_kpm.example',
        'kpm_print.cfg','kpm.html','build_web.py','check_file.py','test_kpm.py','moonraker-kpm.conf.example')]
 for pattern in ('screenshots/*.png','kpm/*.py','web/*.js','web/*.json','web/*.css','web/*.html','scripts/*.json',
                 'scripts/*.sh','scripts/*.py','tests/*.py','tests/*.cjs','tests/*.json','tests/ANALYSIS_ONLY_*.gcode','docs/*.md'):

@@ -13,6 +13,13 @@ class Cleaner:
             rules[0].append('waypoint_x')
         if p['approach'] in (1,3):
             rules[1].append('waypoint_y')
+        if p['park']:
+            rules[2].append('park_min')
+            if p['park_mode']==3:
+                rules[0].append('park_x')
+                rules[1].append('park_y')
+            if p['park_mode']==0 and not geo.rear_route(p):
+                raise self.g.error('KPM: парковка над корзиной требует вынесенной станции')
         if p['tap']:
             rules[0].append('ref_x')
             rules[1].append('ref_y')

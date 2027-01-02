@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0 · Beta
+
+- Add opt-in high parking without wiping, after skipped or successful cleaning and on explicit cancel integration. Include a file preview, configurable lift and five destinations.
+
 ## 0.20.0 · Beta
 
 - Add Mechanical history to KPM Lab with per-plate references, drive, Tap and heater trends, a 5 × 5 surface difference view and CSV export.

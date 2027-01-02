@@ -107,9 +107,10 @@ class Cycle:
 
     def plan_file(self):
         p=self.p
+        self.cancel_capture=None
         self.review.stop()
         self.review.report=dict(ok=False,reason='Автоочистка выключена')
-        need=p['adaptive'] or (self.catalog['mode']==1 if self.catalog else p['material']==1) or 1<=p['line_mode']<=4
+        need=p['park'] or p['adaptive'] or (self.catalog['mode']==1 if self.catalog else p['material']==1) or 1<=p['line_mode']<=4
         if not need and not p['finish']:
             return {}
         if not need:

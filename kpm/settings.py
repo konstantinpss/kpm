@@ -71,7 +71,7 @@ def migrate(old):
         old = dict(old, **{k:v[0] for k,v in features.SPECS.items()})
     if not {'grid_min','grid_max','local_tap'}.intersection(old):
         old=dict(old,grid_min=5,grid_max=15,local_tap=False)
-    for key in ('line_prime','line_passes','line_log'):
+    for key in ('park',*(k for k in features.SPECS if k.startswith('park_')),'line_prime','line_passes','line_log'):
         old.setdefault(key,features.SPECS[key][0])
     if not BANDS.keys() & old.keys():
         old = dict(old, **{k:v[0] for k,v in BANDS.items()})

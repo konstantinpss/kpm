@@ -1,0 +1,8 @@
+[gcode_macro CANCEL_PRINT]
+rename_existing: CANCEL_PRINT_BASE
+gcode:
+    TURN_OFF_HEATERS
+    M107
+    KPM_CANCEL_CAPTURE
+    CANCEL_PRINT_BASE
+    KPM_CANCEL_PARK

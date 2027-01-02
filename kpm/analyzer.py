@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import subprocess
+import tempfile
 
 if __package__:
     from .geometry import DIMS, measured, zones, rear_route, collision, bed
@@ -50,6 +51,7 @@ def scan(stream,p):
     materials=set()
     names=set()
     first=None
+    heights=[]
     offset=0
     while True:
         raw = stream.readline(1048577)
@@ -124,6 +126,8 @@ def scan(stream,p):
             if z is None or next_z is None:
                 return blocked('Неизвестен Z экструзии')
             top=max(top or 0.,z,next_z)
+            if p.get('park') and p.get('park_cancel') and (not heights or math.ceil(top)>heights[-1][1]):
+                heights.append([pos,math.ceil(top)])
             if None in (x,y,xx,yy):
                 return blocked('Неизвестно начало экструзии')
             # Include even retraction wipes and negative E, never infer extrusion
@@ -161,7 +165,7 @@ def scan(stream,p):
     else:
         reason=''
     return dict(ok=not reason,reason=reason or 'Зона очистки свободна',top=top,end_z=z,
-                first=first,material=next(iter(materials)) if len(materials)==1 else '',
+                last=[x,y],heights=heights,first=first,material=next(iter(materials)) if len(materials)==1 else '',
                 preset=next(iter(names)) if len(names)==1 else '',
                 bounds=[xmin,ymin,xmax,ymax],count=count,start=start,end=end)
 
@@ -170,6 +174,7 @@ class Review:
     """A child reads a separate descriptor. Never seek the Klipper SD stream."""
     def __init__(self):
         self.proc=None
+        self.output=None
         self.report=blocked('Нет расчёта')
         self.sig=None
 
@@ -177,8 +182,10 @@ class Review:
         if self.proc is not None:
             if self.proc.poll() is None:
                 self.proc.terminate()
-            self.proc.stdout.close()
             self.proc=None
+        if self.output is not None:
+            self.output.close()
+            self.output=None
 
     def begin(self,sd,p):
         self.stop()
@@ -190,22 +197,43 @@ class Review:
             self.path=sd['file_path']
             self.sig=signature(os.stat(self.path))
             self.start=sd['file_position']
+            # The cancellation height index can exceed a pipe buffer.
+            self.output=tempfile.TemporaryFile()
             self.proc=subprocess.Popen([sys.executable,'-I','-S',os.path.abspath(__file__),
                 self.path,json.dumps(p),json.dumps(self.sig)],stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,close_fds=True)
+                stdout=self.output,stderr=subprocess.DEVNULL,close_fds=True)
             self.report=blocked('Чтение G-кода')
         except Exception:
+            self.stop()
             self.report=blocked('Не удалось открыть файл печати')
 
     def poll(self):
         if self.proc is not None and self.proc.poll() is not None:
             try:
-                self.report=json.loads(self.proc.stdout.read(4096))
+                self.output.seek(0)
+                self.report=json.loads(self.output.read(65536))
+                self.heights=self.report.pop("heights",[])
             except Exception:
                 self.report=blocked('Ошибка анализа файла')
             finally:
                 self.stop()
         return dict(self.report)
+
+    def park_report(self,sd,cancel=False):
+        r=self.poll()
+        try:
+            pos=sd['file_position']
+            if (sd['is_active'] and self.path==sd['file_path'] and self.start==r['start']
+                    and self.sig==signature(os.stat(self.path)) and r.get('bounds')):
+                if not cancel and pos==r['end']:
+                    return r
+                if cancel and r['start']<pos<=r['end']:
+                    top=max((z for offset,z in self.heights if offset<pos),default=0)
+                    if top:
+                        return dict(r,top=top)
+        except (KeyError,AttributeError,OSError,TypeError,ValueError):
+            pass
+        return blocked('Нет подтверждённого файла или позиции')
 
     def verify(self,sd):
         report=self.poll()

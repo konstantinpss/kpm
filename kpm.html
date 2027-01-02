@@ -699,6 +699,7 @@ footer .profileLabel{font-size:13px;color:var(--dim)}
 <section><h2>Карта на главной странице</h2><p>Включите «Показать карту». Настройки и предпросмотр показывают расчёт. При запуске с адаптацией и локальным Eddy Tap сравните план с отметкой «факт» и строкой KPM: Tap XY actual. Центр берётся по габаритам всех слоёв без линии KPM. Возврат к штатной точке означает, что локальная привязка недоступна.</p></section>
 <section><h2>Продувка и завершение</h2><p>В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.</p></section>
 
+<section><h2>Парковка головы</h2><p>В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.</p></section>
 <section><h2>Паспорт механики</h2><p>В KPM Lab откройте «Паспорт механики». Включите «Журнал подготовки» для записи. Выберите пластину и проверенный запуск, затем нажмите «Сделать выбранный запуск эталоном». Сравнивайте привод, карту и нагрев при одинаковом прогреве. Паспорт не меняет настройки принтера.</p></section>
 <section><h2>KPM Lab</h2><p>Проверьте файл в анализаторе и откройте симуляцию. Кнопка KPM Lab сохраняет только настройки лаборатории. Новые автоматические операции по умолчанию выключены.</p><button type="button" data-link="health">KPM Lab →</button></section>
 <section class="setupIntro">
@@ -1109,7 +1110,7 @@ const translations={
   "Три положительных расстояния до крайних точек всей головы, включая обдув.": "Enter positive distances to the outermost points of the toolhead.",
   "Начало корзины": "Bucket start",
   "Конец корзины": "Bucket end",
-  "Парковка X": "Park X",
+  "Парковка X": "Parking X",
   "Положение Y": "Y position",
   "Высота продувки Z": "Purge Z",
   "Высота перехода Z": "Bucket to brush Z",
@@ -1480,7 +1481,7 @@ const translations={
   "Расчёт по текущим полям. Преднагрев до второй температуры, предочистка от второй + 10 °C до 210 °C и не выше температуры печати.": "Calculated from current fields. Preheat capped at second wipe temperature.",
   "· есть несохранённые изменения": "· unsaved changes",
   "Модуль print_manager не загружен": "print_manager is not loaded",
-  "Для этой панели обновите Python-модуль KPM до версии 0.20.0": "Update the KPM Python module to 0.20.0 for this panel",
+  "Для этой панели обновите Python-модуль KPM до версии 0.21.0": "Update the KPM Python module to 0.21.0 for this panel",
   "Локально · без принтера": "Local · offline",
   "Moonraker подключён": "Moonraker connected",
   "Печать или цикл KPM · настройки заблокированы": "Print or KPM cycle active · settings locked",
@@ -1794,7 +1795,36 @@ const translations={
   "Продувка и завершение": "Priming and print end",
   "В «Печати» выберите 1–3 прохода. Предподача 0 мм отключает подачу перед линией. Если набор не помещается, он пропускается вместе с предподачей. Вызывайте PRINT_END до отключения нагрева. Парное завершение сбрасывает временный Z вместе с ручной подстройкой даже без очистки.": "In Print, select 1–3 passes. Set priming to 0 mm to disable it. If the set does not fit, all passes and priming are skipped. Call PRINT_END before turning off heat. A paired end clears temporary Z including live adjustments even without cleaning.",
   "Паспорт механики": "Mechanical history",
-  "В KPM Lab откройте «Паспорт механики». Включите «Журнал подготовки» для записи. Выберите пластину и проверенный запуск, затем нажмите «Сделать выбранный запуск эталоном». Сравнивайте привод, карту и нагрев при одинаковом прогреве. Паспорт не меняет настройки принтера.": "Open Mechanical history in KPM Lab. Enable Preparation history to record data. Choose a plate and a known good run, then select Set selected run as reference. Compare motors, mesh and heating under similar thermal conditions. The report does not tune the printer."
+  "В KPM Lab откройте «Паспорт механики». Включите «Журнал подготовки» для записи. Выберите пластину и проверенный запуск, затем нажмите «Сделать выбранный запуск эталоном». Сравнивайте привод, карту и нагрев при одинаковом прогреве. Паспорт не меняет настройки принтера.": "Open Mechanical history in KPM Lab. Enable Preparation history to record data. Choose a plate and a known good run, then select Set selected run as reference. Compare motors, mesh and heating under similar thermal conditions. The report does not tune the printer.",
+  "Парковка головы": "Toolhead parking",
+  "Парковать после печати": "Park after printing",
+  "Высокая парковка без спуска. Нужен проверенный файл. Порядок движения берётся из геометрии.": "Park high without descending. Requires a verified file. Uses the approach selected in Geometry.",
+  "Место парковки": "Parking position",
+  "Дальний угол выбирается по расстоянию до габаритов всех моделей.": "Choose the corner farthest from the bounds of all printed objects.",
+  "Для режима «Свои координаты».": "For custom coordinates.",
+  "Парковка Y": "Parking Y",
+  "Подъём для парковки": "Parking lift",
+  "Подъём относительно конечного Z. При нехватке хода перемещение XY отменяется.": "Lift relative to final Z. XY travel is skipped if height is insufficient.",
+  "Минимальный Z парковки": "Minimum parking Z",
+  "Также учитывается безопасная высота над столом. Парковка никогда не опускает голову.": "Safe travel clearance also applies. Parking never lowers the toolhead.",
+  "Скорость парковки": "Parking speed",
+  "Скорость XY с учётом ограничений принтера.": "XY speed subject to printer limits.",
+  "Отступ от пределов осей": "Inset from travel limits",
+  "Только для углов. Отступ от пределов хода X и Y.": "Corners only. Measured from X and Y axis limits.",
+  "При пропуске очистки": "If cleaning is skipped",
+  "Если включённая очистка пропущена, проверить возможность высокой парковки.": "Check high parking if enabled cleaning is skipped.",
+  "После успешной очистки": "After successful cleaning",
+  "После щётки снова подняться выше модели до перемещения XY.": "Lift above the model again before leaving the brush.",
+  "При отмене печати": "On print cancellation",
+  "Требуется подключение команд в CANCEL_PRINT по инструкции. В паузе парковка пропускается.": "Requires the CANCEL_PRINT integration in the guide. Skipped while paused.",
+  "Сзади слева": "Rear left",
+  "Сзади справа": "Rear right",
+  "Свои координаты": "Custom coordinates",
+  "Дальний угол": "Farthest corner",
+  "Для отмены настройте CANCEL_PRINT. Проверьте путь кабеля для каждого выбранного угла.": "Configure CANCEL_PRINT for cancellation. Check cable travel for every selected corner.",
+  "Парковка вне хода принтера.": "Parking point outside travel limits.",
+  "Проверены высота, координаты и маршрут парковки?": "Have you checked parking height, coordinates and route?",
+  "В разделе «Завершение печати» включите парковку и выберите точку. Проверьте маршрут по файлу в анализаторе. Минимальный подъём 5 мм. При неподтверждённой высоте KPM пропустит XY. Для отмены нужны KPM_CANCEL_CAPTURE перед CANCEL_PRINT_BASE и KPM_CANCEL_PARK после него вместо старого вызова парковки. Не меняйте PAUSE.": "Enable parking under Print end and select a destination. Preview the file in Analysis. Minimum lift is 5 mm. An unverified height prevents XY travel. Replace the old cancel parking call with KPM_CANCEL_CAPTURE before CANCEL_PRINT_BASE and KPM_CANCEL_PARK after it. Leave PAUSE unchanged."
 }
 ;
 const rxKeys=Object.keys(translations).sort((a,b)=>b.length-a.length)
@@ -2028,6 +2058,7 @@ const layout=[
  ['printFields','Способ продувки',['line_mode','line_bucket_e'],'Подача в корзину применяется только в режиме «В корзину». Для него нужна горячая протирка.'],
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist','line_prime','line_passes','line_log'],'Если места в пределах карты нет, линия пропускается.'],
  ['endFields','Ретракт и очистка',['retract','finish','end_hot','first','end_second'],'Ретракт и сброс временного Z выполняются и без очистки. Вызовите PRINT_END до отключения нагрева сопла.'],
+ ['endFields','Парковка головы',['park', 'park_mode', 'park_x', 'park_y', 'park_lift', 'park_min', 'park_speed', 'park_edge', 'park_skip', 'park_after', 'park_cancel'],'Для отмены настройте CANCEL_PRINT. Проверьте путь кабеля для каждого выбранного угла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
  ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
  ['wipeFields','Охлаждение и предочистка',['second','fan','timeout'],'Для Eddy температура касания задаётся отдельно в разделе «Подготовка».'],
@@ -2046,7 +2077,7 @@ for(let i=1;i<=5;i++){
 }
 blocks.push(['Поправка Z',bandRows,'']);
 layout.push(['printFields','Поправка Z по температуре',bandRows.map(r=>r[0]),'Используется EXTRUDER из PRINT_START один раз после Tap. Обе границы входят в диапазон. Вне диапазонов действует базовая поправка. Положительное Z поднимает сопло.']);
-const extraGroups={"Прогрев": [["soak", "Ждать стабилизации", false, null, null, 1, "", "После нагрева стола проверять разброс температуры стола, камеры и Eddy за всё окно.", null], ["chamber", "Цель камеры", 0, 0, 65, 1, "°C", "Ноль отключает порог. Нагрев камеры пассивный.", null], ["window_s", "Окно стабильности", 90, 20, 600, 5, "с", "Период наблюдения за температурой. Например, при окне 90 с и допуске 1 °C разница между максимумом и минимумом каждого датчика за последние 90 с должна быть не больше 1 °C. Проверка повторяется каждые 5 с. До заполнения окна печать не начнётся.", null], ["swing", "Допуск за окно", 1.0, 0.1, 5, 0.1, "°C", "Максимальный размах каждого из трёх датчиков.", null], ["soak_min", "Лимит ожидания", 30, 1, 90, 1, "мин", "При превышении подготовка останавливается, нагрев отключается.", null]], "Карта и контроль": [["adaptive", "Адаптивная карта", false, null, null, 1, "", "Учитывает границы карты и точку привязки из Klipper. При нехватке данных используется полная карта.", null], ["border", "Поля карты", 10, 2, 40, 1, "мм", "Поля карты", null], ["pitch", "Шаг сетки", 18, 10, 40, 1, "мм", "Целевое расстояние между соседними точками. Ограничения ниже действуют по каждой оси.", null], ["grid_min", "Минимум точек", 5, 5, 31, 2, "", "Нечётное число по каждой оси. Если точки окажутся ближе 1 мм, используется штатная карта.", null], ["grid_max", "Максимум точек", 15, 5, 31, 2, "", "Нечётное число по каждой оси. Для алгоритма Lagrange доступно только 5.", null], ["local_tap", "Tap в центре задания", false, null, null, 1, "", "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверьте чистоту всей пластины. При несовместимости до замера используется штатная точка.", null], ["guard", "Проверять карту и Tap", false, null, null, 1, "", "При выбросе или большом перепаде повторить сканирование один раз. Повторная ошибка останавливает старт.", null], ["span_max", "Перепад карты", 0.35, 0.05, 1.0, 0.005, "мм", "Перепад карты", null], ["spike_max", "Локальный выброс", 0.1, 0.02, 0.5, 0.005, "мм", "Максимальное отклонение точки от медианы соседей.", null], ["drift_max", "Предупреждение по Tap", 0.1, 0.01, 0.5, 0.005, "мм", "Сравнение с медианой последних успешных подготовок при тех же температурах.", null], ["history", "Журнал подготовки", true, null, null, 1, "", "Журнал хранит 30 попыток. Паспорт механики отдельно хранит 120 успешных подготовок. Отключение останавливает запись и сохраняет историю.", null]], "Продувка": [["line_mode", "Режим", 0, 0, 5, 1, "", "Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.", ["Выключена", "Спереди", "Слева", "Справа", "Ближе к старту", "В корзину"]], ["line_length", "Длина", 80, 25, 180, 1, "мм", "Длина", null], ["line_width", "Ширина", 0.55, 0.35, 0.8, 0.01, "мм", "Ширина", null], ["line_height", "Высота", 0.25, 0.18, 0.32, 0.01, "мм", "Высота", null], ["line_flow", "Объём", 100, 70, 120, 1, "%", "Объём", null], ["line_feed", "Скорость", 20, 5, 40, 1, "мм/с", "Скорость", null], ["line_dist", "Зазор до модели", 10, 4, 40, 1, "мм", "Зазор до модели", null], ["line_bucket_e", "Подача в корзину", 8, 1, 20, 1, "мм", "Подача в корзину", null], ["line_prime", "Предподача над корзиной", 0.0, 0, 20, 0.5, "мм", "Для линии на столе. 0 отключает подачу. После компенсации ретракта и до горячей протирки.", null], ["line_passes", "Число проходов", 1, 1, 3, 1, "", "1 отключает повтор. До трёх параллельных линий с разворотом. Если места мало, все проходы пропускаются.", null], ["line_log", "Расчёт подачи в консоли", false, null, null, 1, "", "Показывать расчётную длину филамента для продувки. Фактический выход пластика не измеряется.", null]], "Профили": [["material", "Материал", 0, 0, 4, 1, "", "Приоритет ручного выбора. Для «Из файла» нужен однозначный filament_type в комментарии OrcaSlicer.", ["Общий", "Из файла", "PLA", "PETG", "ABS"]], ["air", "Управлять вентиляторами", false, null, null, 1, "", "Назначьте fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.", null], ["after_min", "Фильтрация после печати", 0, 0, 60, 1, "мин", "Сохранить обороты фильтров и постепенно нарастить вытяжку, затем вернуть исходные скорости.", null], ["filter_limit", "Ресурс фильтров", 100, 1, 2000, 1, "ч", "Ресурс фильтров", null]], "PLA": [["pla_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["pla_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["pla_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["pla_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["pla_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["pla_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "PETG": [["petg_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["petg_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["petg_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["petg_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["petg_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["petg_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "ABS": [["abs_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["abs_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["abs_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["abs_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["abs_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["abs_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Общий": [["base_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Ресурс щётки": [["alternate", "Чередовать проходы", false, null, null, 1, "", "Поочерёдно менять полосу по Y и направление каждого рабочего прохода.", null], ["brush_limit", "Напомнить через", 1000, 10, 50000, 1, "проходов", "Напомнить через", null]]}, choices={},extraKeys=[];
+const extraGroups={"Парковка головы": [["park", "Парковать после печати", false, null, null, 1, "", "Высокая парковка без спуска. Нужен проверенный файл. Порядок движения берётся из геометрии.", null], ["park_mode", "Место парковки", 0, 0, 4, 1, "", "Дальний угол выбирается по расстоянию до габаритов всех моделей.", ["Над корзиной", "Сзади слева", "Сзади справа", "Свои координаты", "Дальний угол"]], ["park_x", "Парковка X", 50.0, -1000, 2000, 0.1, "мм", "Для режима «Свои координаты».", null], ["park_y", "Парковка Y", 355.0, -1000, 2000, 0.1, "мм", "Для режима «Свои координаты».", null], ["park_lift", "Подъём для парковки", 5.0, 5, 50, 0.5, "мм", "Подъём относительно конечного Z. При нехватке хода перемещение XY отменяется.", null], ["park_min", "Минимальный Z парковки", 30.0, 0, 2000, 0.5, "мм", "Также учитывается безопасная высота над столом. Парковка никогда не опускает голову.", null], ["park_speed", "Скорость парковки", 100, 5, 200, 1, "мм/с", "Скорость XY с учётом ограничений принтера.", null], ["park_edge", "Отступ от пределов осей", 5.0, 1, 100, 0.5, "мм", "Только для углов. Отступ от пределов хода X и Y.", null], ["park_skip", "При пропуске очистки", true, null, null, 1, "", "Если включённая очистка пропущена, проверить возможность высокой парковки.", null], ["park_after", "После успешной очистки", false, null, null, 1, "", "После щётки снова подняться выше модели до перемещения XY.", null], ["park_cancel", "При отмене печати", false, null, null, 1, "", "Требуется подключение команд в CANCEL_PRINT по инструкции. В паузе парковка пропускается.", null]], "Прогрев": [["soak", "Ждать стабилизации", false, null, null, 1, "", "После нагрева стола проверять разброс температуры стола, камеры и Eddy за всё окно.", null], ["chamber", "Цель камеры", 0, 0, 65, 1, "°C", "Ноль отключает порог. Нагрев камеры пассивный.", null], ["window_s", "Окно стабильности", 90, 20, 600, 5, "с", "Период наблюдения за температурой. Например, при окне 90 с и допуске 1 °C разница между максимумом и минимумом каждого датчика за последние 90 с должна быть не больше 1 °C. Проверка повторяется каждые 5 с. До заполнения окна печать не начнётся.", null], ["swing", "Допуск за окно", 1.0, 0.1, 5, 0.1, "°C", "Максимальный размах каждого из трёх датчиков.", null], ["soak_min", "Лимит ожидания", 30, 1, 90, 1, "мин", "При превышении подготовка останавливается, нагрев отключается.", null]], "Карта и контроль": [["adaptive", "Адаптивная карта", false, null, null, 1, "", "Учитывает границы карты и точку привязки из Klipper. При нехватке данных используется полная карта.", null], ["border", "Поля карты", 10, 2, 40, 1, "мм", "Поля карты", null], ["pitch", "Шаг сетки", 18, 10, 40, 1, "мм", "Целевое расстояние между соседними точками. Ограничения ниже действуют по каждой оси.", null], ["grid_min", "Минимум точек", 5, 5, 31, 2, "", "Нечётное число по каждой оси. Если точки окажутся ближе 1 мм, используется штатная карта.", null], ["grid_max", "Максимум точек", 15, 5, 31, 2, "", "Нечётное число по каждой оси. Для алгоритма Lagrange доступно только 5.", null], ["local_tap", "Tap в центре задания", false, null, null, 1, "", "Только для Eddy Tap с адаптивной картой. Центр габаритов всех слоёв без линии KPM. Проверьте чистоту всей пластины. При несовместимости до замера используется штатная точка.", null], ["guard", "Проверять карту и Tap", false, null, null, 1, "", "При выбросе или большом перепаде повторить сканирование один раз. Повторная ошибка останавливает старт.", null], ["span_max", "Перепад карты", 0.35, 0.05, 1.0, 0.005, "мм", "Перепад карты", null], ["spike_max", "Локальный выброс", 0.1, 0.02, 0.5, 0.005, "мм", "Максимальное отклонение точки от медианы соседей.", null], ["drift_max", "Предупреждение по Tap", 0.1, 0.01, 0.5, 0.005, "мм", "Сравнение с медианой последних успешных подготовок при тех же температурах.", null], ["history", "Журнал подготовки", true, null, null, 1, "", "Журнал хранит 30 попыток. Паспорт механики отдельно хранит 120 успешных подготовок. Отключение останавливает запись и сохраняет историю.", null]], "Продувка": [["line_mode", "Режим", 0, 0, 5, 1, "", "Линия строится в свободной области внутри карты. Корзина требует проверенной геометрии и горячей протирки.", ["Выключена", "Спереди", "Слева", "Справа", "Ближе к старту", "В корзину"]], ["line_length", "Длина", 80, 25, 180, 1, "мм", "Длина", null], ["line_width", "Ширина", 0.55, 0.35, 0.8, 0.01, "мм", "Ширина", null], ["line_height", "Высота", 0.25, 0.18, 0.32, 0.01, "мм", "Высота", null], ["line_flow", "Объём", 100, 70, 120, 1, "%", "Объём", null], ["line_feed", "Скорость", 20, 5, 40, 1, "мм/с", "Скорость", null], ["line_dist", "Зазор до модели", 10, 4, 40, 1, "мм", "Зазор до модели", null], ["line_bucket_e", "Подача в корзину", 8, 1, 20, 1, "мм", "Подача в корзину", null], ["line_prime", "Предподача над корзиной", 0.0, 0, 20, 0.5, "мм", "Для линии на столе. 0 отключает подачу. После компенсации ретракта и до горячей протирки.", null], ["line_passes", "Число проходов", 1, 1, 3, 1, "", "1 отключает повтор. До трёх параллельных линий с разворотом. Если места мало, все проходы пропускаются.", null], ["line_log", "Расчёт подачи в консоли", false, null, null, 1, "", "Показывать расчётную длину филамента для продувки. Фактический выход пластика не измеряется.", null]], "Профили": [["material", "Материал", 0, 0, 4, 1, "", "Приоритет ручного выбора. Для «Из файла» нужен однозначный filament_type в комментарии OrcaSlicer.", ["Общий", "Из файла", "PLA", "PETG", "ABS"]], ["air", "Управлять вентиляторами", false, null, null, 1, "", "Назначьте fan_generic в разделе «Принтер». Штатные heater_fan не изменяются.", null], ["after_min", "Фильтрация после печати", 0, 0, 60, 1, "мин", "Сохранить обороты фильтров и постепенно нарастить вытяжку, затем вернуть исходные скорости.", null], ["filter_limit", "Ресурс фильтров", 100, 1, 2000, 1, "ч", "Ресурс фильтров", null]], "PLA": [["pla_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["pla_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["pla_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["pla_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["pla_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["pla_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["pla_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "PETG": [["petg_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["petg_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["petg_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["petg_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["petg_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["petg_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["petg_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "ABS": [["abs_soak", "Ожидать прогрева", false, null, null, 1, "", "Ожидать прогрева", null], ["abs_target", "Цель камеры", 0, 0, 65, 1, "°C", "Цель камеры", null], ["abs_tap", "Температура Tap", 150, 110, 260, 1, "°C", "Выше 160 °C только для Eddy Tap. Выше 180 °C возможно повреждение покрытия.", null], ["abs_own", "Своя поправка Z", false, null, null, 1, "", "Если включено, заменяет температурные диапазоны и базовую поправку только для этого материала.", null], ["abs_z", "Поправка Z", 0.0, -0.15, 0.15, 0.005, "мм", "Поправка Z", null], ["abs_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["abs_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Общий": [["base_nevermore", "Nevermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_evenmore", "Evermore", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null], ["base_exhaust", "Exhaust", -1, -1, 100, 1, "%", "−1 оставляет управление принтеру. 0 выключает. Для вытяжки при заданной цели это максимальная скорость.", null]], "Ресурс щётки": [["alternate", "Чередовать проходы", false, null, null, 1, "", "Поочерёдно менять полосу по Y и направление каждого рабочего прохода.", null], ["brush_limit", "Напомнить через", 1000, 10, 50000, 1, "проходов", "Напомнить через", null]]}, choices={},extraKeys=[];
 for(const [title,items] of Object.entries(extraGroups)){
  const rows=items.map(([id,label,init,min,max,step,u,tip,options])=>{
   tips[id]=tip;extraKeys.push(id);if(options)choices[id]=options;
@@ -2055,6 +2086,7 @@ for(const [title,items] of Object.entries(extraGroups)){
  blocks.push([title,rows,'']);
  if(['PLA','PETG','ABS'].includes(title))layout.push(['profiles',title,rows.map(r=>r[0]),'Настройки применяются только при выборе '+title+'.'])
 }
+const parkKeys=['park', 'park_mode', 'park_x', 'park_y', 'park_lift', 'park_min', 'park_speed', 'park_edge', 'park_skip', 'park_after', 'park_cancel'];
 const machineSchema={"bed_x": [0.0, -1000, 2000], "bed_y": [0.0, -1000, 2000], "bed_w": [350.0, 20, 2000], "bed_d": [350.0, 20, 2000], "side": [0, 0, 3], "edge": [2.0, 0.5, 50], "approach": [0, 0, 3], "waypoint_x": [0.0, -1000, 2000], "waypoint_y": [0.0, -1000, 2000], "head_rear": [0.0, 0, 500], "beam": [false], "axis": [0, 0, 1], "beam_lo": [0.0, 0, 500], "beam_hi": [0.0, 0, 500], "beam_z": [0.0, 0, 500], "sensor": [0, 0, 7], "level": [0, 0, 3], "ref_x": [175.0, -1000, 2000], "ref_y": [175.0, -1000, 2000]};
 const machineDefs={
  bed_x:['Левая граница X','Координата левого края рабочего поля. Может отличаться от минимума хода.'],
@@ -2405,6 +2437,10 @@ function drawMachine(){
  for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','ref_x','ref_y','trim'],p.sensor<=2],[['eddy_temp','rapid','tolerance','retries','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
+ for(const key of parkKeys.slice(1)){
+  const line=$(key).closest?.('.row'),mode=readField('park_mode');
+  if(line)line.hidden=!readField('park')||(['park_x','park_y'].includes(key)&&mode!==3)||(key==='park_edge'&&![1,2,4].includes(mode))
+ }
  const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=p.sensor>2;
  if(!Object.values(p).every(v=>typeof v==='boolean'||Number.isFinite(v))||p.bed_w<=0||p.bed_d<=0){
   $('geoWarning').textContent='Проверьте размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
@@ -2505,6 +2541,35 @@ function scanEstimate(mesh,m,rapid){
   (delta>=0?'Экономия':'Дольше на')+' '+Math.abs(delta).toFixed(1)+' с ('+Math.round(100*Math.abs(delta)/std)+' %) · '+
   (ratios.length?'По истории':'Оценка без истории')+' · Один проход без прогрева и Tap.'
 }
+function parkingView(p,r,n,m){
+ const t=(ru,en)=>language==='en'?en:ru;
+ if(!n('park')||!r?.bounds||!r.last?.every(Number.isFinite))return null;
+ const skip=reason=>({detail:reason,svg:'',blocked:true});
+ const lo=m?.lo,hi=m?.hi,mode=n('park_mode'),edge=n('park_edge');
+ const z=Math.max(r.end_z+n('park_lift'),n('park_min'),p.clearance);
+ if(!Number.isFinite(z)||r.end_z<r.top-.001)return skip(t('Конечный Z ниже детали','End Z below print'));
+ if(hi&&z>hi[2]-.1)return skip(t('Недостаточно хода Z','Insufficient Z travel'));
+ let dest=[p.bx,p.by];
+ if(mode===3)dest=[n('park_x'),n('park_y')];
+ else if(mode){
+  if(!lo||!hi)return skip(t('Нужны пределы Klipper','Klipper limits required'));
+  const x=lo[0]+edge,y=lo[1]+edge,u=hi[0]-edge,v=hi[1]-edge;
+  if(x>u||y>v)return skip(t('Большой отступ','Inset too large'));
+  const corners=[[x,v],[u,v],[x,y],[u,y]], [a,b,c,d]=r.bounds;
+  const distance=([i,j])=>Math.hypot(Math.max(a-i,i-c,0),Math.max(b-j,j-d,0));
+  dest=mode===4?corners.reduce((best,item)=>distance(item)>distance(best)?item:best):corners[mode-1]
+ }
+ const [x,y]=dest,points=leg({...p,bx:x,by:y},r.last);
+ if(!points.flat().every(Number.isFinite)||lo&&hi&&points.some(pt=>pt.some((v,i)=>v<lo[i]||v>hi[i])))return skip(t('За пределами хода','Outside travel'));
+ const after=n('finish')&&n('park_after')&&r.ok;
+ if(n('finish')&&!n('park_skip')&&!n('park_after'))return null;
+ const color='#0aa8bb';
+ const svg=(after?'':pathXY(points,color,'6 4'))+'<circle cx="'+x+'" cy="'+(-y)+'" r="4" fill="'+color+'" stroke="currentColor"/>';
+ let detail='X'+x+' Y'+y+' · Z≈'+Number(z.toFixed(2));
+ if(n('finish'))detail+=' · '+(after?t('после щётки','after wipe'):t('при пропуске','if skipped'));
+ if(!hi)detail+=' · '+t('без проверки хода','limits unknown');
+ return {svg,detail,points,z}
+}
 function drawPlan(n){
  const p=draftGeometry(),f=frame(p);
  if(result&&result.snapshot!==JSON.stringify(p)){
@@ -2549,8 +2614,11 @@ function drawPlan(n){
    points.push(...pts.map(([x,y])=>vertical?[p.right-y,p.front+p.margin+x]:[p.left+p.margin+x,p.back-y]))
   }
  }
- img+=pathXY(points,'var(--accent)','4 2');
- if(step)img+=headAt(p,f,points.at(-1));
+ const park=parkingView(p,r,n,live?.machine);
+ if(park)$('extent').textContent+=(language==='en'?' · Parking · ':' · Парковка · ')+park.detail;
+ if(n('finish')||!n('park'))img+=pathXY(points,'var(--accent)','4 2');
+ if(park)img+=park.svg;
+ if(step&&(!n('park')||n('finish')))img+=headAt(p,f,points.at(-1));
  $('drawing').innerHTML=img;
  $('bands').textContent='Зона головы с запасом · '+zone.head.map(v=>v.toFixed(1)).join(' / ')+' мм'+(p.beam?' · порог балки Z '+zone.floor.toFixed(2):' · балка отключена');
  $('stepName').textContent=['Обзор','Подъём','Подход','Подход','Над корзиной','Спуск','Проход по щётке'][step]+(!r.last?' · условный старт из центра':'')+(step>=5&&!allowed?' · спуск запрещён':'');
@@ -2600,6 +2668,7 @@ function checkProfile(v){
  if(!station(v))
   throw Error('Проверьте границы корзины, отступы щётки и высоту перехода.');
  if(v.warm_pct>v.clean_pct)throw Error('Преднагрев выше температуры предочистки.');
+ if(v.park&&v.park_mode===3&&live?.machine?.lo&&[v.park_x,v.park_y].some((x,i)=>x<live.machine.lo[i]||x>live.machine.hi[i]))throw Error('Парковка вне хода принтера.');
  if(v.finish&&!measured(v))throw Error('Задайте габариты головы.');
  if(v.finish&&!outside(v))throw Error('Станция должна быть за выбранным краем.');
  if(v.sensor>2&&v.tap)throw Error('Отключите касание для этого датчика.');
@@ -2623,7 +2692,7 @@ function unpack(text,onLegacy=()=>{}){
  if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0;v.eddy_temp??=v.second;v.end_hot??=true;v.end_second??=v.second}
  if(v&&typeof v==='object'&&!deviceKeys.some(k=>k in v))for(const k of deviceKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!extraKeys.some(k=>k in v))for(const k of extraKeys)v[k]=defaults[k];
- if(v&&typeof v==='object')for(const k of ['line_prime','line_passes','line_log'])if(!(k in v))v[k]=defaults[k];
+ if(v&&typeof v==='object')for(const k of [...parkKeys,'line_prime','line_passes','line_log'])if(!(k in v))v[k]=defaults[k];
  if(v&&typeof v==='object'&&!['grid_min','grid_max','local_tap'].some(k=>k in v))Object.assign(v,{grid_min:5,grid_max:15,local_tap:false});
  if(v&&typeof v==='object'&&!bandRows.some(([k])=>k in v))for(const [k,,init] of bandRows)v[k]=init;
  if(v&&typeof v==='object'&&!('pattern' in v))v.pattern=0;
@@ -2893,7 +2962,7 @@ function renderBedMap(){
   return
  }
  const running=['printing','paused'].includes(mapJob.state)||live?.active||!!(live?.busy&&live?.cycle?.time&&!live.cycle.ok&&!live.cycle.error);
- const last=!running&&!result&&!dirty&&live.cycle?.ok&&!!live.cycle?.tap_xy;
+ const last=!running&&!result&&!dirty&&live.cycle?.ok&&!!(live.cycle?.tap_xy||live.cycle?.parking);
  const useCycle=running||last;
  const stale=running&&!live.active&&!live.busy&&live.cycle?.ok;
  const cycle=useCycle&&!stale?live.cycle||{}:{};
@@ -2943,6 +3012,13 @@ function renderBedMap(){
   layer('model',t('Контур модели','Model outline'),'#d99928','<path d="'+d+'" stroke="#d99928" stroke-width="1.6" vector-effect="non-scaling-stroke" fill="'+(shape.polygon?'#d99928':'none')+'" fill-opacity=".12"/>',shape.polygon?t('Полигоны объектов','Object polygons'):t('Внешние стенки первого слоя','First-layer outer walls'))
  }else if(bounds)layer('model',t('Габариты модели','Model bounds'),'#d99928',rectangle(bounds,'#d99928',.09,'3 4'),xy(bounds));
  if(tracks.length)layer('purge',t('Линия продувки','Purge line'),'#ed589c',tracks.map(([a,b,c,d])=>pathXY([[a,b],[c,d]],'#ed589c')).join(''),tracks.length+' × '+n('line_length')+' mm'+(running&&!cycle.volume?t(' · план',' · planned'):''));
+ const park=parkingView(p,last?cycle.park_file:r,n,live?.machine);
+ if(park){
+  const actual=useCycle&&cycle.parking;
+  const label=t('Парковка','Parking');
+  if(actual?.ok)layer('parking',label,'#0aa8bb','<circle cx="'+actual.xy[0]+'" cy="'+(-actual.xy[1])+'" r="4" fill="#0aa8bb"/>',xy(actual.xy)+' · Z'+actual.z.toFixed(2));
+  else layer('parking',label,'#0aa8bb',actual?.reason?' ':park.svg||' ',actual?.reason||park.detail)
+ }
  if(tap&&tap.every(Number.isFinite))layer('tap',tapLabel,'#f16c3c','<circle cx="'+tap[0]+'" cy="'+(-tap[1])+'" r="'+k+'" fill="#f16c3c" stroke="currentColor" vector-effect="non-scaling-stroke"/>','X '+Number(tap[0].toFixed(4))+' · Y '+Number(tap[1].toFixed(4)));
  $('bedSource').textContent=running?t('Текущая печать','Current print'):last?t('Последняя подготовка','Last preparation'):result?t('Предпросмотр файла','File preview'):t('Геометрия принтера','Printer geometry');
  $('bedFile').textContent=job||(!running&&result?.name)||'';
@@ -3062,6 +3138,7 @@ function preview(){
  $('lineSummary').textContent='Продувка · '+(choices.line_mode[n('line_mode')]||'Выключена');
  $('endSummary').textContent='Ретракт '+n('retract')+' мм · '+($('finish').checked?'Очистка '+(n('end_hot')?'при температуре печати':n('first')+' °C')+' → '+n('end_second')+' °C':'Очистка выключена');
  $('lastTap').textContent=live?.samples?.length?'Последняя серия Tap, мм · '+live.samples.map(x=>x.toFixed(4)).join(' / '):'Нет измерений Tap';
+ if(n('park'))$('endSummary').textContent+=' · '+(language==='en'?'Parking':'Парковка')+' · '+($('park_mode').selectedOptions?.[0]?.textContent||choices.park_mode[n('park_mode')]||'');
  $('routeState').textContent=!$('finish').checked?'Очистка выключена':demo?'Очистка включена в профиле':live?.route?.reason||'Ожидание файла';
  const warm=Math.min(t,Math.max(100,w)),clean=Math.min(h,Math.max(t+10,c)),secondClean=Math.min(h,Math.max(t,Math.round(h*n('clean2_pct')/100)));
  $('sourceLabel').textContent=live?.source?'Последний EXTRUDER':'Пример · первый слой';
@@ -3110,11 +3187,12 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
+ for(const k of parkKeys)p.settings[k]??=defaults[k];
  mapJob=s.print_stats||{};
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
@@ -3151,7 +3229,11 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(parkKeys.some(k=>settings[k]!==orig.settings[k])){
+  if(live.version!=='0.21.0')return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+  if(v.park&&!uiConfirm('Проверены высота, координаты и маршрут парковки?'))return;
+ }
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&(!orig.settings.tap||v.sensor!==orig.settings.sensor)&&!uiConfirm('Датчик откалиброван, касание и поправка Z проверены для этого датчика?'))return;

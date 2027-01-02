@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.20.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.21.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -84,6 +84,8 @@ bash install.sh --link
 Выберите Eddy в разделе «Принтер». Откроется вкладка [пошагового мастера](docs/EDDY.md) для настройки тока, высоты, температурной компенсации, Tap и проверки точности. Перед первым перемещением проверьте совместимость пластины и порядок первичного хоуминга.
 
 ## Завершение печати
+
+[Парковка головы без очистки и подключение CANCEL_PRINT](docs/PARKING.md)
 
 При обновлении KPM сохраняет переключатель очистки. Если она включена, первый проход по умолчанию использует уставку сопла на момент `PRINT_END`. Проверьте термостойкость щётки. Чтобы вернуть фиксированную температуру, отключите «Первый проход при температуре печати». Вторая температура задаётся отдельно и при обновлении наследует прежнюю температуру второго прохода.
 

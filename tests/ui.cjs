@@ -30,7 +30,7 @@ assert.deepEqual(layout.flatMap(a=>a[2]).sort(),Object.keys(defaults).sort())
 for(const [dest,keys] of Object.entries({grid:['soak','adaptive','tap','guard'],printFields:['trim','z1_on','line_mode','air'],endFields:['retract','finish','first','after_min'],wipeFields:['pattern','second','alternate'],profiles:['petg_z','abs_tap','pla_own']})){
  const group=layout.filter(a=>a[0]===dest).flatMap(a=>a[2]);for(const k of keys)assert(group.includes(k))
 }
-assert.equal(new Set(layout.flatMap(a=>a[2])).size,139)
+assert.equal(new Set(layout.flatMap(a=>a[2])).size,150)
 status.machine={region:[50,50,300,300]};status.settings=defaults;await sync();assert(online)
 $('retract').value=1.5;$('controls').oninput();go('prep')
 assert.deepEqual(navItems.filter(b=>b['data-edited']==='yes').map(b=>b.dataset.tab),['ending'])
@@ -39,7 +39,7 @@ assert(!navItems.some(b=>b['data-edited']==='yes'));assert.equal($('retract').va
 $('pattern').value='2';$('clean_pct').value=72;$('bx').value=45;$('controls').oninput();assert.equal($('cleanView').textContent,'187 °C');await $('form').onsubmit({preventDefault(){}})
 assert(requests[0].includes('CLEAN_PCT=72'));assert(requests[0].includes('BX=45'));assert(requests[0].includes('PATTERN=2'));assert.equal(orig.revision,1)
 status.busy=true;await sync();assert($('bx').disabled)
-assert.equal(btns.length,139);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
+assert.equal(btns.length,150);assert.deepEqual(Object.keys(tips).sort(),Object.keys(defaults).sort())
 for(let b of btns){
  b.onfocus();assert.equal(box.textContent,tips[b.dataset.key]);assert.equal(box.hidden,false);assert.equal(box.style.left,'35px');
  b.onclick();assert(pinned);b.onclick();assert(box.hidden);
@@ -109,6 +109,21 @@ $('bedToggle').onclick()
 assert.equal(legend.children.length,7)
 assert($('bedView').innerHTML.includes('M10,-20L20,-10'))
 assert.equal($('bedView').innerHTML.split('<polyline').length-1,3)
+const parkProfile={...defaults,park:true};
+const machineLimits={lo:[0,0,-1],hi:[350,357,330]};
+const parkedFile={bounds:[30,30,60,60],last:[45,45],end_z:10,top:10};
+const drawPark=(cfg={},file=parkedFile)=>parkingView(parkProfile,file,k=>({...parkProfile,...cfg})[k],machineLimits);
+assert.deepEqual(drawPark().points,[[45,45],[0,45],[0,355],[50,355]]);
+assert.equal(drawPark().z,30);
+assert.deepEqual(drawPark({park_mode:4}).points.at(-1),[345,352]);
+assert(drawPark({park_mode:3,park_x:360}).blocked);
+assert(drawPark({}, {...parkedFile,end_z:328}).blocked);
+assert(drawPark({}, {...parkedFile,end_z:8}).blocked);
+assert.equal(drawPark({}, {...parkedFile,top:200,end_z:200}).z,205);
+const savedPreview=result;
+result={...result,...parkedFile};$('park').checked=true;renderBedMap();
+assert($('bedView').innerHTML.includes('data-layer="parking"'));
+$('park').checked=false;result=savedPreview;renderBedMap();
 const fullView=$('bedView').viewBox
 $('bedPlus').onclick();assert.notEqual($('bedView').viewBox,fullView)
 $('bedFit').onclick();assert.equal($('bedView').viewBox,fullView)

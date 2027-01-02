@@ -118,7 +118,7 @@ function renderBedMap(){
   return
  }
  const running=['printing','paused'].includes(mapJob.state)||live?.active||!!(live?.busy&&live?.cycle?.time&&!live.cycle.ok&&!live.cycle.error);
- const last=!running&&!result&&!dirty&&live.cycle?.ok&&!!live.cycle?.tap_xy;
+ const last=!running&&!result&&!dirty&&live.cycle?.ok&&!!(live.cycle?.tap_xy||live.cycle?.parking);
  const useCycle=running||last;
  const stale=running&&!live.active&&!live.busy&&live.cycle?.ok;
  const cycle=useCycle&&!stale?live.cycle||{}:{};
@@ -168,6 +168,13 @@ function renderBedMap(){
   layer('model',t('Контур модели','Model outline'),'#d99928','<path d="'+d+'" stroke="#d99928" stroke-width="1.6" vector-effect="non-scaling-stroke" fill="'+(shape.polygon?'#d99928':'none')+'" fill-opacity=".12"/>',shape.polygon?t('Полигоны объектов','Object polygons'):t('Внешние стенки первого слоя','First-layer outer walls'))
  }else if(bounds)layer('model',t('Габариты модели','Model bounds'),'#d99928',rectangle(bounds,'#d99928',.09,'3 4'),xy(bounds));
  if(tracks.length)layer('purge',t('Линия продувки','Purge line'),'#ed589c',tracks.map(([a,b,c,d])=>pathXY([[a,b],[c,d]],'#ed589c')).join(''),tracks.length+' × '+n('line_length')+' mm'+(running&&!cycle.volume?t(' · план',' · planned'):''));
+ const park=parkingView(p,last?cycle.park_file:r,n,live?.machine);
+ if(park){
+  const actual=useCycle&&cycle.parking;
+  const label=t('Парковка','Parking');
+  if(actual?.ok)layer('parking',label,'#0aa8bb','<circle cx="'+actual.xy[0]+'" cy="'+(-actual.xy[1])+'" r="4" fill="#0aa8bb"/>',xy(actual.xy)+' · Z'+actual.z.toFixed(2));
+  else layer('parking',label,'#0aa8bb',actual?.reason?' ':park.svg||' ',actual?.reason||park.detail)
+ }
  if(tap&&tap.every(Number.isFinite))layer('tap',tapLabel,'#f16c3c','<circle cx="'+tap[0]+'" cy="'+(-tap[1])+'" r="'+k+'" fill="#f16c3c" stroke="currentColor" vector-effect="non-scaling-stroke"/>','X '+Number(tap[0].toFixed(4))+' · Y '+Number(tap[1].toFixed(4)));
  $('bedSource').textContent=running?t('Текущая печать','Current print'):last?t('Последняя подготовка','Last preparation'):result?t('Предпросмотр файла','File preview'):t('Геометрия принтера','Printer geometry');
  $('bedFile').textContent=job||(!running&&result?.name)||'';

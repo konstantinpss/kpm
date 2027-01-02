@@ -18,8 +18,10 @@ from .lighting import Lighting
 from .sound import Sound
 from .eddy import Eddy
 
-class PrintManager(Cleaner, Probing, Cycle, Hardware):
-    VERSION='0.20.0'
+from .parking import Parking
+
+class PrintManager(Parking, Cleaner, Probing, Cycle, Hardware):
+    VERSION='0.21.0'
 
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -73,7 +75,7 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         self.g.register_command('CLEAN_NOZZLE', self.cmd_CLEAN_NOZZLE,
                                 desc='KPM nozzle cleaner')
         for name in ('SET','STATUS','START','END','TAP_TEST','PREPARE',
-                     'DRY_RUN','RESET_RETRACT','CHECK','Z_PREVIEW','SERVICE_RESET','SKIP_SOAK','AIR_TICK'):
+                     'CANCEL_CAPTURE','CANCEL_PARK','DRY_RUN','RESET_RETRACT','CHECK','Z_PREVIEW','SERVICE_RESET','SKIP_SOAK','AIR_TICK'):
             self.g.register_command('KPM_'+name, getattr(self, 'cmd_'+name),
                                     desc='KPM '+name)
 
@@ -317,9 +319,9 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
         if any(abs(x) > .0001 for x in self.status('gcode_move')['homing_origin'][:3]):
             raise self.g.error('KPM: сбросьте прежний SET_GCODE_OFFSET перед стартом')
 
-    def sd(self):
+    def sd(self,external=False):
         obj = self.printer.lookup_object('virtual_sdcard',None)
-        if obj is None or not obj.is_cmd_from_sd():
+        if obj is None or (not external and not obj.is_cmd_from_sd()):
             return {}
         sd = obj.get_status(self.clock.monotonic())
         if not sd.get('file_path') or not obj.current_file:
@@ -487,6 +489,15 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
                     why='неизвестна высота экструзии'
                 elif move['gcode_position'][2] < top-0.001:
                     why='текущий Z ниже верха печати'
+        park=self.p['park'] and (not self.p['finish'] or self.p['park_skip'] or self.p['park_after'])
+        destination_z=z+self.p['park_lift']
+        if park:
+            parking=self.review.park_report(self.sd())
+            blocked=self.park_context(parking,h,move)
+            if parking.get('bounds'):
+                self.info['park_file']={k:parking[k] for k in ('bounds','last','top','end_z','ok')}
+        if park and why:
+            self.run('M104 S0')
         lift = min(5.,zmax-z-.1)
         if lift > 0:
             self.run('G91\nG1 Z%.4f F300\nG90\nM400' % lift)
@@ -497,7 +508,8 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             actual=self.status('toolhead')['position'][2]
             if not math.isfinite(actual) or actual < top+3.0:
                 why='не подтверждён зазор над деталью'
-        if not why and lift >= 4.99:
+        cleaned=not why and lift >= 4.99
+        if cleaned:
             old=self.p
             try:
                 self.p=dict(old,**getattr(getattr(self,'studio',None),'wipe_recipe',{}))
@@ -507,6 +519,12 @@ class PrintManager(Cleaner, Probing, Cycle, Hardware):
             self.note('Очистка завершена')
         else:
             self.note('Очистка пропущена · '+why)
+        if park and (self.p['park_after'] if cleaned else (not self.p['finish'] or self.p['park_skip'])):
+            self.run('TURN_OFF_HEATERS')
+            if blocked:
+                self.park_skip(blocked)
+            else:
+                self.park_high(parking,destination_z)
 
     def execute(self, fn, final=False):
         if self.busy:

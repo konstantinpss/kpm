@@ -62,6 +62,10 @@ function drawMachine(){
  for(const [keys,visible] of [[['beam_lo','beam_hi','beam_z','axis'],p.beam],[['waypoint_x'],[0,3].includes(p.approach)],[['waypoint_y'],[1,3].includes(p.approach)],[['tap','ref_x','ref_y','trim'],p.sensor<=2],[['eddy_temp','rapid','tolerance','retries','drift_max'],!p.sensor],[['adaptive','pitch','border','grid_min','grid_max'],p.sensor!==7],[['local_tap'],!p.sensor&&readField('adaptive')&&readField('tap')]]){
   for(const key of keys){const row=$(key).closest?.('.row');if(row)row.hidden=!visible}
  }
+ for(const key of parkKeys.slice(1)){
+  const line=$(key).closest?.('.row'),mode=readField('park_mode');
+  if(line)line.hidden=!readField('park')||(['park_x','park_y'].includes(key)&&mode!==3)||(key==='park_edge'&&![1,2,4].includes(mode))
+ }
  const panel=$('ztemp').closest?.('section');if(panel)panel.hidden=p.sensor>2;
  if(!Object.values(p).every(v=>typeof v==='boolean'||Number.isFinite(v))||p.bed_w<=0||p.bed_d<=0){
   $('geoWarning').textContent='Проверьте размеры и координаты.';$('xy').innerHTML='';$('slice').innerHTML='';return
@@ -162,6 +166,35 @@ function scanEstimate(mesh,m,rapid){
   (delta>=0?'Экономия':'Дольше на')+' '+Math.abs(delta).toFixed(1)+' с ('+Math.round(100*Math.abs(delta)/std)+' %) · '+
   (ratios.length?'По истории':'Оценка без истории')+' · Один проход без прогрева и Tap.'
 }
+function parkingView(p,r,n,m){
+ const t=(ru,en)=>language==='en'?en:ru;
+ if(!n('park')||!r?.bounds||!r.last?.every(Number.isFinite))return null;
+ const skip=reason=>({detail:reason,svg:'',blocked:true});
+ const lo=m?.lo,hi=m?.hi,mode=n('park_mode'),edge=n('park_edge');
+ const z=Math.max(r.end_z+n('park_lift'),n('park_min'),p.clearance);
+ if(!Number.isFinite(z)||r.end_z<r.top-.001)return skip(t('Конечный Z ниже детали','End Z below print'));
+ if(hi&&z>hi[2]-.1)return skip(t('Недостаточно хода Z','Insufficient Z travel'));
+ let dest=[p.bx,p.by];
+ if(mode===3)dest=[n('park_x'),n('park_y')];
+ else if(mode){
+  if(!lo||!hi)return skip(t('Нужны пределы Klipper','Klipper limits required'));
+  const x=lo[0]+edge,y=lo[1]+edge,u=hi[0]-edge,v=hi[1]-edge;
+  if(x>u||y>v)return skip(t('Большой отступ','Inset too large'));
+  const corners=[[x,v],[u,v],[x,y],[u,y]], [a,b,c,d]=r.bounds;
+  const distance=([i,j])=>Math.hypot(Math.max(a-i,i-c,0),Math.max(b-j,j-d,0));
+  dest=mode===4?corners.reduce((best,item)=>distance(item)>distance(best)?item:best):corners[mode-1]
+ }
+ const [x,y]=dest,points=leg({...p,bx:x,by:y},r.last);
+ if(!points.flat().every(Number.isFinite)||lo&&hi&&points.some(pt=>pt.some((v,i)=>v<lo[i]||v>hi[i])))return skip(t('За пределами хода','Outside travel'));
+ const after=n('finish')&&n('park_after')&&r.ok;
+ if(n('finish')&&!n('park_skip')&&!n('park_after'))return null;
+ const color='#0aa8bb';
+ const svg=(after?'':pathXY(points,color,'6 4'))+'<circle cx="'+x+'" cy="'+(-y)+'" r="4" fill="'+color+'" stroke="currentColor"/>';
+ let detail='X'+x+' Y'+y+' · Z≈'+Number(z.toFixed(2));
+ if(n('finish'))detail+=' · '+(after?t('после щётки','after wipe'):t('при пропуске','if skipped'));
+ if(!hi)detail+=' · '+t('без проверки хода','limits unknown');
+ return {svg,detail,points,z}
+}
 function drawPlan(n){
  const p=draftGeometry(),f=frame(p);
  if(result&&result.snapshot!==JSON.stringify(p)){
@@ -206,8 +239,11 @@ function drawPlan(n){
    points.push(...pts.map(([x,y])=>vertical?[p.right-y,p.front+p.margin+x]:[p.left+p.margin+x,p.back-y]))
   }
  }
- img+=pathXY(points,'var(--accent)','4 2');
- if(step)img+=headAt(p,f,points.at(-1));
+ const park=parkingView(p,r,n,live?.machine);
+ if(park)$('extent').textContent+=(language==='en'?' · Parking · ':' · Парковка · ')+park.detail;
+ if(n('finish')||!n('park'))img+=pathXY(points,'var(--accent)','4 2');
+ if(park)img+=park.svg;
+ if(step&&(!n('park')||n('finish')))img+=headAt(p,f,points.at(-1));
  $('drawing').innerHTML=img;
  $('bands').textContent='Зона головы с запасом · '+zone.head.map(v=>v.toFixed(1)).join(' / ')+' мм'+(p.beam?' · порог балки Z '+zone.floor.toFixed(2):' · балка отключена');
  $('stepName').textContent=['Обзор','Подъём','Подход','Подход','Над корзиной','Спуск','Проход по щётке'][step]+(!r.last?' · условный старт из центра':'')+(step>=5&&!allowed?' · спуск запрещён':'');

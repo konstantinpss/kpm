@@ -1,5 +1,7 @@
 # Removing KPM
 
+Restore the original CANCEL_PRINT without KPM_CANCEL_CAPTURE and KPM_CANCEL_PARK before removing KPM.
+
 Remove [include kpm_menu.cfg] before uninstalling the optional Studio menu. The installer preserves kpm.json.studio* files. Clearing site data also deletes local camera frames and may reset other interfaces on this origin. Export local settings first.
 
 Before removing files, [remove the optional nginx route](docs/WEB.md).

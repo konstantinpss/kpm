@@ -169,6 +169,7 @@ const layout=[
  ['printFields','Способ продувки',['line_mode','line_bucket_e'],'Подача в корзину применяется только в режиме «В корзину». Для него нужна горячая протирка.'],
  ['printFields','Линия продувки',['line_length','line_width','line_height','line_flow','line_feed','line_dist','line_prime','line_passes','line_log'],'Если места в пределах карты нет, линия пропускается.'],
  ['endFields','Ретракт и очистка',['retract','finish','end_hot','first','end_second'],'Ретракт и сброс временного Z выполняются и без очистки. Вызовите PRINT_END до отключения нагрева сопла.'],
+ ['endFields','Парковка головы',['park', 'park_mode', 'park_x', 'park_y', 'park_lift', 'park_min', 'park_speed', 'park_edge', 'park_skip', 'park_after', 'park_cancel'],'Для отмены настройте CANCEL_PRINT. Проверьте путь кабеля для каждого выбранного угла.'],
  ['endFields','Фильтрация после печати',['after_min'],'Таймер работает при включённом управлении вентиляторами. После завершения KPM восстанавливает прежние обороты.'],
  ['wipeFields','Траектория щётки',['pattern','cycles','speed','alternate'],'Для проверки на пустом столе используйте KPM_DRY_RUN.'],
  ['wipeFields','Охлаждение и предочистка',['second','fan','timeout'],'Для Eddy температура касания задаётся отдельно в разделе «Подготовка».'],
@@ -196,6 +197,7 @@ for(const [title,items] of Object.entries(extraGroups)){
  blocks.push([title,rows,'']);
  if(['PLA','PETG','ABS'].includes(title))layout.push(['profiles',title,rows.map(r=>r[0]),'Настройки применяются только при выборе '+title+'.'])
 }
+const parkKeys=['park', 'park_mode', 'park_x', 'park_y', 'park_lift', 'park_min', 'park_speed', 'park_edge', 'park_skip', 'park_after', 'park_cancel'];
 const machineSchema=/*MACHINE*/{};
 const machineDefs={
  bed_x:['Левая граница X','Координата левого края рабочего поля. Может отличаться от минимума хода.'],
@@ -314,6 +316,7 @@ function checkProfile(v){
  if(!station(v))
   throw Error('Проверьте границы корзины, отступы щётки и высоту перехода.');
  if(v.warm_pct>v.clean_pct)throw Error('Преднагрев выше температуры предочистки.');
+ if(v.park&&v.park_mode===3&&live?.machine?.lo&&[v.park_x,v.park_y].some((x,i)=>x<live.machine.lo[i]||x>live.machine.hi[i]))throw Error('Парковка вне хода принтера.');
  if(v.finish&&!measured(v))throw Error('Задайте габариты головы.');
  if(v.finish&&!outside(v))throw Error('Станция должна быть за выбранным краем.');
  if(v.sensor>2&&v.tap)throw Error('Отключите касание для этого датчика.');
@@ -337,7 +340,7 @@ function unpack(text,onLegacy=()=>{}){
  if(v&&typeof v==='object'){v.station_z??=v.clearance;v.clean2_pct??=0;v.eddy_temp??=v.second;v.end_hot??=true;v.end_second??=v.second}
  if(v&&typeof v==='object'&&!deviceKeys.some(k=>k in v))for(const k of deviceKeys)v[k]=defaults[k];
  if(v&&typeof v==='object'&&!extraKeys.some(k=>k in v))for(const k of extraKeys)v[k]=defaults[k];
- if(v&&typeof v==='object')for(const k of ['line_prime','line_passes','line_log'])if(!(k in v))v[k]=defaults[k];
+ if(v&&typeof v==='object')for(const k of [...parkKeys,'line_prime','line_passes','line_log'])if(!(k in v))v[k]=defaults[k];
  if(v&&typeof v==='object'&&!['grid_min','grid_max','local_tap'].some(k=>k in v))Object.assign(v,{grid_min:5,grid_max:15,local_tap:false});
  if(v&&typeof v==='object'&&!bandRows.some(([k])=>k in v))for(const [k,,init] of bandRows)v[k]=init;
  if(v&&typeof v==='object'&&!('pattern' in v))v.pattern=0;
@@ -532,6 +535,7 @@ function preview(){
  $('lineSummary').textContent='Продувка · '+(choices.line_mode[n('line_mode')]||'Выключена');
  $('endSummary').textContent='Ретракт '+n('retract')+' мм · '+($('finish').checked?'Очистка '+(n('end_hot')?'при температуре печати':n('first')+' °C')+' → '+n('end_second')+' °C':'Очистка выключена');
  $('lastTap').textContent=live?.samples?.length?'Последняя серия Tap, мм · '+live.samples.map(x=>x.toFixed(4)).join(' / '):'Нет измерений Tap';
+ if(n('park'))$('endSummary').textContent+=' · '+(language==='en'?'Parking':'Парковка')+' · '+($('park_mode').selectedOptions?.[0]?.textContent||choices.park_mode[n('park_mode')]||'');
  $('routeState').textContent=!$('finish').checked?'Очистка выключена':demo?'Очистка включена в профиле':live?.route?.reason||'Ожидание файла';
  const warm=Math.min(t,Math.max(100,w)),clean=Math.min(h,Math.max(t+10,c)),secondClean=Math.min(h,Math.max(t,Math.round(h*n('clean2_pct')/100)));
  $('sourceLabel').textContent=live?.source?'Последний EXTRUDER':'Пример · первый слой';
@@ -580,11 +584,12 @@ async function sync(){
  try{
  let s=demo?{print_manager:localState}:(await request('/printer/objects/query?print_manager&extruder&heater_bed&print_stats')).status;
  let p=s.print_manager;if(!p?.settings)throw Error('Модуль print_manager не загружен');
- if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
- if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(p.version)&&!demo){
+ if(!['0.10.0','0.10.1','0.11.0','0.12.0','0.12.1','0.13.0','0.13.1','0.13.2','0.14.0','0.14.1','0.14.2','0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo)throw Error('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(!['0.15.0','0.16.0','0.16.1','0.16.2','0.17.0','0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)){p.settings.station_z??=p.settings.clearance;p.settings.clean2_pct??=0;p.settings.eddy_temp??=p.settings.second;p.settings.end_hot??=true;p.settings.end_second??=p.settings.second}
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(p.version)&&!demo){
   for(const k of ['line_prime','line_passes','line_log'])p.settings[k]=defaults[k];
  }
+ for(const k of parkKeys)p.settings[k]??=defaults[k];
  mapJob=s.print_stats||{};
  live=p;online=true;printState=s.print_stats?.state;busy=p.busy||['printing','paused'].includes(printState);
  if(!dirty)fill(p);
@@ -621,7 +626,11 @@ $('form').onsubmit=async ev=>{
  }
  const v=Object.fromEntries(Object.entries(settings).map(([k,x])=>[k,Number(x)]));
  if(geoKeys.some(k=>settings[k]!==orig.settings[k])&&v.finish)return uiAlert('Отключите очистку после печати, сохраните координаты и проверьте маршрут.');
- if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.20.0');
+ if(!['0.18.0','0.19.0','0.19.1','0.19.2','0.19.3','0.20.0','0.21.0'].includes(live.version)&&['line_prime','line_passes','line_log'].some(k=>settings[k]!==orig.settings[k]))return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+ if(parkKeys.some(k=>settings[k]!==orig.settings[k])){
+  if(live.version!=='0.21.0')return uiAlert('Для этой панели обновите Python-модуль KPM до версии 0.21.0');
+  if(v.park&&!uiConfirm('Проверены высота, координаты и маршрут парковки?'))return;
+ }
  if(v.line_mode&&(v.line_mode!==orig.settings.line_mode||v.line_prime!==orig.settings.line_prime||v.line_passes!==orig.settings.line_passes)&&!uiConfirm('Проверены высота первого слоя, свободная трасса и координаты продувки?'))return;
  if(v.air&&!orig.settings.air&&!uiConfirm('Проверены имена fan_generic и скорости фильтров?'))return;
  if(v.tap&&(!orig.settings.tap||v.sensor!==orig.settings.sensor)&&!uiConfirm('Датчик откалиброван, касание и поправка Z проверены для этого датчика?'))return;

@@ -1,7 +1,7 @@
 # KPM · Klipper Print Manager
 
 [![KPM CI](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml/badge.svg?branch=main)](https://github.com/konstantinpss/kpm/actions/workflows/kpm.yml)
-[![Beta](https://img.shields.io/badge/beta-v0.20.0-cf1642)](CHANGELOG.md)
+[![Beta](https://img.shields.io/badge/beta-v0.21.0-cf1642)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-44546a)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/konstantinpss/kpm/total?color=237960)](https://github.com/konstantinpss/kpm/releases)
 
@@ -16,6 +16,8 @@ KPM manages print start and end routines in Klipper. Use the Mainsail companion 
 ### [Mechanical history](docs/LAB.md#english)
 
 Open Mechanical history in KPM Lab. Enable Preparation history to record data. Choose a plate and a known good run, then select Set selected run as reference. Compare motors, mesh and heating under similar thermal conditions. The report does not tune the printer.
+
+[High parking and optional CANCEL_PRINT integration](docs/PARKING.md#english)
 
 ### Installed plate
 
